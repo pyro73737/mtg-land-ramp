@@ -31,6 +31,45 @@ def identity_matches(identity: str, selected: set[str], mode: str = AT_MOST) -> 
     raise ValueError(f"unknown color mode {mode!r}")
 
 
+BASIC_TYPES = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+# What the Land fetched filter offers, grouped. Types found in the data that
+# aren't listed here are added to "Other" automatically.
+LAND_TOKEN_GROUPS = {
+    "General": ["Any", "Basic", "Random"],
+    "Basic land types": [f"Basic {t}" for t in BASIC_TYPES],
+    "Land types (basic or not)": BASIC_TYPES,
+    "Other": ["Gate", "Desert", "Snow"],
+}
+
+
+def land_tokens(land_filter: str) -> set[str]:
+    """Split a land_filter value into the individual types it can fetch.
+
+    'Basic, Gate' -> {'Basic', 'Gate'}; 'Basic Plains, Basic Forest' ->
+    {'Basic Plains', 'Basic Forest'}. Spelling and plurals are normalized.
+    """
+    out = set()
+    for part in land_filter.split(","):
+        token = " ".join(w.capitalize() for w in part.split())
+        if not token:
+            continue
+        if token in ("Basic Land", "Basic Lands"):
+            token = "Basic"
+        elif token.endswith("s") and token[:-1] in ("Gate", "Desert", "Cave", "Town"):
+            token = token[:-1]
+        out.add(token)
+    return out
+
+
+def land_token_groups(values) -> dict[str, list[str]]:
+    """The filter groups, plus any extra types found in `values` under Other."""
+    known = {t for group in LAND_TOKEN_GROUPS.values() for t in group}
+    extra = sorted({t for v in values for t in land_tokens(v)} - known)
+    groups = {k: list(v) for k, v in LAND_TOKEN_GROUPS.items()}
+    groups["Other"] += extra
+    return groups
+
+
 def cost_order(mana_cost: str, cmc: float) -> float:
     """Sort key for a mana cost: easiest to cast first.
 

@@ -187,7 +187,7 @@ Wayward Swordtooth,,lcc,263,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,dr
 "Lumra, Bellow of the Woods",,blb,183,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
 "Titania, Protector of Argoth",,eoc,111,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
 Lórien Revealed,Landcycled,hoc,179,1,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {1}),,reviewed,Landcycling (to hand)
-Bushwhack,,fdn,215,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
+Bushwhack,,fdn,215,,0,,,0,0,0,,1,Basic,false,true,,,reviewed,Land to hand
 Wight of the Reliquary,,soc,338,,0,,,1,0,0,true,0,Any,true,true,,,draft,Land to battlefield
 Scapeshift,,m19,201,,0,,,0,0,0,,0,Basic,false,false,Land count depends on X or the board; fill in by hand,,draft,Land to battlefield
 Topiary Stomper,,j25,730,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
@@ -240,7 +240,7 @@ Twisted Landscape,,mh3,232,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no n
 Insidious Fungus,,dsk,186,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Shattered Landscape,,trc,557,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Drownyard Temple,,tdc,359,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Many Partings,,tle,169,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
+Many Partings,,tle,169,,0,,,0,0,0,,1,Basic,false,true,,,reviewed,Land to hand
 Rise of the Witch-king,,ltr,221,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Contaminated Landscape,,trc,522,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Seething Landscape,,mh3,225,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
@@ -271,7 +271,7 @@ Oblivion Sower,,otc,77,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect 
 Escape to the Wilds,,eoc,115,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Sheltering Landscape,,mh3,227,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 The Earth King,,tla,172,,0,,,0,0,0,,0,Basic,false,false,Land count depends on X or the board; fill in by hand,,draft,Land to battlefield
-Thirsting Roots,,one,185,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
+Thirsting Roots,,one,185,,0,,,0,0,0,,1,Basic,false,true,,,reviewed,Land to hand
 Dowsing Dagger // Lost Vale,,xln,235,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Animist's Awakening,,soc,261,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Studious First-Year // Rampant Growth,,sos,162,,2,,,1,0,0,true,0,Basic,true,true,,,reviewed,Land to battlefield
@@ -393,7 +393,7 @@ Lessons from Life,,tmt,155,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,dra
 Ruin Grinder,Landcycled,c21,57,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Grasslands,,cmm,1002,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Soul of Windgrace,,eoc,126,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Traverse the Ulvenwald,,inr,221,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
+Traverse the Ulvenwald,,inr,221,,0,,,0,0,0,,1,Basic,false,true,,,reviewed,Land to hand
 Sand Scout,,otc,11,,0,,,1,0,0,true,0,Desert,false,true,Only if an opponent controls more lands,,draft,Land to battlefield
 "Xenagos, the Reveler",,clb,853,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Hithlain Rope,,ltc,76,,1,Activation {1},,1,0,0,true,0,Basic,true,true,,,draft,Land to battlefield
@@ -431,7 +431,7 @@ Primeval Herald,,j25,702,,0,,,1,0,0,true,0,Basic,true,true,,,draft,Land to battl
 Wargate,,arb,129,,0,,,1,0,0,false,0,Basic,false,true,,,draft,Land to battlefield
 Viewpoint Synchronization,,acr,43,,0,,,3,0,0,true,0,Basic,false,true,,,draft,Land to battlefield and hand
 Verdant Kraken,,fra,118,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Knight of the Reliquary,,ima,203,,0,,,1,0,0,false,0,Any,true,true,,,draft,Land to battlefield
+Knight of the Reliquary,,ima,203,,0,,,1,1,0,false,0,Any,true,true,,,reviewed,Land to battlefield
 Nylea's Intervention,,thb,188,,0,,,0,0,0,,0,Basic,false,false,Land count depends on X or the board; fill in by hand,,draft,Land to hand
 Majestic Genesis,,clb,240,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Explore the Underdark,,clb,232,,0,,,2,0,0,true,0,"Basic, Gate",false,true,,,draft,Land to battlefield
@@ -865,7 +865,6 @@ Borough Backup,Landcycled,msh,7,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead 
 Herd Migration,,dmu,165,,2,Activation {1}{G},,0,0,0,,1,Basic,true,true,,,draft,Land to hand
 Silverglade Elemental,,hop,78,,0,,,1,0,0,false,0,Forest,false,true,,,draft,Land to battlefield
 "Zog, Triceraton Castaway",Landcycled,tmt,111,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
-Old-Growth Dryads,,xln,199,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Starfleet Communicator,,trc,121,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 "Captain Kirk, Boldly Going",,trc,85,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to hand
 Night Dealings,,chk,132,,4,Activation {2}{B}{B},,0,0,0,,1,Any,true,true,,,draft,Land to hand

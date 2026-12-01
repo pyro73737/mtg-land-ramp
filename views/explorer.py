@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
@@ -9,7 +10,7 @@ import streamlit as st
 
 from ramp.calc import Weights, compute, explain
 from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
-                          identity_matches, main_types)
+                          identity_matches, land_token_groups, land_tokens, main_types)
 from ramp.excluded import add_excluded
 from ramp.model import DRAFT, REVIEWED, Card, delete_card, load_cards, update_card
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
@@ -104,9 +105,14 @@ if any(c.scryfall_key not in info for c in cards):
 max_cmc = int(max([i.cmc for i in info.values()] + [1]))
 FILTER_DEFAULTS = {
     "f_query": "", "f_colors": [], "f_color_mode": AT_MOST, "f_types": [],
-    "f_cmc": (0, max_cmc), "f_price": None, "f_destination": "Either", "f_land": [],
+    "f_cmc": (0, max_cmc), "f_price": None, "f_destination": "Either",
     "f_repeatable": False, "f_unscored": True, "f_status": "All",
 }
+# One checkbox per land type (Land fetched filter).
+LAND_GROUPS = land_token_groups(c.land_filter for c in cards)
+LAND_COUNTS = Counter(t for c in cards for t in land_tokens(c.land_filter))
+land_key = lambda token: "f_land_" + token.replace(" ", "_")  # noqa: E731
+FILTER_DEFAULTS.update({land_key(t): False for g in LAND_GROUPS.values() for t in g})
 for _k, _v in FILTER_DEFAULTS.items():
     st.session_state.setdefault(_k, _v)
 st.session_state.setdefault("reset_count", 0)
@@ -152,8 +158,22 @@ max_price = sb.number_input("Max price (USD)", min_value=0.0, step=1.0,
 sb.subheader("Lands")
 destination = sb.radio("Lands go to", ["Either", "Battlefield", "Hand"], horizontal=True,
                        key="f_destination")
-land_filters = sb.multiselect("Land fetched", sorted({c.land_filter for c in cards}),
-                              key="f_land")
+land_filters = [t for g in LAND_GROUPS.values() for t in g if st.session_state.get(land_key(t))]
+# Fixed title so the section stays open while ticking boxes (a changing title
+# makes Streamlit treat it as a new, collapsed section).
+with sb.expander("Land fetched", icon=":material/landscape:"):
+    if land_filters:
+        st.caption("Selected: " + ", ".join(land_filters))
+    st.caption("Shows cards that can fetch **any** of the ticked types. To find everything that "
+               "can get a Gate, tick Gate, Any and Random. Numbers are how many cards fetch "
+               "that type.")
+    for group, tokens in LAND_GROUPS.items():
+        st.markdown(f"**{group}**")
+        cols = st.columns(2)
+        for n, token in enumerate(tokens):
+            # The group heading already says "Basic", so "Basic Plains" shows as "Plains".
+            shown = token.removeprefix("Basic ") if group == "Basic land types" else token
+            cols[n % 2].checkbox(f"{shown} ({LAND_COUNTS.get(token, 0)})", key=land_key(token))
 repeatable_only = sb.checkbox("Repeatable only", key="f_repeatable")
 show_unscored = sb.checkbox("Show unscored cards", key="f_unscored",
                             help="Cards that don't fit the cost-per-land model, like Azusa, "
@@ -213,7 +233,7 @@ for c in cards:
         continue
     if destination == "Hand" and not c.lands_to_hand:
         continue
-    if land_filters and c.land_filter not in land_filters:
+    if land_filters and not land_tokens(c.land_filter) & set(land_filters):
         continue
     if repeatable_only and not c.repeatable:
         continue
