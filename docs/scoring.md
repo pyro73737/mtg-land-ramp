@@ -37,6 +37,7 @@ way. In that case `cost_override` replaces it:
 | Adventure | Beanstalk Giant, casting Fertile Footsteps | 3 |
 | X spell | Genesis Wave with X = 4 ({X}{G}{G}{G}) | 7 |
 | Cycling | Shefet Monitor, cycling for {3}{G} | 4 |
+| Landcycling | Pale Recluse, forestcycling {2} (land to hand) | 2 |
 
 The **CMC column always shows the whole card's mana value** (Spring // Mind
 shows 9). Scores never use that column directly; they use Net CMC.

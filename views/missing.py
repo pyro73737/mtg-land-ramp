@@ -10,7 +10,7 @@ from ramp import candidates as cand
 from ramp.filters import AT_MOST, COLOR_MODES, cost_order, identity_matches
 from ramp.model import load_cards
 from ramp.scryfall import COLOR_ORDER, Cache
-from ramp.ui.table import card_table
+from ramp.ui.table import card_table, text_widths
 
 ROOT = Path(__file__).resolve().parent.parent
 CANDIDATES = ROOT / "data" / "candidates.csv"
@@ -101,15 +101,20 @@ st.markdown(f"**{len(rows)}** of {len(found)} Commander-legal cards on Scryfall 
 st.caption("Categories are guesses from the rules text. Click a card to read it. To add one, "
            "give it a row in data/cards.csv.")
 
+col_defs = [{"key": k, "label": lbl, "kind": kind, "help": hlp, "sort_key": SORT_KEYS.get(k)}
+            for k, lbl, kind, hlp in COLUMNS]
+widths = text_widths([{"name": c.name, "type": c.type_line, "category": c.category,
+                       "matched": c.matched} for c in found], col_defs)
+for col in col_defs:
+    col["width_ch"] = widths.get(col["key"])
+
 result = card_table(
     key="missing",
     data={
         "table_id": "missing",
         "rows": rows,
-        "columns": [{"key": k, "label": lbl, "kind": kind, "help": hlp,
-                     "sort_key": SORT_KEYS.get(k)} for k, lbl, kind, hlp in COLUMNS],
-        "sortable": [{"key": k, "label": lbl, "kind": kind, "help": hlp,
-                      "sort_key": SORT_KEYS.get(k)} for k, lbl, kind, hlp in COLUMNS],
+        "columns": col_defs,
+        "sortable": col_defs,
         "default_sort": "edhrec",
         "reset": 0,
     },

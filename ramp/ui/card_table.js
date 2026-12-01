@@ -69,7 +69,12 @@ function cell(row, col) {
   const v = row[col.key];
   switch (col.kind) {
     case "name": {
-      td.appendChild(el("span", "name", v));
+      const name = el("span", "name", v);
+      if (col.width_ch) {
+        name.style.maxWidth = col.width_ch + "ch";
+        name.title = v; // full name on hover when it's cut off
+      }
+      td.appendChild(name);
       if (row.draft) {
         const b = el("span", "badge", "draft");
         b.title = "Auto-filled from the rules text and not reviewed yet";
@@ -95,6 +100,7 @@ function cell(row, col) {
     default:
       td.textContent = isEmpty(v) ? "" : String(v);
       td.title = td.textContent; // full text when it's cut off
+      if (col.width_ch) td.style.maxWidth = col.width_ch + "ch";
   }
   return td;
 }

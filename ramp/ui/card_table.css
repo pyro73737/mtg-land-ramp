@@ -54,6 +54,10 @@ tr.unscored td { color: var(--muted); }
 th.k-num, th.k-count, th.k-price, th.k-bool { text-align: right; }
 .k-name { white-space: nowrap; font-weight: 500; }
 td.k-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.name {
+  display: inline-block; vertical-align: bottom; max-width: 40ch;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .badge {
   margin-left: 6px; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 600;
   text-transform: uppercase; letter-spacing: 0.04em; vertical-align: middle;

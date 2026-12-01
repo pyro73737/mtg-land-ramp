@@ -152,6 +152,25 @@ def test_battlefield_for_hand_swap_is_unscored():
     assert not c.scored and c.lands_sacrificed == 0 and "Trades a land" in c.assumption
 
 
+def test_land_type_cycling_uses_cycling_cost():
+    c = draft_card(info("Pale Recluse", "Reach\nForestcycling {2}, plainscycling {2} ({2}, "
+                        "Discard this card: Search your library for a Forest or Plains card, "
+                        "reveal it, put it into your hand, then shuffle.)", "Creature", cmc=6))
+    assert (c.variant, c.cost_override, c.lands_to_hand, c.extra_cost) == ("Landcycled", 2, 1, 0)
+    assert c.land_filter == "Forest, Plains" and c.lands_to_battlefield == 0
+    from ramp.calc import Weights, compute
+    assert compute(c, 6, Weights()).net_cmc == 2
+
+
+def test_cycle_trigger_uses_cycling_cost():
+    c = draft_card(info("Krosan Tusker", "Cycling {2}{G} ({2}{G}, Discard this card: Draw a "
+                        "card.)\nWhen you cycle this card, you may search your library for a "
+                        "basic land card, reveal it, put it into your hand, then shuffle.",
+                        "Creature", cmc=7))
+    assert (c.variant, c.cost_override, c.lands_to_hand, c.land_filter) == ("Cycled", 3, 1,
+                                                                            "Basic")
+
+
 def test_landcycling():
     c = draft_card(info("Krosan Tusker", "Cycling {2}{G}\nBasic landcycling {1}{G}",
                         "Creature", cmc=7), category="Landcycling (to hand)")

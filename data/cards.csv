@@ -147,7 +147,7 @@ Arid Mesa,,mh2,244,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land)
 "Boseiju, Who Endures",,neo,266,,0,,,0,0,0,,0,Basic,false,false,Gives the target's controller a land,,draft,Removal (target's controller gets a land)
 Assassin's Trophy,,soc,294,,0,,,0,0,0,,0,Basic,false,false,Gives the target's controller a land,,draft,Removal (target's controller gets a land)
 Prismatic Vista,,mh1,244,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
-Ash Barrens,Landcycled,tmc,60,1,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Ash Barrens,Landcycled,tmc,60,1,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}),,draft,Landcycling (to hand)
 Explore,,tle,259,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Growth Spiral,,trc,476,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Dryad of the Ilysian Grove,,cmm,891,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
@@ -179,14 +179,14 @@ Sword of Hearth and Home,,mh2,238,,2,Equip {2},0,1,0,0,false,0,Basic,true,true,,
 Field of Ruin,,moc,400,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 "Ojer Taq, Deepest Foundation // Temple of Civilization",,lci,26,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Cabaretti Courtyard,,eoc,151,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
-Angel of the Ruins,,eoc,63,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Angel of the Ruins,Landcycled,eoc,63,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
 Kodama of the East Tree,,cmr,239,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Krosan Verge,,otc,304,,3,Activation {2} + 1 land drop,,2,1,0,true,0,"Plains, Forest",false,true,,,draft,Fetch land (replaces itself)
 Roiling Regrowth,,eoc,105,,0,,,2,1,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Wayward Swordtooth,,lcc,263,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 "Lumra, Bellow of the Woods",,blb,183,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
 "Titania, Protector of Argoth",,eoc,111,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
-Lórien Revealed,Landcycled,hoc,179,1,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Lórien Revealed,Landcycled,hoc,179,1,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {1}),,draft,Landcycling (to hand)
 Bushwhack,,fdn,215,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Wight of the Reliquary,,soc,338,,0,,,1,0,0,true,0,Any,true,true,,,draft,Land to battlefield
 Scapeshift,,m19,201,,0,,,0,0,0,,0,Basic,false,false,Land count depends on X or the board; fill in by hand,,draft,Land to battlefield
@@ -293,7 +293,7 @@ The Ur-Dragon,,cmm,361,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect 
 Volatile Fault,,lci,286,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 World Map,,fin,270,,1,Activation {1},,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Clifftop Lookout,,blb,168,,0,,,1,0,0,true,0,Random,false,true,Reveals until it finds a land,,draft,Land to battlefield
-Troll of Khazad-dûm,,hoc,191,,2,Activation {1}{1},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
+Troll of Khazad-dûm,Landcycled,hoc,191,1,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {1}),,draft,Landcycling (to hand)
 Planar Engineering,,sos,158,,0,,,4,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Walking Atlas,,wwk,131,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Will of the Sultai,,tdc,49,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
@@ -349,7 +349,7 @@ Titania's Command,,bro,194,,0,,,2,0,0,true,0,Any,false,true,,,draft,Land to batt
 "Journey to Eternity // Atzal, Cave of Eternity",,rix,160,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Reach the Horizon,,fin,195,,0,,,2,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Tarrian's Journal // The Tomb of Aclazotz,,lci,126,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Oliphaunt,,hoc,199,,2,Activation {1}{1},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+Oliphaunt,Landcycled,hoc,199,1,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {1}),,draft,Landcycling (to hand)
 Replication Technique,,soc,200,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Season of the Burrow,,blb,29,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Changeling Wayfinder,,ecl,1,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
@@ -390,14 +390,14 @@ Pendant of Prosperity,,c21,256,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,
 Cavalier of Thorns,,ecc,100,,0,,,1,0,0,false,0,Random,false,true,Assumes a land among the cards looked at,,draft,Land to battlefield
 Bant Panorama,,ncc,387,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Lessons from Life,,tmt,155,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
-Ruin Grinder,,c21,57,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+Ruin Grinder,Landcycled,c21,57,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Grasslands,,cmm,1002,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Soul of Windgrace,,eoc,126,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Traverse the Ulvenwald,,inr,221,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Sand Scout,,otc,11,,0,,,1,0,0,true,0,Desert,false,true,Only if an opponent controls more lands,,draft,Land to battlefield
 "Xenagos, the Reveler",,clb,853,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Hithlain Rope,,ltc,76,,1,Activation {1},,1,0,0,true,0,Basic,true,true,,,draft,Land to battlefield
-Generous Ent,,ltr,169,,2,Activation {1}{1},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
+Generous Ent,Landcycled,ltr,169,1,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {1}),,draft,Landcycling (to hand)
 Aerial Surveyor,,nec,5,,0,,0,1,0,0,true,0,Basic Plains,true,true,Only if an opponent controls more lands,,draft,Land to battlefield
 Undergrowth Recon,,mkm,181,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
 Rampart Architect,,tdc,47,,0,,0,1,0,0,true,0,Basic,true,true,,,draft,Land to battlefield
@@ -426,7 +426,7 @@ Flood Plain,,cmm,994,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net lan
 Dread Tiller,,ecc,20,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Welcome to . . . // Jurassic Park,,rex,7,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 "Staff of Eden, Vault's Key",,acr,76,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Monstrosity of the Lake,Landcycled,ltc,22,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Monstrosity of the Lake,Landcycled,ltc,22,2,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {2}),,draft,Landcycling (to hand)
 Primeval Herald,,j25,702,,0,,,1,0,0,true,0,Basic,true,true,,,draft,Land to battlefield
 Wargate,,arb,129,,0,,,1,0,0,false,0,Basic,false,true,,,draft,Land to battlefield
 Viewpoint Synchronization,,acr,43,,0,,,3,0,0,true,0,Basic,false,true,,,draft,Land to battlefield and hand
@@ -467,7 +467,7 @@ Disorienting Choice,,dsc,32,,0,,,0,0,0,,0,Basic,false,false,Land count depends o
 Esper Panorama,,ncc,399,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Moritte of the Frost,,khm,223,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Environmental Sciences,,stx,1,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
-Sojourner's Companion,Landcycled,mh2,235,2,0,,,0,0,0,,1,Any,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Sojourner's Companion,Landcycled,mh2,235,2,0,,0,0,0,0,,1,Any,false,true,Cycled instead of cast (landcycling {2}),,draft,Landcycling (to hand)
 Skyshroud Ranger,,10e,297,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Kynaios and Tiro of Meletis,,c16,36,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Sagu Wildling // Roost Seek,,tdm,157,,0,,,0,0,0,,1,Basic,true,true,,,draft,Land to hand
@@ -481,7 +481,7 @@ Sprouting Goblin,,eoc,90,,0,,,0,0,0,,1,Basic,false,false,Trades a land on the ba
 Mind into Matter,,sos,202,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 The Ring Goes South,,ltr,186,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Auspicious Starrix,,iko,144,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Eagles of the North,,hoc,164,,2,Activation {1}{1},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Eagles of the North,Landcycled,hoc,164,1,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {1}),,draft,Landcycling (to hand)
 Yuna's Decision,,fic,74,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Gladiolus Amicitia,,fin,224,,0,,,1,0,0,true,0,Any,false,true,,,draft,Land to battlefield
 Glimpse the Core,,lci,186,,0,,,1,0,0,true,0,Basic Forest,false,true,,,draft,Land to battlefield
@@ -503,7 +503,7 @@ White Orchid Phantom,,soc,184,,0,,,0,0,0,,0,Basic,false,false,Gives the target's
 Divert Disaster,,eoe,55,,4,Activation {2}{2},,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 "Jace, Architect of Thought",,cmm,851,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to hand
 Analyze the Pollen,,mkm,150,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
-Migratory Route,Landcycled,moc,336,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Migratory Route,Landcycled,moc,336,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Galadriel of Lothlórien,,ltr,206,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Larval Scoutlander,,eoe,194,,0,,,2,1,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Parcelbeast,,iko,199,,0,,,1,0,0,false,0,Random,true,true,Assumes the top card is a land,,draft,Land to battlefield and hand
@@ -546,7 +546,7 @@ Attune with Aether,,kld,145,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Enter the Unknown,,rix,128,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 From the Catacombs,,clb,671,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Azor's Gateway // Sanctum of the Sun,,rix,176,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Malboro,,fin,106,,4,Activation {2}{2},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
+Malboro,Landcycled,fin,106,2,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {2}),,draft,Landcycling (to hand)
 "Eddie Brock // Venom, Lethal Protector",,spm,55,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Strata Scythe,,c14,274,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Aurora Awakener,,ecl,165,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
@@ -557,17 +557,17 @@ Perilous Forays,,rav,176,,1,Activation {1},,1,0,0,true,0,Basic,true,true,,,draft
 Moldering Gym // Weight Room,,dsk,190,,0,,,1,0,0,true,0,Basic,true,true,,,draft,Land to battlefield
 Bioengineered Future,,eoe,172,,2,Activation {2},,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 "Sutina, Speaker of the Tajuru",,j25,56,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
-Timeless Dragon,,mh2,35,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Timeless Dragon,Landcycled,mh2,35,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
 "Sin, Spira's Punishment",,fin,242,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Wreck and Rebuild,,otc,250,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
 Aarakocra Sneak,,clb,54,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Fishing Gear,,fic,461,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Ancient Excavation,Landcycled,cm2,150,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Ancient Excavation,Landcycled,cm2,150,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 The Huntsman's Redemption,,woe,176,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Realm Seekers,,j25,705,,3,Activation {2}{G},,0,0,0,,1,Any,true,true,,,draft,Land to hand
 "Huatli, Poet of Unity // Roar of the Fifth People",,lci,189,,0,,,0,0,0,,1,Basic,true,true,,,draft,Land to hand
 Elvish Pioneer,,8ed,243,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
-Sylvan Reclamation,Landcycled,dmc,170,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Sylvan Reclamation,Landcycled,dmc,170,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Seedship Impact,,eoe,205,,2,Activation {2},,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Feywild Caretaker,,clb,69,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Sylvan Ranger,,jmp,435,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
@@ -588,7 +588,7 @@ Omen Machine,,nph,148,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect a
 Thrór's Map,,hob,179,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Venture Forth,,clb,683,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 "Michelangelo, Improviser",,tmt,119,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
-Elvish Aberration,,dmr,156,,4,Activation {2}{2},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
+Elvish Aberration,Landcycled,dmr,156,2,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {2}),,draft,Landcycling (to hand)
 Secret Salvage,,aer,71,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
 Viridian Emissary,,cma,162,,0,,0,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Invasion of Tolvada // The Broken Sky,,mom,241,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
@@ -610,7 +610,7 @@ The World Spell,,dmu,189,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effec
 Tend the Sprigs,,ecl,197,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Druidic Satchel,,c21,241,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Way of the Paradox,,fra,267,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
-Balamb T-Rexaur,,fin,173,,4,Activation {2}{2},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
+Balamb T-Rexaur,Landcycled,fin,173,2,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {2}),,draft,Landcycling (to hand)
 "Jadzi, Oracle of Arcavios // Journey to the Oracle",,stx,151,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Invoke Justice,,neo,21,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Confiscate,,fdn,709,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
@@ -620,7 +620,7 @@ Dungeoneer's Pack,,clb,312,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the eff
 Path of the Animist,,moc,38,,0,,,2,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 They Went This Way,,mkm,178,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 "Zareth San, the Trickster",,znr,242,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Krosan Tusker,,j25,681,,0,,0,0,0,0,,1,Basic,false,true,,,draft,Land to hand
+Krosan Tusker,Cycled,j25,681,3,0,,0,0,0,0,,1,Basic,false,true,Cycled for {2}{G} instead of cast; cycling also draws a card,,draft,Landcycling (to hand)
 Undermountain Adventurer,,clb,260,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Emergency Powers,,rna,169,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Aid from the Cowl,,moc,290,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
@@ -645,12 +645,12 @@ Terminal Moraine,,dmr,259,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no ne
 Sami's Curiosity,,eoe,203,,2,Activation {2},,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Scrounge for Eternity,,eoe,114,,2,Activation {2},,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Avatar of Growth,,gnt,5,,0,,,2,0,0,false,0,Basic,false,true,,,draft,Land to battlefield
-Orchard Strider,Landcycled,j25,694,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Orchard Strider,Landcycled,j25,694,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{G}),,draft,Landcycling (to hand)
 Vicious Battlerager,,clb,155,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Campus Guide,,fdn,251,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Case of the Shattered Pact,,mkm,1,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Purestrain Genestealer,,40k,97,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
-Eternal Dragon,,afc,66,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Eternal Dragon,Landcycled,afc,66,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
 "Budoka Gardener // Dokai, Weaver of Life",,c18,134,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Applied Geometry,,sos,172,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Flourishing Bloom-Kin,,mkm,160,,0,,0,1,0,0,true,1,Forest,false,true,,,draft,Land to battlefield and hand
@@ -672,7 +672,7 @@ Lantern of Revealing,,clb,318,,0,,,1,0,0,true,0,Random,true,true,Assumes the top
 Mobile Homestead,,otj,245,,0,,0,1,0,0,true,0,Random,true,true,Assumes the top card is a land,,draft,Land to battlefield
 Nervous Gardener,,mkm,169,,0,,0,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Oath of Lieges,,exo,11,,0,,0,1,0,0,false,0,Basic,true,true,,,draft,Land to battlefield
-Slavering Branchsnapper,,dsk,198,,4,Activation {2}{2},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
+Slavering Branchsnapper,Landcycled,dsk,198,2,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {2}),,draft,Landcycling (to hand)
 Neverwinter Dryad,,afr,195,,2,Activation {2},,1,0,0,true,0,Basic Forest,false,true,,,draft,Land to battlefield
 Geomancer's Gambit,,mh1,125,,0,,,0,0,0,,0,Basic,false,false,Gives the target's controller a land,,draft,Removal (target's controller gets a land)
 Invasion of Ergamon // Truga Cliffcharger,,mom,233,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
@@ -681,22 +681,22 @@ Travel Through Caradhras,,ltc,44,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land
 Clay-Fired Bricks // Cosmium Kiln,,lci,6,,0,,,0,0,0,,1,Basic Plains,true,true,,,draft,Land to hand
 Call the Mountain Chocobo,,fin,131,,0,,,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
 Go Forth,,j25,20,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
-Nurturing Bristleback,,lci,203,,4,Activation {2}{2},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
-Shardless Outlander,Landcycled,j25,28,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Nurturing Bristleback,Landcycled,lci,203,2,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {2}),,draft,Landcycling (to hand)
+Shardless Outlander,Landcycled,j25,28,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Embermouth Sentinel,,tdm,242,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Wave of Vitriol,,cma,165,,0,,,0,0,0,,0,Basic,false,false,Gives the target's controller a land,,draft,Removal (target's controller gets a land)
-Twisted Abomination,,cmm,194,,4,Activation {2}{2},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
+Twisted Abomination,Landcycled,cmm,194,2,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {2}),,draft,Landcycling (to hand)
 Swell of Growth,,bfz,191,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Herald of the Forgotten,,c20,27,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Jailbreak,,ncc,17,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Reclaim the Wastes,,znr,200,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Undercellar Sweep,,clb,47,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Treacherous Terrain,Landcycled,znc,105,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Last Light of Durin's Day,,hob,103,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to battlefield and hand
+Treacherous Terrain,Landcycled,znc,105,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
+Last Light of Durin's Day,Landcycled,hob,103,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Point the Way,,dft,175,,0,,,0,0,0,,0,Basic,false,false,Land count depends on X or the board; fill in by hand,,draft,Land to battlefield
 Zimone's Experiment,,sos,169,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield and hand
 Hypergenesis,,tsr,210,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Timberland Ancient,,mom,210,,4,Activation {2}{2},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
+Timberland Ancient,Landcycled,mom,210,2,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {2}),,draft,Landcycling (to hand)
 Lay of the Land,,cn2,185,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Mythos of Illuna,,iko,58,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Over the Top,,bro,146,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
@@ -706,15 +706,15 @@ Surgical Extraction,,2x2,94,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the ef
 "Rulik Mons, Warren Chief",,dmu,217,,0,,0,1,0,0,true,0,Random,true,true,Assumes the top card is a land,,draft,Land to battlefield
 Ecologist's Terrarium,,neo,246,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Beamsaw Prospector,,eoe,89,,2,Activation {2},0,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
-Daggermaw Megalodon,Landcycled,dsk,48,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Marauding Brinefang,Landcycled,lci,64,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Canyon Crawler,,tla,90,,4,Activation {2}{2},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
+Daggermaw Megalodon,Landcycled,dsk,48,2,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {2}),,draft,Landcycling (to hand)
+Marauding Brinefang,Landcycled,lci,64,2,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {2}),,draft,Landcycling (to hand)
+Canyon Crawler,Landcycled,tla,90,2,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {2}),,draft,Landcycling (to hand)
 Fertilid's Favor,,mom,186,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
-Seismic Monstrosaur,,lci,166,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+Seismic Monstrosaur,Landcycled,lci,166,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Outcaster Greenblade,,otj,172,,0,,,0,0,0,,1,"Basic, Desert",false,true,,,draft,Land to hand
 New Frontiers,,ody,257,,0,,,0,0,0,,0,Basic,false,false,Land count depends on X or the board; fill in by hand,,draft,Land to battlefield
 Avengers Disassembled,,msh,124,,0,,,0,0,0,,0,Basic,false,false,Gives the target's controller a land,,draft,Removal (target's controller gets a land)
-Cloudbound Moogle,,fin,11,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Cloudbound Moogle,Landcycled,fin,11,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
 Orbital Plunge,,eoe,149,,2,Activation {2},,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Old Thrush,,hob,2,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 In Bolas's Clutches,,dom,54,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
@@ -724,7 +724,7 @@ Mardu Monument,,tdm,245,,0,,,0,0,0,,1,"Basic Plains, Basic Swamp, Basic Mountain
 Plasmancer,,40k,48,,0,,,0,0,0,,1,Basic Swamp,false,true,,,draft,Land to hand
 Spineseeker Centipede,,dsk,199,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Goliath Paladin,,clb,21,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Spectral Snatcher,,dsk,116,,4,Activation {2}{2},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
+Spectral Snatcher,Landcycled,dsk,116,2,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {2}),,draft,Landcycling (to hand)
 Down in the Valley,,hob,124,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Sunblade Samurai,,j25,264,,2,Activation {2},,0,0,0,,1,Basic Plains,true,true,,,draft,Land to hand
 "Roads Go Ever, Ever On",,hob,25,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
@@ -733,22 +733,22 @@ Everything Pizza,,tmt,173,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Monument to Perfection,,one,233,,3,Activation {3},,0,0,0,,1,Any,true,true,,,draft,Land to hand
 Cartographer's Survey,,vow,190,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Nissa's Triumph,,war,170,,0,,,0,0,0,,2,Basic Forest,false,true,,,draft,Land to hand
-Topiary Panther,Landcycled,mkm,179,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Giant Koi,Landcycled,tla,53,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Topiary Panther,Landcycled,mkm,179,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{G}),,draft,Landcycling (to hand)
+Giant Koi,Landcycled,tla,53,2,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {2}),,draft,Landcycling (to hand)
 Underdark Explorer,,clb,154,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Land Grant,,mmq,255,,0,,,0,0,0,,1,Forest,false,true,,,draft,Land to hand
-Ice Flan,Landcycled,fin,55,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Tidal Terror,Landcycled,mom,82,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Ice Flan,Landcycled,fin,55,2,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {2}),,draft,Landcycling (to hand)
+Tidal Terror,Landcycled,mom,82,2,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {2}),,draft,Landcycling (to hand)
 Kayla's Command,,bro,9,,0,,,0,0,0,,1,Basic Plains,false,true,,,draft,Land to hand
 Eternal Dominion,,sok,36,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Alabaster Host Intercessor,,mom,3,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
-Saber-Tooth Moose-Lion,,tla,194,,4,Activation {2}{2},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
+Alabaster Host Intercessor,Landcycled,mom,3,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
+Saber-Tooth Moose-Lion,Landcycled,tla,194,2,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {2}),,draft,Landcycling (to hand)
 Mana Severance,,tmp,73,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Silvan Reveler,,hob,163,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Waking the Trolls,,khm,234,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Grave Upheaval,Landcycled,c16,31,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Grave Upheaval,Landcycled,c16,31,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Abzan Monument,,tdm,238,,0,,,0,0,0,,1,"Basic Plains, Basic Swamp, Basic Forest",false,true,,,draft,Land to hand
-Soaring Sandwing,,lci,35,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Soaring Sandwing,Landcycled,lci,35,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
 Proctor's Gaze,,sos,213,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Spinewoods Armadillo,,otj,182,,2,Activation {1}{G},,0,0,0,,1,"Basic, Desert",true,true,,,draft,Land to hand
 Lithobraking,,eoe,142,,2,Activation {2},,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
@@ -762,26 +762,26 @@ Wild Endeavor,,afc,43,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlef
 Shepherd of the Clouds,,otj,28,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 "Nissa, Genesis Mage",,hou,200,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Storm the Festival,,mid,200,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Rampaging Spiketail,,lci,116,,4,Activation {2}{2},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
+Rampaging Spiketail,Landcycled,lci,116,2,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {2}),,draft,Landcycling (to hand)
 Coming Attraction,,unf,135,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
-Gloomfang Mauler,,mom,108,,4,Activation {2}{2},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
+Gloomfang Mauler,Landcycled,mom,108,2,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {2}),,draft,Landcycling (to hand)
 Renegade Rallier,,aer,133,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Environmental Scientist,,sos,147,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Primal Witchstalker,,fra,144,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
 Edge Rover,,eoe,179,,2,Activation {2},0,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Captain Kathryn Janeway,,trk,187,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
-Mental Journey,Landcycled,mh2,51,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Mental Journey,Landcycled,mh2,51,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{U}),,draft,Landcycling (to hand)
 Cosmium Confluence,,lci,181,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Path to the Festival,,mid,191,,0,,,1,0,0,true,0,Basic,true,true,,,draft,Land to battlefield
 Restore,,cma,141,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Profane Procession // Tomb of the Dusk Rose,,rix,166,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Hill Gigas,,fin,141,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+Hill Gigas,Landcycled,fin,141,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Silver Deputy,,otj,248,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Avenging Hunter,,clb,215,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Greenseeker,,tsr,207,,1,Activation {G},,0,0,0,,1,Basic,true,true,,,draft,Land to hand
 Journey to the Lost City,,clb,681,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Terrapact Intimidator,,eoe,164,,2,Activation {2},,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
-Rabaroo Troop,,tla,32,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Rabaroo Troop,Landcycled,tla,32,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
 Shepherd of the Cosmos,,khm,28,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Brave the Wilds,,woe,165,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Compass Gnome,,lci,250,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
@@ -795,26 +795,26 @@ Fork in the Road,,soi,205,,0,,,0,0,0,,2,Basic,false,true,,,draft,Land to hand
 Ainok Guide,,j25,625,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Everbark Shaman,,mor,121,,0,,,2,0,0,true,0,Forest,true,true,,,draft,Land to battlefield
 Subway Train,,spm,178,,1,Pay {G},,0,0,0,,1,Basic,false,true,,,draft,Land to hand
-Bedhead Beastie,,dsk,125,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+Bedhead Beastie,Landcycled,dsk,125,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Trench Gorger,,cmd,65,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Lay Claim,,akh,61,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 "Path of Mettle // Metzali, Tower of Triumph",,rix,165,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Lunar Hatchling,Landcycled,who,141,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Lunar Hatchling,Landcycled,who,141,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Slimefoot's Survey,,dmu,178,,0,,,2,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 "Nissa, Nature's Artisan",,kld,270,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield and hand
 Disciple of Deceit,,jou,148,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Hired Giant,,mmq,194,,0,,,1,0,0,false,0,Any,false,true,,,draft,Land to battlefield
 Rites of Spring,,ody,265,,0,,,0,0,0,,0,Basic,false,false,Land count depends on X or the board; fill in by hand,,draft,Land to hand
 Rebuild the City,,mat,43,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Savage Land Dinosaur,Landcycled,msh,185,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Savage Land Dinosaur,Landcycled,msh,185,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Riveteers Confluence,,ncc,79,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Loam Dweller,,bok,134,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 "Annie Flash, the Veteran",,otj,190,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Obzedat's Aid,,dgm,89,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Mongoose Lizard,,tla,148,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+Mongoose Lizard,Landcycled,tla,148,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Eureka,,vma,208,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Rampaging Growth,,j22,43,,0,,,1,0,0,false,0,Basic,false,true,,,draft,Land to battlefield
-Injector Crocodile,,mom,329,,4,Activation {2}{2},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
+Injector Crocodile,Landcycled,mom,329,2,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {2}),,draft,Landcycling (to hand)
 Strixhaven Skycoach,,sos,252,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 "U.S.S. Voyager, Lone Wanderer",,trk,222,,0,,,2,0,0,true,0,Random,false,true,Reveals until it finds a land,,draft,Land to battlefield
 Sandworm,,fin,155,,0,,,0,0,0,,0,Basic,false,false,Gives the target's controller a land,,draft,Removal (target's controller gets a land)
@@ -830,8 +830,8 @@ Galactic Wayfarer,,eoe,185,,2,Activation {2},,1,0,0,true,0,Basic,false,true,,,dr
 Field Trip,,stx,131,,0,,,1,0,0,true,0,Basic Forest,false,true,,,draft,Land to battlefield and hand
 Jeskai Monument,,tdm,244,,0,,,0,0,0,,1,"Basic Plains, Basic Island, Basic Mountain",false,true,,,draft,Land to hand
 Pilgrim of the Ages,,stx,22,,0,,,0,0,0,,1,Basic Plains,false,true,,,draft,Land to hand
-Kulrath Zealot,Landcycled,ecl,148,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-"Rocksteady, Crash Courser",,tmt,131,,4,Activation {2}{2},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
+Kulrath Zealot,Landcycled,ecl,148,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{R}),,draft,Landcycling (to hand)
+"Rocksteady, Crash Courser",Landcycled,tmt,131,2,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {2}),,draft,Landcycling (to hand)
 Annex,,9ed,59,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Loam Larva,,ogw,135,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Path to the World Tree,,dmc,136,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
@@ -840,31 +840,31 @@ Commander Spock,,trc,2,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect 
 Scouting Trek,,inv,210,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Civic Wayfinder,,ddr,5,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Gaea's Bounty,,usg,254,,0,,,0,0,0,,2,Forest,false,true,,,draft,Land to hand
-Roxxon Brutes,Landcycled,msh,113,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-"Jennika, Bad Apple Big Sister",,tmt,10,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Roxxon Brutes,Landcycled,msh,113,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
+"Jennika, Bad Apple Big Sister",Landcycled,tmt,10,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
 Temur Monument,,tdm,248,,0,,,0,0,0,,1,"Basic Island, Basic Mountain, Basic Forest",false,true,,,draft,Land to hand
 Hit It!,,trk,240,,0,,,1,0,0,true,0,Random,false,true,Assumes a land among the cards looked at,,draft,Land to battlefield
-Shepherding Spirits,,dsk,31,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
-"Will Riker, First in the Field",,trk,179,,0,,0,2,0,2,false,0,Random,true,true,Reveals until it finds two lands; sacrificed at your next end step,,draft,Land to battlefield
+Shepherding Spirits,Landcycled,dsk,31,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
+"Will Riker, First in the Field",,trk,179,,0,,0,2,0,2,false,0,Random,true,true,Reveals until it finds two lands; sacrificed at your next end step,,reviewed,Land to battlefield
 Profound Journey,,dtk,30,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Warp Core,,trk,274,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Warp Speed,,trk,223,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 "Feroz, Ulgrotha's Warden",,mbc,38,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Giant Ladybug,,j22,39,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Valley Rannet,,c13,224,,6,Activation {2}{2}{2},,0,0,0,,1,"Mountain, Forest",true,true,,,draft,Land to hand
+Valley Rannet,Landcycled,c13,224,2,0,,0,0,0,0,,1,"Mountain, Forest",false,true,"Cycled instead of cast (mountaincycling {2}, forestcycling {2})",,draft,Landcycling (to hand)
 Mind Roots,,sos,203,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Absorb Vis,Landcycled,cn2,126,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Absorb Vis,Landcycled,cn2,126,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{B}),,draft,Landcycling (to hand)
 Sultai Monument,,tdm,247,,0,,,0,0,0,,1,"Basic Island, Basic Swamp, Basic Forest",false,true,,,draft,Land to hand
 "Zagorka, Mother of Sanctum",,mbc,58,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Fiery Fall,Landcycled,j25,546,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Furnace Host Charger,,mom,140,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+Fiery Fall,Landcycled,j25,546,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{R}),,draft,Landcycling (to hand)
+Furnace Host Charger,Landcycled,mom,140,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Revival Experiment,,c21,74,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Traumatic Visions,Landcycled,c21,132,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-A.I.M. Scientists,Landcycled,msh,44,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Borough Backup,Landcycled,msh,7,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Traumatic Visions,Landcycled,c21,132,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{U}),,draft,Landcycling (to hand)
+A.I.M. Scientists,Landcycled,msh,44,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
+Borough Backup,Landcycled,msh,7,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Herd Migration,,dmu,165,,2,Activation {1}{G},,0,0,0,,1,Basic,true,true,,,draft,Land to hand
 Silverglade Elemental,,hop,78,,0,,,1,0,0,false,0,Forest,false,true,,,draft,Land to battlefield
-"Zog, Triceraton Castaway",,tmt,111,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+"Zog, Triceraton Castaway",Landcycled,tmt,111,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 Old-Growth Dryads,,xln,199,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Starfleet Communicator,,trc,121,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 "Captain Kirk, Boldly Going",,trc,85,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to hand
@@ -874,72 +874,72 @@ Silverglade Pathfinder,,mmq,270,,2,Activation {1}{G},,1,0,0,true,0,Basic,true,tr
 Scout the Wilderness,,dmu,176,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Unexplored Territory,,trk,303,,0,,,0,0,0,,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Ominous Parcel,,snc,241,,2,Activation {2},,0,0,0,,1,Basic,false,true,,,draft,Land to hand
-"Bebop, Warthog Warrior",,tmt,59,,4,Activation {2}{2},,0,0,0,,1,Swamp,true,true,,,draft,Land to hand
-Jhessian Zombies,Landcycled,ddh,56,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Colossal Collision,Landcycled,msc,558,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+"Bebop, Warthog Warrior",Landcycled,tmt,59,2,0,,0,0,0,0,,1,Swamp,false,true,Cycled instead of cast (swampcycling {2}),,draft,Landcycling (to hand)
+Jhessian Zombies,Landcycled,ddh,56,2,0,,0,0,0,0,,1,"Island, Swamp",false,true,"Cycled instead of cast (islandcycling {2}, swampcycling {2})",,draft,Landcycling (to hand)
+Colossal Collision,Landcycled,msc,558,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Jefferies Tube,,trc,114,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Take Possession,,mma,66,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 "Janice Rand, Essential Aide",,trc,79,,0,,,1,0,0,true,0,Random,true,true,Reveals until it finds a land,,draft,Land to battlefield
 Clear the Land,,mmq,235,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Hexhaven Battalion,Landcycled,fra,12,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Hexhaven Battalion,Landcycled,fra,12,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Final Frontier,,trk,198,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Extirpate,,tsr,114,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Selective Memory,,wwk,37,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Turf War,,ncc,54,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Battle Plan,Landcycled,mh2,114,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Battle Plan,Landcycled,mh2,114,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{R}),,draft,Landcycling (to hand)
 "Lt. Arex, Ever-Adapting",,trc,98,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Dismissive Denial,Landcycled,msc,619,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Dismissive Denial,Landcycled,msc,619,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Branching Timeline,,trk,185,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Kree Sentinel,Landcycled,msh,141,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Kree Sentinel,Landcycled,msh,141,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Avenging Druid,,exo,105,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Volition Reins,,som,53,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Frenzied Tilling,,gtc,166,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
-Cragsmasher Yeti,,mom,333,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
-"Stockman, Mad Fly-entist",Landcycled,tmt,54,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Igneous Pouncer,,ddh,57,,6,Activation {2}{2}{2},,0,0,0,,1,"Swamp, Mountain",true,true,,,draft,Land to hand
-Stratosoarer,Landcycled,ecl,72,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Cragsmasher Yeti,Landcycled,mom,333,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
+"Stockman, Mad Fly-entist",Landcycled,tmt,54,2,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {2}),,draft,Landcycling (to hand)
+Igneous Pouncer,Landcycled,ddh,57,2,0,,0,0,0,0,,1,"Swamp, Mountain",false,true,"Cycled instead of cast (swampcycling {2}, mountaincycling {2})",,draft,Landcycling (to hand)
+Stratosoarer,Landcycled,ecl,72,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{U}),,draft,Landcycling (to hand)
 Horizon Seeker,,khm,175,,2,Activation {1}{G},,0,0,0,,1,Basic,true,true,,,draft,Land to hand
-Infernal Rebirth,Landcycled,msc,537,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Sanctum Plowbeast,Landcycled,arb,10,2,0,,,0,0,0,,1,Plains,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Infernal Rebirth,Landcycled,msc,537,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
+Sanctum Plowbeast,Landcycled,arb,10,2,0,,0,0,0,0,,1,"Plains, Island",false,true,"Cycled instead of cast (plainscycling {2}, islandcycling {2})",,draft,Landcycling (to hand)
 Oberth-Class Starship,,trk,26,,0,,,0,0,0,,1,Basic Plains,false,true,,,draft,Land to hand
 Quarry Beetle,,hou,127,,0,,,0,0,0,,0,Basic,false,false,Returns lands from the graveyard,,draft,Land recursion
 Jungle Wayfinder,,bbd,72,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Quirion Trailblazer,,inv,205,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
-Shoreline Ranger,Landcycled,a25,72,2,0,,,0,0,0,,1,Island,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Pale Recluse,,arc,91,,6,Activation {2}{2}{2},,0,0,0,,1,"Plains, Forest",true,true,,,draft,Land to hand
+Shoreline Ranger,Landcycled,a25,72,2,0,,0,0,0,0,,1,Island,false,true,Cycled instead of cast (islandcycling {2}),,draft,Landcycling (to hand)
+Pale Recluse,Landcycled,arc,91,2,0,,0,0,0,0,,1,"Forest, Plains",false,true,"Cycled instead of cast (forestcycling {2}, plainscycling {2})",,draft,Landcycling (to hand)
 Hunting Cheetah,,me3,124,,0,,0,0,0,0,,1,Forest,true,true,,,draft,Land to hand
-Apex Witchstalker,Landcycled,fra,48,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Apex Witchstalker,Landcycled,fra,48,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Kaslem's Stonetree // Kaslem's Strider,,lci,197,,0,,,1,0,0,true,0,Random,true,true,Assumes a land among the cards looked at,,draft,Land to battlefield
-Chartooth Cougar,,a25,125,,4,Activation {2}{2},,0,0,0,,1,Mountain,true,true,,,draft,Land to hand
+Chartooth Cougar,Landcycled,a25,125,2,0,,0,0,0,0,,1,Mountain,false,true,Cycled instead of cast (mountaincycling {2}),,draft,Landcycling (to hand)
 "70,000 Light-Years from Home",,trk,1,,0,,,0,0,0,,0,Basic,false,false,Gives the target's controller a land,,draft,Removal (target's controller gets a land)
-Wirewood Guardian,,scg,132,,4,Activation {2}{2},,0,0,0,,1,Forest,true,true,,,draft,Land to hand
+Wirewood Guardian,Landcycled,scg,132,2,0,,0,0,0,0,,1,Forest,false,true,Cycled instead of cast (forestcycling {2}),,draft,Landcycling (to hand)
 Natural Balance,,mir,231,,0,,,0,0,0,,0,Basic,false,false,Land count depends on X or the board; fill in by hand,,draft,Land to battlefield
-Awaken the Inferno,Landcycled,fra,74,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Awaken the Inferno,Landcycled,fra,74,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 "Gert and Old Lace, Runaways",,msc,568,,0,,0,0,0,0,,1,Basic,false,true,,,draft,Land to hand
-World-Weary,Landcycled,mh2,109,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+World-Weary,Landcycled,mh2,109,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{B}),,draft,Landcycling (to hand)
 Dream Leash,,rav,45,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Exploding Borders,,con,106,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield
 Nezumi Freewheeler // Hideous Fleshwheeler,,mom,119,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Noble Templar,,a25,25,,4,Activation {2}{2},,0,0,0,,1,Plains,true,true,,,draft,Land to hand
+Noble Templar,Landcycled,a25,25,2,0,,0,0,0,0,,1,Plains,false,true,Cycled instead of cast (plainscycling {2}),,draft,Landcycling (to hand)
 "David and Carol Marcus, Creators",,trk,193,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Lost Legacy,,kld,88,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 "Nog, Ambitious Cadet",,trk,249,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Centaur Rootcaster,,jud,109,,0,,0,1,0,0,true,0,Basic,true,true,,,draft,Land to battlefield
-Landscaper Colos,Landcycled,mh2,18,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Gleam of Resistance,Landcycled,cn2,87,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Sylvan Bounty,Landcycled,e01,74,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Landscaper Colos,Landcycled,mh2,18,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{W}),,draft,Landcycling (to hand)
+Gleam of Resistance,Landcycled,cn2,87,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{W}),,draft,Landcycling (to hand)
+Sylvan Bounty,Landcycled,e01,74,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {1}{G}),,draft,Landcycling (to hand)
 The Naked Time,,trk,159,,0,,,1,1,0,true,0,Basic Mountain,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Renewal,,hml,93,,0,,,1,1,0,false,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
 Turtle Tracks,,tmc,129,,0,,,1,0,0,false,0,Basic,false,true,,,draft,Land to battlefield
-Vinelasher Adept,Landcycled,fra,119,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Vinelasher Adept,Landcycled,fra,119,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Braidwood Sextant,,uds,127,,2,Activation {2},,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Skyward Eye Prophets,,cma,193,,0,,,1,0,0,false,0,Random,true,true,Assumes the top card is a land,,draft,Land to battlefield and hand
 Skyclave Aerialist // Skyclave Invader,,mom,78,,0,,0,1,0,0,false,0,Random,false,true,Assumes the top card is a land,,draft,Land to battlefield and hand
 Saurian Explorer,,trk,213,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Conquer,,me2,122,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Verdant Crescendo,,kld,273,,0,,,1,0,0,true,0,Basic,false,true,,,draft,Land to battlefield and hand
-Fall to Earth,Landcycled,msc,517,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
-Marvelous Melee,Landcycled,msc,549,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Fall to Earth,Landcycled,msc,517,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
+Marvelous Melee,Landcycled,msc,549,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Marshals' Pathcruiser,,dft,236,,0,,,0,0,0,,1,Basic,false,true,,,draft,Land to hand
 Cranial Extraction,,chk,105,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Wellspring,,mir,288,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
@@ -950,18 +950,18 @@ Slaughter Games,,rtr,197,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effec
 "Erica Ortegas, Plucky Pilot",,trk,149,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Nissa's Encouragement,,hou,203,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to hand
 Gaea's Balance,,apc,77,,0,,,1,0,0,false,0,Basic,false,true,,,draft,Land to battlefield
-Rogue Artificial Intelligence,Landcycled,trk,126,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Rogue Artificial Intelligence,Landcycled,trk,126,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Memoricide,,som,69,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Humpback Whales,Landcycled,trk,65,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Humpback Whales,Landcycled,trk,65,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Orcish Squatters,,me2,143,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Undulating Witness,Landcycled,fra,45,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Undulating Witness,Landcycled,fra,45,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Mimeofacture,,gpt,30,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to battlefield
-Cold-Blooded Crew,Landcycled,trk,189,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Cold-Blooded Crew,Landcycled,trk,189,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Stain the Mind,,m15,117,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
-Free Borg Revolutionaries,Landcycled,trk,19,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Free Borg Revolutionaries,Landcycled,trk,19,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 Journey for the Elixir,,gs1,36,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Land to hand
 Firebrand Ranger,,inv,143,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
-Horta,Landcycled,trk,152,2,0,,,0,0,0,,1,Basic,false,true,Cycled instead of cast,,draft,Landcycling (to hand)
+Horta,Landcycled,trk,152,2,0,,0,0,0,0,,1,Basic,false,true,Cycled instead of cast (basic landcycling {2}),,draft,Landcycling (to hand)
 "White Tiger, Amulet Keeper",,msc,736,,0,,,0,0,0,,0,Basic,false,false,Extra land drops,,draft,Extra land drops
 Pick the Brain,,soi,129,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other
 Lobotomy,,inv,255,,0,,,0,0,0,,0,Basic,false,false,Couldn't read the effect automatically; fill in by hand,,draft,Other

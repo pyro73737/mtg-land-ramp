@@ -12,7 +12,7 @@ from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
                           identity_matches, main_types)
 from ramp.model import DRAFT, REVIEWED, Card, load_cards, update_card
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
-from ramp.ui.table import card_table
+from ramp.ui.table import card_table, text_widths
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = "views/scoring_guide.py"
@@ -57,7 +57,7 @@ COLUMNS = [
     ("per_hand", "Per Hand Land", "num", True, "Net CMC / lands put into your hand. Lower is better"),
     ("price", "Price", "price", False, "Cheapest USD price on Scryfall"),
     ("edhrec", "EDHREC", "count", False, "EDHREC popularity rank (1 = most played)"),
-    ("notes", "Notes", "text", True, "Your notes on the card"),
+    ("notes", "Notes", "text", False, "Your notes on the card"),
     ("category", "Category", "text", False, "For drafts: the kind of land effect, guessed from "
                                             "the rules text"),
     ("assumption", "Assumption", "text", False, "What was assumed to get the numbers"),
@@ -301,6 +301,25 @@ if edit_mode:
 # ---------------------------------------------------------------- table
 col_defs = [{"key": k, "label": lbl, "kind": kind, "help": hlp, "sort_key": SORT_KEYS.get(k)}
             for k, lbl, kind, _, hlp in COLUMNS]
+
+
+@st.cache_data
+def column_widths(csv_mtime: float, cache_mtime: float) -> dict[str, int]:
+    """Median text length per column over every card (not just filtered ones)."""
+    sample = []
+    for c in cards:
+        i = info.get(c.scryfall_key)
+        name = i.name if i else c.name
+        sample.append({"name": f"{name} ({c.variant})" if c.variant else name,
+                       "type": i.type_line if i else "", "land": c.land_filter,
+                       "notes": c.notes, "category": c.category, "assumption": c.assumption,
+                       "enters": "" if c.enters_tapped is None else "Untapped"})
+    return text_widths(sample, col_defs)
+
+
+widths = column_widths(mtime(CARDS_CSV), mtime(CACHE_JSON))
+for col in col_defs:
+    col["width_ch"] = widths.get(col["key"])
 result = card_table(
     key="cards",
     data={

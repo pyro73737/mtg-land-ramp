@@ -68,15 +68,53 @@ def _count(phrase: str) -> float | None:
     return NUMBERS[word]
 
 
+TYPECYCLING = re.compile(r"\b(basic land|land|plains|island|swamp|mountain|forest|desert|wastes)"
+                         r"cycling ((?:\{[^}]+\})+)", re.I)
+CYCLE_TRIGGER = re.compile(r"when you cycle", re.I)
+
+
 def _landcycling(info: CardInfo) -> Card | None:
-    m = re.search(r"\b(basic land|land|plains|island|swamp|mountain|forest|desert)cycling "
-                  r"((?:\{[^}]+\})+)", info.oracle_text, re.I)
-    if not m:
+    """Landcycling and land-type cycling (Forestcycling {2}, Basic landcycling {1}{G}...).
+
+    You pay the cycling cost instead of casting the card and put a land into
+    your hand, so the cycling cost is the whole cost. Cards with several
+    (Pale Recluse: forestcycling and plainscycling) list every land type.
+    """
+    found = TYPECYCLING.findall(info.oracle_text)
+    if not found:
         return None
-    kind = m.group(1).lower()
-    filt = {"basic land": "Basic", "land": "Any"}.get(kind, kind.title())
-    return Card(name=info.name, variant="Landcycled", cost_override=mana_value(m.group(2)),
-                lands_to_hand=1, land_filter=filt, assumption="Cycled instead of cast")
+    kinds = []
+    for kind, _ in found:
+        k = kind.lower()
+        name = {"basic land": "Basic", "land": "Any"}.get(k, k.title())
+        if name not in kinds:
+            kinds.append(name)
+    cost = min(mana_value(c) for _, c in found)
+    costs = ", ".join(f"{k.lower()}cycling {c}" for k, c in found)
+    return Card(name=info.name, variant="Landcycled", cost_override=cost, mana_refund=0,
+                lands_to_hand=1, land_filter=", ".join(kinds),
+                assumption=f"Cycled instead of cast ({costs})")
+
+
+def _cycle_trigger(info: CardInfo) -> Card | None:
+    """'Cycling {2}{G}' plus 'When you cycle this card, search ... into your hand'
+    (Krosan Tusker): the cycling cost is the cost; the land comes from the trigger."""
+    cyc = re.search(r"\bcycling ((?:\{[^}]+\})+)", info.oracle_text, re.I)
+    line = next((ln for ln in info.oracle_text.split("\n") if CYCLE_TRIGGER.search(ln)
+                 and SEARCH.search(ln)), None)
+    if not cyc or not line:
+        return None
+    low = line.lower()
+    phrase = SEARCH.search(line).group(1)
+    count = _count(phrase) or 1
+    on_bf = "onto the battlefield" in low
+    return Card(name=info.name, variant="Cycled", cost_override=mana_value(cyc.group(1)),
+                mana_refund=None if on_bf else 0,
+                lands_to_battlefield=count if on_bf else 0,
+                enters_tapped=("battlefield tapped" in low) if on_bf else None,
+                lands_to_hand=0 if on_bf else count, land_filter=land_filter(phrase),
+                assumption=f"Cycled for {cyc.group(1)} instead of cast; cycling also draws "
+                           "a card")
 
 
 # Effects that dig through the top of the library rather than searching it.
@@ -126,11 +164,11 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
     base = Card(name=info.name, set_code=info.set, collector_number=info.collector_number,
                 status=DRAFT, category=category)
 
-    if category == LANDCYCLING:
-        lc = _landcycling(info)
-        if lc:
-            return replace(lc, set_code=info.set, collector_number=info.collector_number,
-                           status=DRAFT, category=category)
+    # Cycling comes first: these cards are used for their cycling cost, not cast.
+    lc = _landcycling(info) or _cycle_trigger(info)
+    if lc:
+        return replace(lc, set_code=info.set, collector_number=info.collector_number,
+                       status=DRAFT, category=LANDCYCLING)
     if category in (EXTRA_DROPS, RECURSION, REMOVAL, OTHER):
         why = {EXTRA_DROPS: "Extra land drops", RECURSION: "Returns lands from the graveyard",
                REMOVAL: "Gives the target's controller a land", OTHER: UNREAD}[category]

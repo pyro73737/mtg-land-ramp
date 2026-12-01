@@ -53,7 +53,8 @@ def categorize_text(type_line: str, oracle_text: str) -> str:
     if is_land and "sacrifice" in text and "search" in text and not re.search(
             r"up to (two|three|x)|two basic", text):
         return FETCH_LAND
-    if "landcycling" in text:
+    if re.search(r"\b(?:basic land|land|plains|island|swamp|mountain|forest|desert|wastes)"
+                 r"cycling\b|when you cycle", text):
         return LANDCYCLING
     if re.search(r"(its|that permanent's|that creature's) controller (may )?search"
                  r"|that player may search", text):
