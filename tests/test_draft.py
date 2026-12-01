@@ -133,6 +133,17 @@ def test_spree_cost_counts():
     assert c.extra_cost == 1
 
 
+def test_lands_sacrificed_at_end_step_net_zero():
+    c = draft_card(info("Will Riker", "At the beginning of combat on your turn, reveal cards from "
+                        "the top of your library until you reveal two land cards. Put those land "
+                        "cards onto the battlefield and the rest on the bottom of your library in "
+                        "a random order. Sacrifice those lands at the beginning of your next end "
+                        "step.", "Legendary Creature"))
+    assert c.lands_to_battlefield == 2 and c.lands_sacrificed == 2
+    assert c.net_lands_to_battlefield == 0
+    assert c.mana_refund == 0  # combat trigger, not as you pay
+
+
 def test_landcycling():
     c = draft_card(info("Krosan Tusker", "Cycling {2}{G}\nBasic landcycling {1}{G}",
                         "Creature", cmc=7), category="Landcycling (to hand)")

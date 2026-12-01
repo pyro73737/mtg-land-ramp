@@ -389,14 +389,34 @@ def card_editor(c: Card, i) -> None:
                                     placeholder="e.g. Activation {2}")
 
     st.markdown("###### Lands")
-    a, b, d = st.columns(3)
-    to_bf = a.number_input("To battlefield", value=c.lands_to_battlefield, min_value=0.0,
-                           step=1.0, format="%g", key=key("to_bf"),
+    # To battlefield, Sacrificed and Net to BF stay in sync: Net = To BF - Sacrificed.
+    k_bf, k_sac, k_net = key("to_bf"), key("sac"), key("net")
+    ss = st.session_state
+    ss.setdefault(k_bf, c.lands_to_battlefield)
+    ss.setdefault(k_sac, c.lands_sacrificed)
+    ss.setdefault(k_net, c.net_lands_to_battlefield)
+
+    def bf_or_sac_changed() -> None:
+        ss[k_sac] = min(ss[k_sac] or 0.0, ss[k_bf] or 0.0)
+        ss[k_net] = (ss[k_bf] or 0.0) - ss[k_sac]
+
+    def net_changed() -> None:
+        ss[k_net] = min(ss[k_net] or 0.0, ss[k_bf] or 0.0)
+        ss[k_sac] = (ss[k_bf] or 0.0) - ss[k_net]
+
+    a, b, d, e = st.columns(4)
+    to_bf = a.number_input("To battlefield", min_value=0.0, step=1.0, format="%g", key=k_bf,
+                           on_change=bf_or_sac_changed,
                            help="Lands that enter (before any you sacrifice)")
-    sacrificed = b.number_input("Sacrificed", value=c.lands_sacrificed, min_value=0.0,
-                                step=1.0, format="%g", key=key("sac"),
-                                help="Lands you lose as part of the effect (Harrow: 1)")
-    to_hand = d.number_input("To hand", value=c.lands_to_hand, min_value=0.0, step=1.0,
+    sacrificed = b.number_input("Sacrificed", min_value=0.0, step=1.0, format="%g",
+                                key=k_sac, on_change=bf_or_sac_changed,
+                                help="Lands you lose as part of the effect, now or at end of "
+                                     "turn (Harrow: 1)")
+    d.number_input("Net to BF", min_value=0.0, step=1.0, format="%g", key=k_net,
+                   on_change=net_changed,
+                   help="Lands you keep: To battlefield - Sacrificed. Editing this updates "
+                        "Sacrificed. Lands sacrificed at end of turn: set it to 0.")
+    to_hand = e.number_input("To hand", value=c.lands_to_hand, min_value=0.0, step=1.0,
                              format="%g", key=key("to_hand"))
     enters = st.segmented_control(
         "Battlefield lands enter", ["Tapped", "Untapped"], key=key("enters"),

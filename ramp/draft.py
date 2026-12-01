@@ -104,6 +104,22 @@ def _top_of_library(info: CardInfo) -> tuple[str, float, str, str] | None:
     return None
 
 
+def _temporary(low_line: str) -> bool:
+    """Lands that only stay until end of turn (Will Riker: 'Sacrifice those lands at the
+    beginning of your next end step')."""
+    return bool(re.search(r"sacrifice (them|those lands|those cards|it|that land)[^.]*"
+                          r"(end step|end of turn)", low_line))
+
+
+def _delayed_refund(low_line: str) -> float | None:
+    """Mana back only when the land arrives as you pay (spells, enters triggers,
+    activations). Lands from later triggers (dies, upkeep, attacks) give none."""
+    trigger = re.match(r"(when|whenever|at the beginning)\b([^,]*)", low_line)
+    if trigger and " enters" not in trigger.group(2):
+        return 0.0
+    return None
+
+
 def draft_card(info: CardInfo, category: str | None = None) -> Card:
     """A draft row for one card. Always returns a Card (unscored if unsure)."""
     category = category or categorize_text(info.type_line, info.oracle_text)
@@ -130,6 +146,8 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
         low = line.lower()
         return replace(
             base, lands_to_battlefield=count if on_bf else 0,
+            lands_sacrificed=count if on_bf and _temporary(low) else 0,
+            mana_refund=_delayed_refund(low),
             enters_tapped=("tapped" in dest) if on_bf else None,
             lands_to_hand=0 if on_bf else count, land_filter="Random",
             repeatable=low.startswith(("whenever", "at the beginning")) or ":" in line[:40],
@@ -203,12 +221,9 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
         notes.append(f"Spree {spree.group(1)}")
 
     assumptions = []
-    # Mana back only when the land arrives as you pay (spells, enters triggers,
-    # activations). Lands from later triggers (dies, upkeep, attacks) give none.
-    refund = None
-    trigger = re.match(r"(when|whenever|at the beginning)\b([^,]*)", low)
-    if trigger and not (trigger.group(1) == "when" and " enters" in trigger.group(2)):
-        refund = 0.0
+    refund = _delayed_refund(low)
+    if to_bf and _temporary(low):
+        sacrificed += to_bf
     # A land that sacrifices or loses itself to fetch one land just replaces itself.
     if is_land and to_bf + to_hand <= 1 and re.search(
             r"sacrifice (it|this)|is put into a graveyard", info.oracle_text, re.I):

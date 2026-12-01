@@ -125,4 +125,6 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
     m = compute(card, cmc, w)
     if m.weighted is not None:
         lines.append(f"Weighted score = {_fmt(net)} / {_fmt(wl)} = {m.weighted:.3f}")
+    elif wl <= 0:
+        lines.append("No score: no lands are kept (Net to BF and To Hand are both 0)")
     return lines
