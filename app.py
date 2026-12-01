@@ -47,6 +47,15 @@ if any(c.scryfall_key not in info for c in cards):
 
 # ---------------------------------------------------------------- sidebar
 sb = st.sidebar
+sb.header("Sort")
+SORT_COLUMNS = ["Weighted", "Per Land", "Per BF Land", "Per Hand Land", "Net CMC", "CMC", "Name"]
+sort_by = sb.selectbox("Sort by", SORT_COLUMNS,
+                       help="Lowest first is most efficient for the score columns.")
+descending = sb.toggle("Highest first")
+hide_empty = sb.checkbox("Hide cards with no value for this column", value=True,
+                         help="E.g. when sorting by Per BF Land, hide cards that only "
+                              "put lands into your hand.")
+
 sb.header("Filters")
 query = sb.text_input("Search", placeholder="name, rules text, notes...")
 colors = sb.pills("Commander colors", list(COLOR_ORDER), selection_mode="multi",
@@ -84,12 +93,13 @@ for c in cards:
     rows.append({
         "_card": c,
         "Name": f"{name} ({c.variant})" if c.variant else name,
+        "Scryfall": i.scryfall_uri if i else None,
         "Colors": i.identity if i else "?",
         "Type": i.type_line if i else "",
         "CMC": i.cmc if i else None,
         "Net CMC": m.net_cmc,
         "To BF": c.lands_to_battlefield or None,
-        "Tapped": None if c.enters_tapped is None else ("Tapped" if c.enters_tapped else "Untapped"),
+        "Enters": "" if c.enters_tapped is None else ("Tapped" if c.enters_tapped else "Untapped"),
         "To Hand": c.lands_to_hand or None,
         "Land": c.land_filter,
         "Repeatable": c.repeatable,
@@ -98,7 +108,6 @@ for c in cards:
         "Per BF Land": m.per_battlefield,
         "Per Hand Land": m.per_hand,
         "Notes": c.notes,
-        "Scryfall": i.scryfall_uri if i else None,
         "_search": " ".join([name, c.variant, i.type_line if i else "", i.oracle_text if i else "",
                              c.notes, c.assumption, c.land_filter]).lower(),
         "_scored": c.scored,
@@ -122,13 +131,20 @@ if repeatable_only:
     df = df[df["Repeatable"]]
 if not show_unscored:
     df = df[df["_scored"]]
-df = df.sort_values("Weighted", na_position="last").reset_index(drop=True)
+if hide_empty:
+    df = df[df[sort_by].notna()]
+df = df.sort_values(sort_by, ascending=not descending, na_position="last",
+                    key=(lambda s: s.str.lower()) if sort_by == "Name" else None)
+df = df.reset_index(drop=True)
 
 st.title("Land Ramp & Draw")
-st.caption(f"{len(df)} of {len(cards)} cards. Scores are mana per land, so **lower is better**. "
-           "Click a column header to sort; select a row for details.")
+st.caption(f"{len(df)} of {len(cards)} cards. Scores are mana spent per land, so "
+           "**lower is better**. Use **Sort by** in the sidebar (clicking a header also sorts, "
+           "but puts empty cells first). Select a row for details.")
 
-num = lambda label, help=None: st.column_config.NumberColumn(label, format="%.2f", help=help)
+num = lambda label, help: st.column_config.NumberColumn(label, format="%.2f", help=help)
+count = lambda label, help: st.column_config.NumberColumn(label, format="%g", help=help)
+text = lambda label, help, **kw: st.column_config.TextColumn(label, help=help, **kw)
 event = st.dataframe(
     df.drop(columns=["_card", "_search", "_scored"]),
     hide_index=True,
@@ -137,17 +153,33 @@ event = st.dataframe(
     on_select="rerun",
     selection_mode="single-row",
     column_config={
-        "CMC": st.column_config.NumberColumn(format="%g"),
-        "Net CMC": st.column_config.NumberColumn(format="%g",
-                                                 help="Mana spent to get the first land"),
-        "To BF": st.column_config.NumberColumn(format="%g"),
-        "To Hand": st.column_config.NumberColumn(format="%g"),
-        "Weighted": num("Weighted", "Net CMC / weighted lands (main score)"),
-        "Per Land": num("Per Land", "Net CMC / all lands fetched"),
-        "Per BF Land": num("Per BF Land", "Net CMC / lands to battlefield"),
-        "Per Hand Land": num("Per Hand Land", "Net CMC / lands to hand"),
-        "Scryfall": st.column_config.LinkColumn(display_text="open"),
-        "Notes": st.column_config.TextColumn(width="medium"),
+        "Name": text("Name", "Card name from Scryfall; a variant in brackets marks "
+                             "another way to use the same card"),
+        "Scryfall": st.column_config.LinkColumn("Scryfall", display_text="open",
+                                                help="Open the card on Scryfall"),
+        "Colors": text("Colors", "Color identity (W U B R G); C = colorless"),
+        "Type": text("Type", "Type line from Scryfall"),
+        "CMC": count("CMC", "Mana value printed on the card"),
+        "Net CMC": count("Net CMC", "Mana spent to get the first land: the casting cost "
+                                    "(or alternate cost) plus activations, equip or land drops"),
+        "To BF": count("To BF", "Lands put onto the battlefield (BF = battlefield)"),
+        "Enters": text("Enters", "Whether battlefield lands enter tapped or untapped. "
+                                 "Blank if no lands go to the battlefield"),
+        "To Hand": count("To Hand", "Lands put into your hand"),
+        "Land": text("Land", "Which lands it can fetch. 'Any' (not just basics) earns "
+                             "the any-land bonus"),
+        "Repeatable": st.column_config.CheckboxColumn(
+            "Repeatable", help="Can the effect happen more than once (activated or "
+                               "recurring abilities)?"),
+        "Weighted": num("Weighted", "Main score: Net CMC / weighted lands. Lands to the "
+                                    "battlefield count more than lands to hand, with bonuses "
+                                    "for untapped and any-land. Lower is better"),
+        "Per Land": num("Per Land", "Net CMC / all lands fetched, unweighted. Lower is better"),
+        "Per BF Land": num("Per BF Land", "Net CMC / lands put onto the battlefield "
+                                          "(BF = battlefield). Lower is better"),
+        "Per Hand Land": num("Per Hand Land", "Net CMC / lands put into your hand. "
+                                              "Lower is better"),
+        "Notes": text("Notes", "Your notes on the card", width="medium"),
     },
 )
 
