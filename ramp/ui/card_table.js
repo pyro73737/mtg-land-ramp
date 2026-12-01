@@ -70,6 +70,11 @@ function cell(row, col) {
   switch (col.kind) {
     case "name": {
       td.appendChild(el("span", "name", v));
+      if (row.draft) {
+        const b = el("span", "badge", "draft");
+        b.title = "Auto-filled from the rules text and not reviewed yet";
+        td.appendChild(b);
+      }
       if (row.uri) {
         const a = el("a", "ext", "↗");
         a.href = row.uri;

@@ -13,8 +13,10 @@ COLUMNS = [
     "name", "variant", "set", "collector_number", "cost_override",
     "extra_cost", "extra_cost_note", "mana_refund", "lands_to_battlefield",
     "lands_sacrificed", "enters_tapped", "lands_to_hand", "land_filter",
-    "repeatable", "scored", "assumption", "notes",
+    "repeatable", "scored", "assumption", "notes", "status", "category",
 ]
+REVIEWED = "reviewed"
+DRAFT = "draft"  # auto-drafted from rules text, not checked by a person yet
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,12 @@ class Card:
     scored: bool = True
     assumption: str = ""
     notes: str = ""
+    status: str = REVIEWED
+    category: str = ""
+
+    @property
+    def is_draft(self) -> bool:
+        return self.status == DRAFT
 
     @property
     def row_id(self) -> str:
@@ -91,6 +99,37 @@ def _num(value: str, field: str, line: int, *, default: float | None = 0.0) -> f
         raise ValueError(f"cards.csv line {line}: {field} must be a number, got {value!r}") from None
 
 
+def _fmt_num(x: float | None) -> str:
+    return "" if x is None else f"{x:g}"
+
+
+def _fmt_bool(x: bool | None) -> str:
+    return "" if x is None else str(x).lower()
+
+
+def to_row(c: Card) -> dict[str, str]:
+    """A Card as a cards.csv row."""
+    return {
+        "name": c.name, "variant": c.variant, "set": c.set_code,
+        "collector_number": c.collector_number, "cost_override": _fmt_num(c.cost_override),
+        "extra_cost": _fmt_num(c.extra_cost), "extra_cost_note": c.extra_cost_note,
+        "mana_refund": _fmt_num(c.mana_refund),
+        "lands_to_battlefield": _fmt_num(c.lands_to_battlefield),
+        "lands_sacrificed": _fmt_num(c.lands_sacrificed),
+        "enters_tapped": _fmt_bool(c.enters_tapped), "lands_to_hand": _fmt_num(c.lands_to_hand),
+        "land_filter": c.land_filter, "repeatable": _fmt_bool(c.repeatable),
+        "scored": _fmt_bool(c.scored), "assumption": c.assumption, "notes": c.notes,
+        "status": c.status, "category": c.category,
+    }
+
+
+def append_cards(path: str | Path, cards: list[Card]) -> None:
+    """Add rows to the end of cards.csv, leaving existing rows untouched."""
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
+        w.writerows(to_row(c) for c in cards)
+
+
 def load_cards(path: str | Path) -> list[Card]:
     cards: list[Card] = []
     seen: set[str] = set()
@@ -120,7 +159,12 @@ def load_cards(path: str | Path) -> list[Card]:
                 scored=_bool(row["scored"] or "true", "scored", line),
                 assumption=row["assumption"].strip(),
                 notes=row["notes"].strip(),
+                status=row["status"].strip().lower() or REVIEWED,
+                category=row["category"].strip(),
             )
+            if card.status not in (REVIEWED, DRAFT):
+                raise ValueError(f"cards.csv line {line}: status must be "
+                                 f"{REVIEWED!r} or {DRAFT!r}, got {card.status!r}")
             if card.lands_to_battlefield > 0 and card.enters_tapped is None:
                 raise ValueError(f"cards.csv line {line}: {card.name} puts lands onto the "
                                  "battlefield, so enters_tapped must be true or false")

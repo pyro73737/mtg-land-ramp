@@ -54,6 +54,15 @@ match Scryfall's color comparisons.
 | scored | `false` for effects that don't fit the model (extra land drops) |
 | assumption | What you assumed to get the numbers |
 | notes | Your opinion |
+| status | `reviewed`, or `draft` for rows filled in automatically from rules text |
+| category | For drafts: the kind of land effect, guessed from the rules text |
+
+## Finding new cards
+
+```powershell
+.venv\Scripts\python tools\find_missing.py     # search Scryfall, writes data/candidates.csv
+.venv\Scripts\python tools\add_candidates.py   # draft rows for them in data/cards.csv
+```
 
 CMC, colors, type, rules text, price and images come from Scryfall.
 

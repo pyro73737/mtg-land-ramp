@@ -1,0 +1,231 @@
+"""Draft a cards.csv row from a card's rules text.
+
+This is a best-effort reader for the common wordings ("Search your library
+for up to two basic land cards, put them onto the battlefield tapped").
+Every row it makes is marked status=draft so a person can check it. When it
+can't read the effect confidently, the row is unscored and says why.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import replace
+
+from .candidates import (BOTH, EXTRA_DROPS, FETCH_LAND, LANDCYCLING, OTHER, RECURSION,
+                         REMOVAL, TO_BATTLEFIELD, TO_HAND, categorize_text)
+from .model import DRAFT, Card
+from .scryfall import CardInfo
+
+NUMBERS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+LAND_TYPES = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+SEARCH = re.compile(r"search(?:es)? (?:your|their|his or her) library for ([^.]*)", re.I)
+UNREAD = "Couldn't read the effect automatically; fill in by hand"
+
+
+def mana_value(cost: str) -> float:
+    """Mana in a cost string: '{2}{G}' -> 3, '{T}' -> 0, '{X}' -> 0."""
+    total = 0.0
+    for sym in re.findall(r"\{([^}]+)\}", cost):
+        if sym.isdigit():
+            total += int(sym)
+        elif sym.upper() in ("T", "Q", "X", "E"):
+            continue
+        else:
+            total += 1
+    return total
+
+
+def land_filter(phrase: str) -> str:
+    p = phrase.lower()
+    types = [t for t in LAND_TYPES if t.lower() in p]
+    extra = [w.title() for w in ("gate", "desert") if w in p]
+    if "snow" in p and not types:
+        return "Snow"
+    if "basic land" in p:
+        return ", ".join(["Basic"] + extra)
+    if types and "basic" in p:
+        return ", ".join(f"Basic {t}" for t in types)
+    if types or extra:
+        return ", ".join(types + extra)
+    if "land card" in p:
+        return "Any"
+    return "Basic"
+
+
+def _count(phrase: str) -> float | None:
+    m = re.match(r"\s*(?:up to )?(a|an|one|two|three|four|five|x)\b", phrase, re.I)
+    if not m:
+        return None
+    word = m.group(1).lower()
+    if word == "x":
+        return None
+    # "a Plains card, an Island card, and a Swamp card" lists one land each.
+    # "a basic land card or a Gate card" is still one land.
+    if word in ("a", "an") and " or " not in phrase.lower():
+        listed = len(re.findall(
+            r"\ban? (?:basic |snow )*(?:plains|island|swamp|mountain|forest|land|gate|desert)"
+            r"\b[\w ]*?card\b", phrase, re.I))
+        return max(1, listed)
+    return NUMBERS[word]
+
+
+def _landcycling(info: CardInfo) -> Card | None:
+    m = re.search(r"\b(basic land|land|plains|island|swamp|mountain|forest|desert)cycling "
+                  r"((?:\{[^}]+\})+)", info.oracle_text, re.I)
+    if not m:
+        return None
+    kind = m.group(1).lower()
+    filt = {"basic land": "Basic", "land": "Any"}.get(kind, kind.title())
+    return Card(name=info.name, variant="Landcycled", cost_override=mana_value(m.group(2)),
+                lands_to_hand=1, land_filter=filt, assumption="Cycled instead of cast")
+
+
+# Effects that dig through the top of the library rather than searching it.
+# Scored like Explorer's Scope / Elvish Rejuvenator: assume the land shows up.
+_DEST = r"(?P<dest>onto the battlefield(?: tapped)?|into your hand)"
+TOP_PATTERNS = [
+    (re.compile(r"until you reveal (?P<n>a|an|one|two|three) land cards?\. put (?:that card|"
+                r"those (?:land )?cards|them) " + _DEST, re.I), "Reveals until it finds a land"),
+    (re.compile(r"(?:look at|reveal) the top (?:\w+) cards of your library[^.]*\. (?:you may )?"
+                r"put (?P<n>a|an|one) land card from among them " + _DEST, re.I),
+     "Assumes a land among the cards looked at"),
+    (re.compile(r"(?:look at|reveal) the top card of your library\. if it'?s a land card, "
+                r"(?:you may )?put it " + _DEST, re.I), "Assumes the top card is a land"),
+]
+
+
+def _top_of_library(info: CardInfo) -> tuple[str, float, str, str] | None:
+    """(line, count, destination, assumption) for dig-style effects."""
+    for line in info.oracle_text.split("\n"):
+        for pattern, why in TOP_PATTERNS:
+            m = pattern.search(line)
+            if m:
+                n = m.groupdict().get("n") or "a"
+                return line, NUMBERS[n.lower()], m.group("dest").lower(), why
+    return None
+
+
+def draft_card(info: CardInfo, category: str | None = None) -> Card:
+    """A draft row for one card. Always returns a Card (unscored if unsure)."""
+    category = category or categorize_text(info.type_line, info.oracle_text)
+    base = Card(name=info.name, set_code=info.set, collector_number=info.collector_number,
+                status=DRAFT, category=category)
+
+    if category == LANDCYCLING:
+        lc = _landcycling(info)
+        if lc:
+            return replace(lc, set_code=info.set, collector_number=info.collector_number,
+                           status=DRAFT, category=category)
+    if category in (EXTRA_DROPS, RECURSION, REMOVAL, OTHER):
+        why = {EXTRA_DROPS: "Extra land drops", RECURSION: "Returns lands from the graveyard",
+               REMOVAL: "Gives the target's controller a land", OTHER: UNREAD}[category]
+        return replace(base, scored=False, assumption=why)
+
+    lines = [ln for ln in info.oracle_text.split("\n") if SEARCH.search(ln)]
+    if not lines:
+        top = _top_of_library(info)
+        if not top:
+            return replace(base, scored=False, assumption=UNREAD)
+        line, count, dest, why = top
+        on_bf = dest.startswith("onto")
+        low = line.lower()
+        return replace(
+            base, lands_to_battlefield=count if on_bf else 0,
+            enters_tapped=("tapped" in dest) if on_bf else None,
+            lands_to_hand=0 if on_bf else count, land_filter="Random",
+            repeatable=low.startswith(("whenever", "at the beginning")) or ":" in line[:40],
+            assumption=why)
+    line = lines[0]
+    found = SEARCH.search(line)
+    phrase = found.group(1)
+    count = _count(phrase)
+    if count is None:
+        return replace(base, scored=False,
+                       assumption="Land count depends on X or the board; fill in by hand")
+
+    low = line.lower()
+    to_bf = to_hand = 0.0
+    tapped = None
+    if re.search(r"put one (?:of them )?onto the battlefield tapped and the (?:other|rest)", low):
+        to_bf, tapped, to_hand = 1, True, count - 1
+    elif "onto the battlefield" in low:
+        to_bf = count
+        tapped = "battlefield tapped" in low or "under your control tapped" in low
+    elif "into your hand" in low or "into their hand" in low:
+        to_hand = count
+    else:
+        return replace(base, scored=False, assumption=UNREAD)
+
+    # Costs and whether it can happen again.
+    extra, notes, sacrificed = 0.0, [], 0.0
+    repeatable = False
+    is_land = "Land" in info.type_line.split("—")[0]
+    # Activated ability: "<cost>: Search your library ..."
+    colon = line.find(":")
+    cost_part = line[:colon] if 0 <= colon < found.start() else ""
+    if cost_part:
+        mv = mana_value(cost_part)
+        if mv:
+            extra += mv
+            notes.append(f"Activation {''.join(re.findall(r'{[^}]+}', cost_part)).replace('{T}', '')}")
+        self_sac = re.search(r"sacrifice (this|it\b|" + re.escape(info.name.split(' //')[0])
+                             + ")", cost_part, re.I)
+        if re.search(r"sacrifice an? (?:untapped )?land", cost_part, re.I):
+            sacrificed += 1
+        if is_land:
+            extra += 1
+            notes.append("1 land drop")
+            if self_sac:
+                sacrificed += 1
+        repeatable = not self_sac
+    elif low.startswith(("at the beginning", "whenever")):
+        repeatable = True
+        if "equipped creature" in low:
+            eq = re.search(r"Equip (\{[^}]+\}(?:\{[^}]+\})*)", info.oracle_text)
+            if eq:
+                extra += mana_value(eq.group(1))
+                notes.append(f"Equip {eq.group(1)}")
+    if not cost_part:
+        # "you may pay {3}" inside a triggered ability (Canoptek Wraith)
+        paid = re.search(r"\bpay ((?:\{[^}]+\})+)", line[:found.start()], re.I)
+        if paid:
+            extra += mana_value(paid.group(1))
+            notes.append(f"Pay {paid.group(1)}")
+        # Harrow's additional cost, Springbloom Druid's "you may sacrifice a land"
+        if re.search(r"sacrifice an? land", info.oracle_text, re.I):
+            sacrificed += 1
+    if re.search(r"\bflashback\b", info.oracle_text, re.I):
+        repeatable = True
+
+    # Spree: "+ {1} — Search your library ..."
+    spree = re.match(r"\+ ((?:\{[^}]+\})+)", line)
+    if spree:
+        extra += mana_value(spree.group(1))
+        notes.append(f"Spree {spree.group(1)}")
+
+    assumptions = []
+    # Mana back only when the land arrives as you pay (spells, enters triggers,
+    # activations). Lands from later triggers (dies, upkeep, attacks) give none.
+    refund = None
+    trigger = re.match(r"(when|whenever|at the beginning)\b([^,]*)", low)
+    if trigger and not (trigger.group(1) == "when" and " enters" in trigger.group(2)):
+        refund = 0.0
+    # A land that sacrifices or loses itself to fetch one land just replaces itself.
+    if is_land and to_bf + to_hand <= 1 and re.search(
+            r"sacrifice (it|this)|is put into a graveyard", info.oracle_text, re.I):
+        return replace(base, category=FETCH_LAND, scored=False,
+                       assumption="Replaces itself (no net land)")
+    if is_land and not cost_part:
+        extra += 1
+        notes.append("1 land drop")
+    if re.search(r"opponent controls more lands|controls more lands than you", info.oracle_text,
+                 re.I):
+        assumptions.append("Only if an opponent controls more lands")
+    scored = to_bf - sacrificed + to_hand > 0
+    if not scored:
+        assumptions.append("Replaces itself (no net land)" if category == FETCH_LAND else UNREAD)
+    return replace(
+        base, extra_cost=extra, extra_cost_note=" + ".join(notes), mana_refund=refund,
+        lands_to_battlefield=to_bf, lands_sacrificed=sacrificed,
+        enters_tapped=tapped if to_bf else None, lands_to_hand=to_hand,
+        land_filter=land_filter(phrase), repeatable=repeatable, scored=scored,
+        assumption="; ".join(assumptions))

@@ -120,7 +120,8 @@ def test_csv_requires_tapped_flag_for_battlefield_lands(tmp_path):
     p.write_text(
         "name,variant,set,collector_number,cost_override,extra_cost,extra_cost_note,mana_refund,"
         "lands_to_battlefield,lands_sacrificed,enters_tapped,lands_to_hand,land_filter,"
-        "repeatable,scored,assumption,notes\nBad,,,,,0,,,1,0,,0,Basic,false,true,,\n",
+        "repeatable,scored,assumption,notes,status,category\n"
+        "Bad,,,,,0,,,1,0,,0,Basic,false,true,,,,\n",
         encoding="utf-8")
     with pytest.raises(ValueError, match="enters_tapped"):
         load_cards(p)

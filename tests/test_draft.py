@@ -1,0 +1,139 @@
+import pytest
+
+from ramp.draft import draft_card, land_filter, mana_value
+from ramp.model import DRAFT
+from ramp.scryfall import CardInfo
+
+
+def info(name, text, type_line="Sorcery", cmc=3):
+    return CardInfo(name=name, cmc=cmc, mana_cost="", color_identity=["G"], type_line=type_line,
+                    oracle_text=text, scryfall_uri="", image_small="", image_normal="",
+                    set="tst", collector_number="1")
+
+
+def test_mana_value():
+    assert mana_value("{2}{G}") == 3
+    assert mana_value("{T}, Sacrifice this") == 0
+    assert mana_value("{X}{G}{G}") == 2
+
+
+@pytest.mark.parametrize("phrase, expected", [
+    ("a basic land card", "Basic"),
+    ("a land card", "Any"),
+    ("up to two Forest cards", "Forest"),
+    ("a basic Plains card", "Basic Plains"),
+    ("a basic land card or a Gate card", "Basic, Gate"),
+    ("a snow land card", "Snow"),
+])
+def test_land_filter(phrase, expected):
+    assert land_filter(phrase) == expected
+
+
+def test_cultivate():
+    c = draft_card(info("Cultivate", "Search your library for up to two basic land cards, reveal "
+                        "those cards, put one onto the battlefield tapped and the other into "
+                        "your hand, then shuffle."))
+    assert (c.lands_to_battlefield, c.enters_tapped, c.lands_to_hand) == (1, True, 1)
+    assert c.status == DRAFT and c.scored and not c.repeatable
+
+
+def test_harrow_sacrifices_a_land():
+    c = draft_card(info("Harrow", "As an additional cost to cast this spell, sacrifice a land.\n"
+                        "Search your library for up to two basic land cards, put them onto the "
+                        "battlefield, then shuffle.", "Instant"))
+    assert (c.lands_to_battlefield, c.lands_sacrificed, c.enters_tapped) == (2, 1, False)
+
+
+def test_activated_ability_with_self_sacrifice():
+    c = draft_card(info("Wayfarer's Bauble", "{2}, {T}, Sacrifice this artifact: Search your "
+                        "library for a basic land card, put it onto the battlefield tapped, then "
+                        "shuffle.", "Artifact", cmc=1))
+    assert c.extra_cost == 2 and not c.repeatable
+
+
+def test_land_that_fetches_two_counts_land_drop():
+    c = draft_card(info("Myriad Landscape", "{2}, {T}, Sacrifice this land: Search your library "
+                        "for up to two basic land cards that share a land type, put them onto the "
+                        "battlefield tapped, then shuffle.", "Land", cmc=0))
+    assert (c.lands_to_battlefield, c.lands_sacrificed, c.extra_cost) == (2, 1, 3)
+    assert c.scored
+
+
+def test_fetch_land_is_unscored():
+    c = draft_card(info("Evolving Wilds", "{T}, Sacrifice this land: Search your library for a "
+                        "basic land card, put it onto the battlefield tapped, then shuffle.",
+                        "Land", cmc=0))
+    assert not c.scored and "Replaces itself" in c.assumption
+
+
+def test_listed_lands_each_count():
+    c = draft_card(info("Shard Convergence", "Search your library for a Plains card, an Island "
+                        "card, a Swamp card, and a Mountain card. Reveal those cards, put them "
+                        "into your hand, then shuffle."))
+    assert c.lands_to_hand == 4
+
+
+def test_pay_inside_trigger():
+    c = draft_card(info("Canoptek Wraith", "When this creature deals combat damage to a player, "
+                        "you may pay {3} and sacrifice it. If you do, choose a land you control. "
+                        "Then search your library for up to two basic land cards, put them onto "
+                        "the battlefield tapped, then shuffle.", "Artifact Creature"))
+    assert c.extra_cost == 3 and c.lands_to_battlefield == 2
+
+
+def test_x_count_is_unscored():
+    c = draft_card(info("Traverse", "Search your library for up to X basic land cards, where X is "
+                        "the greatest power among creatures you control. Put those cards onto "
+                        "the battlefield tapped, then shuffle."))
+    assert not c.scored
+
+
+@pytest.mark.parametrize("text, bf, tapped, hand", [
+    ("Reveal cards from the top of your library until you reveal a land card. Put that card "
+     "onto the battlefield tapped and the rest on the bottom of your library.", 1, True, 0),
+    ("When this creature enters, look at the top five cards of your library. You may put a land "
+     "card from among them onto the battlefield tapped.", 1, True, 0),
+    ("Whenever this creature attacks, reveal the top card of your library. If it's a land card, "
+     "put it onto the battlefield.", 1, False, 0),
+])
+def test_top_of_library(text, bf, tapped, hand):
+    c = draft_card(info("Digger", text, "Creature"))
+    assert (c.lands_to_battlefield, c.enters_tapped, c.lands_to_hand) == (bf, tapped, hand)
+    assert c.scored and c.land_filter == "Random"
+
+
+def test_dies_trigger_gives_no_mana_back():
+    c = draft_card(info("Veteran Explorer", "When this creature dies, each player may search "
+                        "their library for up to two basic land cards, put them onto the "
+                        "battlefield, then shuffle.", "Creature", cmc=1))
+    assert c.mana_refund == 0 and c.lands_to_battlefield == 2
+
+
+def test_enters_trigger_keeps_default_refund():
+    c = draft_card(info("Wood Elves", "When this creature enters, search your library for a "
+                        "Forest card, put that card onto the battlefield, then shuffle.",
+                        "Creature"))
+    assert c.mana_refund is None and c.refund == 1
+
+
+@pytest.mark.parametrize("text", [
+    "When this land enters, sacrifice it. When you do, search your library for a basic Swamp, "
+    "Mountain, or Forest card, put it onto the battlefield tapped, then shuffle.",
+    "{T}: Add {W}.\nWhen Flagstones is put into a graveyard from the battlefield, you may search "
+    "your library for a Plains card, put it onto the battlefield tapped, then shuffle.",
+])
+def test_self_replacing_lands_are_unscored(text):
+    c = draft_card(info("Overlook", text, "Land", cmc=0))
+    assert not c.scored and "Replaces itself" in c.assumption
+
+
+def test_spree_cost_counts():
+    c = draft_card(info("Dance", "Spree\n+ {1} — Search your library for a basic land card or a "
+                        "Desert card, put it onto the battlefield, then shuffle.", cmc=2))
+    assert c.extra_cost == 1
+
+
+def test_landcycling():
+    c = draft_card(info("Krosan Tusker", "Cycling {2}{G}\nBasic landcycling {1}{G}",
+                        "Creature", cmc=7), category="Landcycling (to hand)")
+    assert (c.variant, c.cost_override, c.lands_to_hand) == ("Landcycled", 2, 1)

@@ -32,14 +32,15 @@ SORT_KEYS = {"cost": "cost_order", "identity": "identity_order"}
 
 def run_search() -> None:
     cards = load_cards(ROOT / "data" / "cards.csv")
-    infos = Cache(ROOT / "data" / "scryfall_cache.json").cards.values()
+    cache = Cache(ROOT / "data" / "scryfall_cache.json")
+    infos = [i for c in cards if (i := cache.get(c))]  # only cards in cards.csv count as known
     with st.spinner("Searching Scryfall (about 15 requests)..."):
         cand.save(cand.find_missing(cards, infos), CANDIDATES)
 
 
-found = cand.load(CANDIDATES)
+all_found = cand.load(CANDIDATES)
 known = cand.known_names(load_cards(ROOT / "data" / "cards.csv"), [])
-found = [c for c in found if c.name.lower() not in known]  # added since the last search
+found = [c for c in all_found if c.name.lower() not in known]  # added since the last search
 
 sb = st.sidebar
 sb.header("Search")
@@ -66,8 +67,14 @@ with sb.expander("Scryfall search"):
 
 st.title("Missing cards")
 if not found:
-    st.info("No search results yet. Use **Search Scryfall again** in the sidebar, or run "
-            "`.venv\\Scripts\\python tools\\find_missing.py`.")
+    if all_found:
+        st.success(f"All {len(all_found)} cards from the last search are in your list. New "
+                   "ones show up in the Card explorer with a **draft** badge. Search again "
+                   "after new sets release.", icon=":material/check_circle:")
+    else:
+        st.info("No search results yet. Use **Search Scryfall again** in the sidebar, or run "
+                "`.venv\\Scripts\\python tools\\find_missing.py`.")
+    st.caption("To draft rows for new results: `.venv\\Scripts\\python tools\\add_candidates.py`")
     st.stop()
 
 rows = []

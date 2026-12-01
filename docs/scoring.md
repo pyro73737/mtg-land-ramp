@@ -194,6 +194,31 @@ Blank values always sort to the bottom.
   Search for Tomorrow (Suspend) and (Hard cast), or Fertilid (1 land) and
   (2 lands).
 
+## Drafts
+
+Cards found by the Scryfall search were added automatically with
+`status = draft` and show a **DRAFT** badge. Their numbers come from reading
+the rules text, using the same rules as above:
+
+- "Search your library for…" effects: land count, battlefield or hand,
+  tapped or untapped, basic or any.
+- Activated abilities and equip: the mana in the cost is an extra cost; a
+  land card also counts 1 land drop.
+- "Sacrifice a land" counts as a lost land (Net to BF).
+- Lands that arrive from a later trigger (dies, upkeep, attacks) give no
+  mana back.
+- Dig effects ("reveal until a land", "look at the top N") assume the land
+  shows up, with Land = Random, like Explorer's Scope.
+- Cards whose count depends on X or the board, extra land drops, land
+  recursion, removal and fetch lands are left **unscored** with a note
+  saying why.
+
+Checked against the hand-reviewed cards, drafts match the reviewed score
+about 87% of the time. The misses are judgment calls (expected values,
+modal spells, rebound). To approve a draft, fix its row in `data/cards.csv`
+and set `status` to `reviewed`. The **Review status** filter shows reviewed
+cards, drafts, or both.
+
 ## Filters and sorting
 
 - **Color identity** works like Scryfall's commander filter. "Fits commander"

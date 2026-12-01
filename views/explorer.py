@@ -55,7 +55,11 @@ COLUMNS = [
     ("price", "Price", "price", False, "Cheapest USD price on Scryfall"),
     ("edhrec", "EDHREC", "count", False, "EDHREC popularity rank (1 = most played)"),
     ("notes", "Notes", "text", True, "Your notes on the card"),
+    ("category", "Category", "text", False, "For drafts: the kind of land effect, guessed from "
+                                            "the rules text"),
+    ("assumption", "Assumption", "text", False, "What was assumed to get the numbers"),
 ]
+STATUS_OPTIONS = ["All", "Reviewed", "Drafts"]
 SORT_KEYS = {"identity": "identity_order", "cost": "cost_order"}
 
 
@@ -96,7 +100,7 @@ max_cmc = int(max([i.cmc for i in info.values()] + [1]))
 FILTER_DEFAULTS = {
     "f_query": "", "f_colors": [], "f_color_mode": AT_MOST, "f_types": [],
     "f_cmc": (0, max_cmc), "f_price": None, "f_destination": "Either", "f_land": [],
-    "f_repeatable": False, "f_unscored": True,
+    "f_repeatable": False, "f_unscored": True, "f_status": "All",
 }
 for _k, _v in FILTER_DEFAULTS.items():
     st.session_state.setdefault(_k, _v)
@@ -141,7 +145,12 @@ land_filters = sb.multiselect("Land fetched", sorted({c.land_filter for c in car
                               key="f_land")
 repeatable_only = sb.checkbox("Repeatable only", key="f_repeatable")
 show_unscored = sb.checkbox("Show unscored cards", key="f_unscored",
-                            help="Cards that don't fit the cost-per-land model, like Azusa.")
+                            help="Cards that don't fit the cost-per-land model, like Azusa, "
+                                 "and drafts the rules-text reader couldn't work out.")
+review = sb.radio("Review status", STATUS_OPTIONS, horizontal=True, key="f_status",
+                  help="Drafts were filled in automatically from the rules text and haven't "
+                       "been checked yet. To approve one, fix its row in data/cards.csv and "
+                       "set status to reviewed.")
 
 with sb.expander("Columns"):
     labels = {key: label for key, label, *_ in COLUMNS}
@@ -197,11 +206,16 @@ for c in cards:
         continue
     if not show_unscored and not c.scored:
         continue
+    if review == "Reviewed" and c.is_draft or review == "Drafts" and not c.is_draft:
+        continue
 
     name = i.name if i else c.name
     rows.append({
         "id": c.row_id,
         "scored": c.scored,
+        "draft": c.is_draft,
+        "category": c.category,
+        "assumption": c.assumption,
         "uri": i.scryfall_uri if i else None,
         "image": i.image_normal if i else None,
         "name": f"{name} ({c.variant})" if c.variant else name,
@@ -251,11 +265,16 @@ if land_filters:
     parts.append("fetch " + join_or([f"**{x}**" for x in land_filters]) + " lands")
 if repeatable_only:
     parts.append("are **repeatable**")
+if review != "All":
+    parts.append("are **reviewed**" if review == "Reviewed" else "are **drafts**")
 
 summary = f"**{len(rows)}** of {len(cards)} cards"
 if parts:
     summary += " that " + (parts[0] if len(parts) == 1
                            else ", ".join(parts[:-1]) + " and " + parts[-1])
+drafts_shown = sum(r["draft"] for r in rows)
+if drafts_shown and review == "All":
+    summary += f" ({drafts_shown} are unreviewed drafts)"
 
 st.title("Land Ramp & Draw")
 st.markdown(summary + ".")
@@ -303,6 +322,10 @@ def show_card(row_id: str) -> None:
             st.markdown(f"**Assumption:** {c.assumption}")
         if c.notes:
             st.markdown(f"**Notes:** {c.notes}")
+        if c.is_draft:
+            st.warning("**Draft:** filled in automatically from the rules text "
+                       f"({c.category or 'uncategorized'}). Check the numbers, then set "
+                       "status to `reviewed` in data/cards.csv.", icon=":material/edit_note:")
         if i:
             bits = []
             if i.price_usd:

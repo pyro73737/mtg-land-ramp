@@ -15,7 +15,8 @@ from ramp.model import load_cards  # noqa: E402
 from ramp.scryfall import Cache  # noqa: E402
 
 cards = load_cards(ROOT / "data" / "cards.csv")
-infos = Cache(ROOT / "data" / "scryfall_cache.json").cards.values()
+cache = Cache(ROOT / "data" / "scryfall_cache.json")
+infos = [i for c in cards if (i := cache.get(c))]  # only cards in cards.csv count as known
 found = find_missing(cards, infos)
 save(found, ROOT / "data" / "candidates.csv")
 print(f"{len(found)} candidates written to data/candidates.csv")
