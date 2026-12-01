@@ -1,6 +1,6 @@
 """Cost-per-land calculations. Lower numbers are better (less mana per land).
 
-Net CMC = (cost_override or the card's CMC) + extra_cost - mana refund.
+Fetch Cost = (cost_override or the card's CMC) + extra_cost - mana refund.
 The refund is mana you get back right away, by default one per land that
 enters untapped (Harrow: 3 - 2 = 1). Lands are counted net of any you
 sacrifice, so Harrow scores 1 land, not 2.
@@ -32,11 +32,11 @@ class Weights:
 @dataclass(frozen=True)
 class Metrics:
     net_cmc: float | None
-    per_battlefield: float | None  # Net CMC / lands to battlefield
-    per_hand: float | None         # Net CMC / lands to hand
-    per_fetched: float | None      # Net CMC / all lands fetched
+    per_battlefield: float | None  # Fetch Cost / lands to battlefield
+    per_hand: float | None         # Fetch Cost / lands to hand
+    per_fetched: float | None      # Fetch Cost / all lands fetched
     weighted_lands: float | None   # sum of lands x weight
-    weighted: float | None         # Net CMC / weighted_lands
+    weighted: float | None         # Fetch Cost / weighted_lands
 
 
 def net_cmc(card: Card, cmc: float | None) -> float | None:
@@ -108,7 +108,7 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
         why = ("untapped land" + ("s" if card.lands_to_battlefield != 1 else "")
                if card.mana_refund is None else "mana back")
         extra += f" - {_fmt(card.refund)} ({why})"
-    lines.append(f"Net CMC = {base}{extra} = {_fmt(net) if net is not None else '?'}")
+    lines.append(f"Fetch Cost = {base}{extra} = {_fmt(net) if net is not None else '?'}")
     if not card.scored:
         lines.append("Not scored: this effect doesn't fit the cost-per-land model.")
         return lines

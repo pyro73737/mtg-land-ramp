@@ -11,18 +11,18 @@ in `data/cards.csv`.
 ## The short version
 
 $$
-\text{Weighted score} = \frac{\text{Net CMC}}{\text{Weighted lands}}
+\text{Weighted score} = \frac{\text{Fetch Cost}}{\text{Weighted lands}}
 $$
 
-- **Net CMC**: the mana you've really spent by the time the first land
-  arrives.
+- **Fetch Cost** (formerly "Net CMC"): the mana you've really spent by the
+  time the first land arrives.
 - **Weighted lands**: how many lands you get, with lands on the battlefield
   worth more than lands in hand.
 
-## Net CMC
+## Fetch Cost
 
 $$
-\text{Net CMC} = \text{Base cost} + \text{Extra costs} - \text{Mana back}
+\text{Fetch Cost} = \text{Base cost} + \text{Extra costs} - \text{Mana back}
 $$
 
 ### Base cost
@@ -40,7 +40,7 @@ way. In that case `cost_override` replaces it:
 | Landcycling | Pale Recluse, forestcycling {2} (land to hand) | 2 |
 
 The **CMC column always shows the whole card's mana value** (Spring // Mind
-shows 9). Scores never use that column directly; they use Net CMC.
+shows 9). Scores never use that column directly; they use Fetch Cost.
 
 ### Extra costs (`extra_cost`)
 
@@ -75,9 +75,9 @@ Mana you get back **right away**, so it's available that turn:
 Leave `mana_refund` blank to use the default (one per untapped land); fill it
 in only for exceptions like the ones above.
 
-### Net CMC examples
+### Fetch Cost examples
 
-| Card | Calculation | Net CMC |
+| Card | Calculation | Fetch Cost |
 |---|---|---|
 | Skyshroud Claim | 4 − 2 untapped Forests | 2 |
 | Three Visits | 2 − 1 untapped Forest | 1 |
@@ -167,7 +167,7 @@ w_{\text{BF}} = 1.5 + (0.25 \text{ if untapped}) + (0.25 \text{ if any land})
 w_{\text{hand}} = 1.0 + (0.25 \text{ if any land})
 $$
 
-Untapped lands are rewarded twice: their mana comes off Net CMC, and they
+Untapped lands are rewarded twice: their mana comes off Fetch Cost, and they
 get the +0.25 weight. That's intentional and matches the original sheet.
 
 The weights live in `config.toml`. You can also try different values in the
@@ -175,7 +175,7 @@ app's sidebar under **Weights**; that only changes your current session.
 
 ## Weighted score examples
 
-| Card | Net CMC | Weighted lands | Score |
+| Card | Fetch Cost | Weighted lands | Score |
 |---|---|---|---|
 | Reshape the Earth | 9 | 10 × (1.5 + 0.25 any) = 17.5 | 0.51 |
 | Harrow | 1 | 1 × (1.5 + 0.25 untapped) = 1.75 | 0.57 |
@@ -192,9 +192,9 @@ These ignore the weights:
 
 | Column | Formula |
 |---|---|
-| **Per Land** | Net CMC ÷ (Net to BF + To Hand) |
-| **Per BF Land** | Net CMC ÷ Net to BF (blank when no lands reach the battlefield) |
-| **Per Hand Land** | Net CMC ÷ To Hand (blank when no lands go to hand) |
+| **Per Land** | Fetch Cost ÷ (Net to BF + To Hand) |
+| **Per BF Land** | Fetch Cost ÷ Net to BF (blank when no lands reach the battlefield) |
+| **Per Hand Land** | Fetch Cost ÷ To Hand (blank when no lands go to hand) |
 
 Blank values always sort to the bottom.
 

@@ -1,5 +1,5 @@
 # How much one fetched land is worth, by where it ends up.
-# The weighted score is Net CMC / sum(lands x weight); lower is better.
+# The weighted score is Fetch Cost / sum(lands x weight); lower is better.
 [weights]
 hand = 1.0            # land put into your hand
 battlefield = 1.5     # land put onto the battlefield tapped

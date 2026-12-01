@@ -65,6 +65,11 @@ can't change anything by accident while browsing). Clicking a card then opens
 an **Edit** tab with a live score preview. Saving rewrites that row of
 `data/cards.csv`; other rows are left as they are on disk.
 
+**Delete this card** (bottom of the Edit tab) removes a row. By default it also
+adds the card to `data/excluded.csv`, so Scryfall searches and
+`add_candidates.py` won't suggest it again. Restore hidden cards from the
+**Missing cards** page.
+
 ## Finding new cards
 
 ```powershell
@@ -80,4 +85,4 @@ See **[docs/scoring.md](docs/scoring.md)** for the full criteria, formulas
 and worked examples. The app shows the same guide on its
 **How scoring works** page.
 
-In short: Weighted score = Net CMC / weighted lands, lower is better.
+In short: Weighted score = Fetch Cost / weighted lands, lower is better.

@@ -162,6 +162,17 @@ def update_card(path: str | Path, row_id: str, new: Card) -> None:
     save_cards(path, cards)
 
 
+def delete_card(path: str | Path, row_id: str) -> Card:
+    """Remove one row (re-reading the file first). Returns the removed card."""
+    cards = load_cards(path)
+    ids = [c.row_id for c in cards]
+    if row_id not in ids:
+        raise KeyError(f"{row_id!r} is not in {path}")
+    removed = cards.pop(ids.index(row_id))
+    save_cards(path, cards)
+    return removed
+
+
 def append_cards(path: str | Path, cards: list[Card]) -> None:
     """Add rows to the end of cards.csv, leaving existing rows untouched."""
     with open(path, "a", newline="", encoding="utf-8") as f:

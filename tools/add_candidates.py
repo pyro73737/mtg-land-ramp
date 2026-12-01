@@ -14,14 +14,17 @@ sys.path.insert(0, str(ROOT))
 
 from ramp import candidates as cand  # noqa: E402
 from ramp.draft import draft_card  # noqa: E402
+from ramp.excluded import load_excluded  # noqa: E402
 from ramp.model import append_cards, load_cards  # noqa: E402
 from ramp.scryfall import Cache, CardInfo, fetch  # noqa: E402
 
 CARDS = ROOT / "data" / "cards.csv"
 existing = load_cards(CARDS)
 cache = Cache(ROOT / "data" / "scryfall_cache.json")
-# Only cards already in cards.csv count as known (the cache may hold others).
+# Only cards already in cards.csv count as known (the cache may hold others),
+# plus cards you deleted and chose not to see again.
 known = cand.known_names(existing, [i for c in existing if (i := cache.get(c))])
+known |= set(load_excluded(ROOT / "data" / "excluded.csv"))
 
 drafts = []
 for c in cand.load(ROOT / "data" / "candidates.csv"):

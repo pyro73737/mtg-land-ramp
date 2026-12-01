@@ -7,6 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 from ramp import candidates as cand
+from ramp.excluded import list_excluded, load_excluded, remove_excluded
 from ramp.filters import AT_MOST, COLOR_MODES, cost_order, identity_matches
 from ramp.model import load_cards
 from ramp.scryfall import COLOR_ORDER, Cache
@@ -14,6 +15,7 @@ from ramp.ui.table import card_table, text_widths
 
 ROOT = Path(__file__).resolve().parent.parent
 CANDIDATES = ROOT / "data" / "candidates.csv"
+EXCLUDED = ROOT / "data" / "excluded.csv"
 
 COLUMNS = [
     ("name", "Name", "name", "Card name. ↗ opens it on Scryfall"),
@@ -35,12 +37,14 @@ def run_search() -> None:
     cache = Cache(ROOT / "data" / "scryfall_cache.json")
     infos = [i for c in cards if (i := cache.get(c))]  # only cards in cards.csv count as known
     with st.spinner("Searching Scryfall (about 15 requests)..."):
-        cand.save(cand.find_missing(cards, infos), CANDIDATES)
+        cand.save(cand.find_missing(cards, infos, excluded=load_excluded(EXCLUDED)), CANDIDATES)
 
 
 all_found = cand.load(CANDIDATES)
 known = cand.known_names(load_cards(ROOT / "data" / "cards.csv"), [])
-found = [c for c in all_found if c.name.lower() not in known]  # added since the last search
+hidden = load_excluded(EXCLUDED)
+# Drop cards added since the last search, and cards you deleted and hid.
+found = [c for c in all_found if c.name.lower() not in known and c.name.lower() not in hidden]
 
 sb = st.sidebar
 sb.header("Search")
@@ -64,11 +68,20 @@ with sb.expander("Scryfall search"):
     if st.button("Search Scryfall again", icon=":material/travel_explore:"):
         run_search()
         st.rerun()
+with sb.expander(f"Hidden cards ({len(hidden)})"):
+    st.caption("Cards you deleted and chose not to see again. Scryfall searches and "
+               "add_candidates.py skip them. Restore one to have it suggested again.")
+    for h in list_excluded(EXCLUDED):
+        a, b = st.columns([3, 1])
+        a.markdown(f"**{h['name']}**" + (f"  \n{h['reason']}" if h.get("reason") else ""))
+        if b.button("Restore", key=f"restore_{h['name']}"):
+            remove_excluded(EXCLUDED, h["name"])
+            st.rerun()
 
 st.title("Missing cards")
 if not found:
     if all_found:
-        st.success(f"All {len(all_found)} cards from the last search are in your list. New "
+        st.success(f"Every card from the last search is in your list or hidden. New "
                    "ones show up in the Card explorer with a **draft** badge. Search again "
                    "after new sets release.", icon=":material/check_circle:")
     else:

@@ -117,10 +117,12 @@ def known_names(cards: Iterable[Card], infos: Iterable[CardInfo]) -> set[str]:
 
 def find_missing(cards: Iterable[Card], infos: Iterable[CardInfo], *,
                  session: requests.Session | None = None,
-                 queries: dict[str, str] = QUERIES) -> list[Candidate]:
+                 queries: dict[str, str] = QUERIES,
+                 excluded: Iterable[str] = ()) -> list[Candidate]:
+    """Cards Scryfall finds that aren't in cards.csv and aren't in the excluded list."""
     s = session or requests.Session()
     s.headers.update(HEADERS)
-    known = known_names(cards, infos)
+    known = known_names(cards, infos) | {n.lower() for n in excluded}
     found: dict[str, tuple[CardInfo, list[str]]] = {}
     for label, q in queries.items():
         for data in search(q, s):

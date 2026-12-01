@@ -34,7 +34,7 @@ cmc = i.cmc if i else None
 m = compute(card, cmc, weights)
 
 cols = st.columns(4)
-cols[0].metric("Net CMC", "—" if m.net_cmc is None else f"{m.net_cmc:g}")
+cols[0].metric("Fetch Cost", "—" if m.net_cmc is None else f"{m.net_cmc:g}")
 net_bf = card.net_lands_to_battlefield_shown
 cols[1].metric("Net to BF", "—" if net_bf is None else f"{net_bf:g}")
 cols[2].metric("To Hand", f"{card.lands_to_hand:g}")

@@ -10,7 +10,8 @@ import streamlit as st
 from ramp.calc import Weights, compute, explain
 from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
                           identity_matches, main_types)
-from ramp.model import DRAFT, REVIEWED, Card, load_cards, update_card
+from ramp.excluded import add_excluded
+from ramp.model import DRAFT, REVIEWED, Card, delete_card, load_cards, update_card
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
 from ramp.ui.table import card_table, text_widths
 
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GUIDE = "views/scoring_guide.py"
 CARDS_CSV = ROOT / "data" / "cards.csv"
 CACHE_JSON = ROOT / "data" / "scryfall_cache.json"
+EXCLUDED_CSV = ROOT / "data" / "excluded.csv"
 CONFIG = ROOT / "config.toml"
 # Same card types Scryfall's type filter offers.
 CARD_TYPES = ["Artifact", "Battle", "Creature", "Enchantment", "Instant", "Kindred", "Land",
@@ -33,8 +35,8 @@ COLUMNS = [
     ("identity", "Colors", "identity", True, "Color identity (what a commander must cover)"),
     ("type", "Type", "text", True, "Type line"),
     ("cmc", "CMC", "count", True, "Mana value of the whole card. For split and adventure cards "
-                                  "this covers both halves; Net CMC uses the half you cast"),
-    ("net_cmc", "Net CMC", "count", True, "Mana spent to get the first land: the casting cost (or "
+                                  "this covers both halves; Fetch Cost uses the half you cast"),
+    ("net_cmc", "Fetch Cost", "count", True, "Mana spent to get the first land: the casting cost (or "
                                           "alternate cost) plus activations, equip or land drops, "
                                           "minus mana you get back right away (untapped lands)"),
     ("to_bf", "To BF", "count", True, "Lands that enter the battlefield (BF = battlefield)"),
@@ -48,13 +50,13 @@ COLUMNS = [
     ("land", "Land", "text", True, "Which lands it can fetch. 'Any' (not just basics) earns the "
                                    "any-land bonus"),
     ("repeatable", "Repeatable", "bool", True, "Can the effect happen more than once?"),
-    ("weighted", "Weighted", "num", True, "Main score: Net CMC / weighted lands. Battlefield lands "
+    ("weighted", "Weighted", "num", True, "Main score: Fetch Cost / weighted lands. Battlefield lands "
                                           "count more than hand lands, with bonuses for untapped "
                                           "and any-land. Lower is better"),
-    ("per_land", "Per Land", "num", True, "Net CMC / all lands fetched, unweighted. Lower is better"),
-    ("per_bf", "Per BF Land", "num", True, "Net CMC / net lands on the battlefield "
+    ("per_land", "Per Land", "num", True, "Fetch Cost / all lands fetched, unweighted. Lower is better"),
+    ("per_bf", "Per BF Land", "num", True, "Fetch Cost / net lands on the battlefield "
                                            "(BF = battlefield). Lower is better"),
-    ("per_hand", "Per Hand Land", "num", True, "Net CMC / lands put into your hand. Lower is better"),
+    ("per_hand", "Per Hand Land", "num", True, "Fetch Cost / lands put into your hand. Lower is better"),
     ("price", "Price", "price", False, "Cheapest USD price on Scryfall"),
     ("edhrec", "EDHREC", "count", False, "EDHREC popularity rank (1 = most played)"),
     ("notes", "Notes", "text", False, "Your notes on the card"),
@@ -513,6 +515,29 @@ def card_editor(c: Card, i) -> None:
             del st.session_state[k]
         st.session_state.saved_msg = f"Saved {title}" + (" as reviewed" if approve else "")
         st.rerun()
+
+    with st.expander("Delete this card", icon=":material/delete:"):
+        st.caption("Removes this row from data/cards.csv. Use it for cards that don't fit, "
+                   "e.g. ones that give your opponent a land instead of you.")
+        hide = st.checkbox("Don't suggest it again in Scryfall searches", value=True,
+                           key=key("hide"),
+                           help="Adds the card to data/excluded.csv. Restore it from the "
+                                "Missing cards page.")
+        reason = st.text_input("Reason (optional)", key=key("reason"),
+                               placeholder="e.g. Gives the opponent the land")
+        sure = st.checkbox(f"Yes, delete {title}" + (f" ({c.variant})" if c.variant else ""),
+                           key=key("sure"))
+        if st.button("Delete card", type="primary", disabled=not sure, key=key("delete"),
+                     icon=":material/delete_forever:"):
+            delete_card(CARDS_CSV, c.row_id)
+            others = [x for x in load_cards(CARDS_CSV) if x.name == c.name]
+            if hide and not others:  # keep suggesting it if another variant remains
+                add_excluded(EXCLUDED_CSV, c.name, reason.strip())
+            for k in [k for k in st.session_state if k.startswith("ed_") and
+                      k.endswith(c.row_id)]:
+                del st.session_state[k]
+            st.session_state.saved_msg = f"Deleted {title}"
+            st.rerun()
 
 
 if result.clicked and result.clicked in by_id:

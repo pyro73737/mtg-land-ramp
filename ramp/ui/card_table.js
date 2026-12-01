@@ -115,7 +115,7 @@ export default function (component) {
   const allCols = data.sortable;
   const reset = data.reset !== state.reset; // "Clear filters" was pressed
   state.reset = data.reset;
-  if (reset) state.selected = null;
+  if (reset) { state.selected = null; state.scrollTop = 0; state.scrollLeft = 0; }
   if (reset || !state.sortKey || !allCols.some((c) => c.key === state.sortKey)) {
     state.sortKey = data.default_sort;
     state.dir = "asc";
@@ -167,11 +167,11 @@ export default function (component) {
       if (c.key === state.sortKey) o.selected = true;
       sel.appendChild(o);
     }
-    sel.addEventListener("change", () => { state.sortKey = sel.value; state.dir = "asc"; render(); });
+    sel.addEventListener("change", () => { state.sortKey = sel.value; state.dir = "asc"; toTop(); render(); });
     label.appendChild(sel);
     const dir = el("button", "btn", state.dir === "asc" ? "↑ Low to high" : "↓ High to low");
     dir.title = "Empty values always go last";
-    dir.addEventListener("click", () => { state.dir = state.dir === "asc" ? "desc" : "asc"; render(); });
+    dir.addEventListener("click", () => { state.dir = state.dir === "asc" ? "desc" : "asc"; toTop(); render(); });
     const views = el("div", "seg");
     for (const v of ["table", "images"]) {
       const b = el("button", "btn" + (state.view === v ? " on" : ""), v === "table" ? "Table" : "Images");
@@ -196,6 +196,7 @@ export default function (component) {
       th.addEventListener("click", () => {
         if (state.sortKey === c.key) state.dir = state.dir === "asc" ? "desc" : "asc";
         else { state.sortKey = c.key; state.dir = "asc"; }
+        toTop();
         render();
       });
       hr.appendChild(th);
@@ -212,7 +213,17 @@ export default function (component) {
     }
     t.append(thead, tbody);
     wrap.appendChild(t);
+    // Remember where the list is scrolled, so a rerun (e.g. opening a card)
+    // doesn't jump it back to the top.
+    wrap.addEventListener("scroll", () => {
+      state.scrollTop = wrap.scrollTop;
+      state.scrollLeft = wrap.scrollLeft;
+    });
     return wrap;
+  }
+
+  function toTop() {
+    state.scrollTop = 0;
   }
 
   function grid(rows) {
@@ -244,7 +255,12 @@ export default function (component) {
     const rows = sortRows(data.rows, col, state.dir);
     root.replaceChildren(toolbar());
     if (!rows.length) root.appendChild(el("p", "empty", "No cards match these filters."));
-    else root.appendChild(state.view === "table" ? table(rows) : grid(rows));
+    else if (state.view === "table") {
+      const wrap = table(rows);
+      root.appendChild(wrap);
+      wrap.scrollTop = state.scrollTop || 0;
+      wrap.scrollLeft = state.scrollLeft || 0;
+    } else root.appendChild(grid(rows));
     root.appendChild(preview);
   }
 
