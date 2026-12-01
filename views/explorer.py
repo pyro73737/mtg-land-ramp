@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import streamlit as st
@@ -9,7 +10,7 @@ import streamlit as st
 from ramp.calc import Weights, compute, explain
 from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
                           identity_matches, main_types)
-from ramp.model import load_cards
+from ramp.model import DRAFT, REVIEWED, Card, load_cards, update_card
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
 from ramp.ui.table import card_table
 
@@ -116,8 +117,14 @@ def clear_filters() -> None:
 
 
 sb = st.sidebar
+# Not part of FILTER_DEFAULTS, so Clear filters leaves it alone.
+edit_mode = sb.toggle("Edit mode", key="edit_mode",
+                      help="When on, clicking a card opens an editor that saves to "
+                           "data/cards.csv. Leave it off while browsing.")
 sb.button("Clear filters", on_click=clear_filters, icon=":material/filter_alt_off:",
           width="stretch", help="Reset all filters and sort by Weighted, low to high")
+if "saved_msg" in st.session_state:
+    st.toast(st.session_state.pop("saved_msg"), icon=":material/save:")
 sb.header("Search")
 query = sb.text_input("Name, rules text or notes", placeholder='e.g. forest, "basic land"',
                       key="f_query")
@@ -149,8 +156,7 @@ show_unscored = sb.checkbox("Show unscored cards", key="f_unscored",
                                  "and drafts the rules-text reader couldn't work out.")
 review = sb.radio("Review status", STATUS_OPTIONS, horizontal=True, key="f_status",
                   help="Drafts were filled in automatically from the rules text and haven't "
-                       "been checked yet. To approve one, fix its row in data/cards.csv and "
-                       "set status to reviewed.")
+                       "been checked yet. To approve one, turn on Edit mode and open it.")
 
 with sb.expander("Columns"):
     labels = {key: label for key, label, *_ in COLUMNS}
@@ -282,6 +288,9 @@ st.caption("Scores are mana spent per land, so lower is better. Click a header t
            "(empty values always go last), hover a row to preview the card, click it for details.")
 st.page_link(GUIDE, label="How scoring works: criteria and formulas",
              icon=":material/calculate:")
+if edit_mode:
+    st.info("**Edit mode is on.** Clicking a card opens it for editing. Turn it off in the "
+            "sidebar when you're done.", icon=":material/edit:")
 
 # ---------------------------------------------------------------- table
 col_defs = [{"key": k, "label": lbl, "kind": kind, "help": hlp, "sort_key": SORT_KEYS.get(k)}
@@ -305,6 +314,17 @@ result = card_table(
 def show_card(row_id: str) -> None:
     c = by_id[row_id]
     i = info.get(c.scryfall_key)
+    if st.session_state.get("edit_mode"):
+        edit_tab, details_tab = st.tabs([":material/edit: Edit", "Details"])
+        with edit_tab:
+            card_editor(c, i)
+        with details_tab:
+            card_details(c, i)
+    else:
+        card_details(c, i)
+
+
+def card_details(c: Card, i) -> None:
     left, right = st.columns([2, 3])
     if i and i.image_normal:
         left.image(i.image_normal, width="stretch")
@@ -324,8 +344,9 @@ def show_card(row_id: str) -> None:
             st.markdown(f"**Notes:** {c.notes}")
         if c.is_draft:
             st.warning("**Draft:** filled in automatically from the rules text "
-                       f"({c.category or 'uncategorized'}). Check the numbers, then set "
-                       "status to `reviewed` in data/cards.csv.", icon=":material/edit_note:")
+                       f"({c.category or 'uncategorized'}). Turn on **Edit mode** in the "
+                       "sidebar to check the numbers and mark it reviewed.",
+                       icon=":material/edit_note:")
         if i:
             bits = []
             if i.price_usd:
@@ -337,6 +358,107 @@ def show_card(row_id: str) -> None:
             if bits:
                 st.caption(" · ".join(bits))
             st.link_button("Open on Scryfall", i.scryfall_uri)
+
+
+def card_editor(c: Card, i) -> None:
+    """Edit one row of cards.csv. Changes preview live and only save on a button."""
+    def key(field: str) -> str:
+        return f"ed_{field}_{c.row_id}"
+
+    cmc = i.cmc if i else None
+    title = i.name if i else c.name
+    st.markdown(f"**{title}**" + (f" ({c.variant})" if c.variant else "")
+                + (f" · CMC {cmc:g}" if cmc is not None else ""))
+
+    st.markdown("###### Costs")
+    a, b, d = st.columns(3)
+    cost_override = a.number_input(
+        "Alternate cost", value=c.cost_override, min_value=0.0, step=1.0, format="%g",
+        placeholder="Use CMC", key=key("cost_override"),
+        help="Replaces CMC when the card is used another way: Suspend, one half of a split "
+             "card, an adventure, X spells, cycling. Leave blank to use CMC.")
+    extra_cost = b.number_input(
+        "Extra cost", value=c.extra_cost, step=0.5, format="%g", key=key("extra_cost"),
+        help="Activations, equip, kicker, land drops, creatures lost (1 each)")
+    mana_refund = d.number_input(
+        "Mana back", value=c.mana_refund, min_value=0.0, step=1.0, format="%g",
+        placeholder="Auto", key=key("mana_refund"),
+        help="Mana you get back right away. Blank = 1 per land that enters untapped. "
+             "Use 0 when the land arrives on a later turn.")
+    extra_cost_note = st.text_input("Extra cost note", c.extra_cost_note, key=key("note"),
+                                    placeholder="e.g. Activation {2}")
+
+    st.markdown("###### Lands")
+    a, b, d = st.columns(3)
+    to_bf = a.number_input("To battlefield", value=c.lands_to_battlefield, min_value=0.0,
+                           step=1.0, format="%g", key=key("to_bf"),
+                           help="Lands that enter (before any you sacrifice)")
+    sacrificed = b.number_input("Sacrificed", value=c.lands_sacrificed, min_value=0.0,
+                                step=1.0, format="%g", key=key("sac"),
+                                help="Lands you lose as part of the effect (Harrow: 1)")
+    to_hand = d.number_input("To hand", value=c.lands_to_hand, min_value=0.0, step=1.0,
+                             format="%g", key=key("to_hand"))
+    enters = st.segmented_control(
+        "Battlefield lands enter", ["Tapped", "Untapped"], key=key("enters"),
+        default=None if c.enters_tapped is None else ("Tapped" if c.enters_tapped
+                                                       else "Untapped"),
+        disabled=not to_bf)
+    filters = sorted({x.land_filter for x in cards} | {c.land_filter})
+    land_filter = st.selectbox("Land fetched", filters, index=filters.index(c.land_filter),
+                               accept_new_options=True, key=key("land"),
+                               help="'Any' (not just basics) earns the any-land bonus. "
+                                    "Type to add a new value.")
+    a, b = st.columns(2)
+    repeatable = a.checkbox("Repeatable", c.repeatable, key=key("repeatable"))
+    scored = b.checkbox("Scored", c.scored, key=key("scored"),
+                        help="Turn off for effects that don't fit the cost-per-land model")
+
+    st.markdown("###### Notes")
+    assumption = st.text_input("Assumption", c.assumption, key=key("assumption"))
+    notes = st.text_area("Notes", c.notes, key=key("notes"), height=68)
+
+    new = replace(
+        c, cost_override=cost_override, extra_cost=extra_cost or 0.0,
+        extra_cost_note=extra_cost_note.strip(), mana_refund=mana_refund,
+        lands_to_battlefield=to_bf or 0.0, lands_sacrificed=sacrificed or 0.0,
+        enters_tapped=(enters == "Tapped") if to_bf and enters else None,
+        lands_to_hand=to_hand or 0.0, land_filter=(land_filter or "Basic").strip(),
+        repeatable=repeatable, scored=scored, assumption=assumption.strip(),
+        notes=notes.strip())
+
+    st.markdown("###### Preview")
+    for line in explain(new, cmc, weights):
+        st.markdown(f"- {line}")
+    problem = None
+    if to_bf and not enters:
+        problem = "Choose whether battlefield lands enter tapped or untapped."
+    elif sacrificed > to_bf:
+        problem = "Can't sacrifice more lands than enter."
+    if problem:
+        st.error(problem)
+
+    changed = new != c
+    a, b, _ = st.columns([1, 1.4, 1])
+    save = a.button("Save", type="primary", disabled=bool(problem) or not changed,
+                    key=key("save"), icon=":material/save:")
+    approve = False
+    if c.is_draft:
+        approve = b.button("Save & mark reviewed", disabled=bool(problem), key=key("approve"),
+                           icon=":material/check:")
+    else:
+        mark_draft = b.button("Mark as draft", key=key("to_draft"),
+                              help="Flag this card for another look")
+        if mark_draft:
+            new, save = replace(new, status=DRAFT), True
+    if approve:
+        new, save = replace(new, status=REVIEWED), True
+    if save and not problem:
+        update_card(CARDS_CSV, c.row_id, new)
+        for k in [k for k in st.session_state if k.startswith("ed_") and
+                  k.endswith(c.row_id)]:
+            del st.session_state[k]
+        st.session_state.saved_msg = f"Saved {title}" + (" as reviewed" if approve else "")
+        st.rerun()
 
 
 if result.clicked and result.clicked in by_id:

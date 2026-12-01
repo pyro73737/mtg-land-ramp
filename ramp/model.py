@@ -123,6 +123,31 @@ def to_row(c: Card) -> dict[str, str]:
     }
 
 
+def save_cards(path: str | Path, cards: list[Card]) -> None:
+    """Rewrite cards.csv with these rows, in this order.
+
+    Writes to a temporary file first, so a crash can't leave a half-written CSV.
+    """
+    path = Path(path)
+    tmp = path.with_suffix(".csv.tmp")
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
+        w.writeheader()
+        w.writerows(to_row(c) for c in cards)
+    tmp.replace(path)
+
+
+def update_card(path: str | Path, row_id: str, new: Card) -> None:
+    """Replace one row (matched by name + variant), re-reading the file first so
+    edits made elsewhere to other rows are kept."""
+    cards = load_cards(path)
+    ids = [c.row_id for c in cards]
+    if row_id not in ids:
+        raise KeyError(f"{row_id!r} is not in {path}")
+    cards[ids.index(row_id)] = new
+    save_cards(path, cards)
+
+
 def append_cards(path: str | Path, cards: list[Card]) -> None:
     """Add rows to the end of cards.csv, leaving existing rows untouched."""
     with open(path, "a", newline="", encoding="utf-8") as f:

@@ -57,6 +57,13 @@ match Scryfall's color comparisons.
 | status | `reviewed`, or `draft` for rows filled in automatically from rules text |
 | category | For drafts: the kind of land effect, guessed from the rules text |
 
+## Editing cards
+
+Turn on **Edit mode** in the explorer's sidebar (it's off by default so you
+can't change anything by accident while browsing). Clicking a card then opens
+an **Edit** tab with a live score preview. Saving rewrites that row of
+`data/cards.csv`; other rows are left as they are on disk.
+
 ## Finding new cards
 
 ```powershell

@@ -215,9 +215,11 @@ the rules text, using the same rules as above:
 
 Checked against the hand-reviewed cards, drafts match the reviewed score
 about 87% of the time. The misses are judgment calls (expected values,
-modal spells, rebound). To approve a draft, fix its row in `data/cards.csv`
-and set `status` to `reviewed`. The **Review status** filter shows reviewed
-cards, drafts, or both.
+modal spells, rebound). To approve a draft, turn on **Edit mode** in the
+explorer's sidebar, click the card, fix the numbers (the score previews as
+you type) and press **Save & mark reviewed**. You can also edit
+`data/cards.csv` directly and set `status` to `reviewed`. The
+**Review status** filter shows reviewed cards, drafts, or both.
 
 ## Filters and sorting
 
