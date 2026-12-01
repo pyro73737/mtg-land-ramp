@@ -107,6 +107,11 @@ $$
 Harrow: 2 enter, 1 sacrificed, so Net to BF is 1. Mana back still counts both
 untapped lands, because both enter untapped.
 
+**Blank vs 0:** Net to BF is blank only when no lands enter the battlefield
+at all. When lands enter and are all sacrificed (Will Riker sacrifices them at
+end of turn), it shows **0**. Such a card keeps no lands, so it has no
+Weighted score or Per BF Land.
+
 Lands that sacrifice **themselves** (Myriad Landscape, Blighted Woodland)
 fetch 2 and sacrifice 1 (net 1), and their land drop is counted as an extra
 cost.

@@ -111,7 +111,7 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
         lines.append("Not scored: this effect doesn't fit the cost-per-land model.")
         return lines
     parts = []
-    if card.net_lands_to_battlefield:
+    if card.lands_to_battlefield:  # show it even when every land is sacrificed
         state = "tapped" if card.enters_tapped else "untapped"
         count = _fmt(card.net_lands_to_battlefield)
         if card.lands_sacrificed:

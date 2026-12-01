@@ -67,6 +67,12 @@ class Card:
         return self.lands_to_battlefield - self.lands_sacrificed
 
     @property
+    def net_lands_to_battlefield_shown(self) -> float | None:
+        """Net to BF for display. Blank (None) only when no lands enter at all;
+        lands that enter and are all sacrificed show 0 (Will Riker)."""
+        return self.net_lands_to_battlefield if self.lands_to_battlefield else None
+
+    @property
     def refund(self) -> float:
         """Mana you get back right away: by default one per land that enters untapped."""
         if self.mana_refund is not None:

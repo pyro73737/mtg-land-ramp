@@ -66,6 +66,23 @@ def test_harrow_counts_net_lands():
     assert "(2 enter - 1 sacrificed) to battlefield (untapped)" in text
 
 
+@pytest.mark.parametrize("bf, sac, shown", [
+    (0, 0, None),   # nothing enters: blank
+    (2, 2, 0),      # enters then sacrificed (Will Riker): 0, not blank
+    (2, 1, 1),      # Harrow
+])
+def test_net_to_bf_shown(bf, sac, shown):
+    c = card(lands_to_battlefield=bf, lands_sacrificed=sac, enters_tapped=False if bf else None)
+    assert c.net_lands_to_battlefield_shown == shown
+
+
+def test_explain_shows_lands_that_are_all_sacrificed():
+    c = card(lands_to_battlefield=2, lands_sacrificed=2, enters_tapped=False, mana_refund=0)
+    text = "\n".join(explain(c, 3, W))
+    assert "(2 enter - 2 sacrificed) to battlefield (untapped) x 1.75 = 0" in text
+    assert "No score: no lands are kept" in text
+
+
 def test_tapped_lands_refund_nothing():
     c = card(lands_to_battlefield=2, enters_tapped=True)
     assert net_cmc(c, 4) == 4

@@ -234,7 +234,7 @@ for c in cards:
         "cmc": i.cmc if i else None,
         "net_cmc": clean(m.net_cmc),
         "to_bf": c.lands_to_battlefield or None,
-        "net_bf": c.net_lands_to_battlefield or None,
+        "net_bf": c.net_lands_to_battlefield_shown,
         "enters": "" if c.enters_tapped is None else ("Tapped" if c.enters_tapped else "Untapped"),
         "to_hand": c.lands_to_hand or None,
         "land": c.land_filter,
