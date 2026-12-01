@@ -94,32 +94,55 @@ if any(c.scryfall_key not in info for c in cards):
     cards, info = load_data(mtime(CARDS_CSV), mtime(CACHE_JSON))
 
 # ---------------------------------------------------------------- sidebar
+max_cmc = int(max([i.cmc for i in info.values()] + [1]))
+FILTER_DEFAULTS = {
+    "f_query": "", "f_colors": [], "f_color_mode": AT_MOST, "f_types": [],
+    "f_cmc": (0, max_cmc), "f_price": None, "f_destination": "Either", "f_land": [],
+    "f_repeatable": False, "f_unscored": True,
+}
+for _k, _v in FILTER_DEFAULTS.items():
+    st.session_state.setdefault(_k, _v)
+st.session_state.setdefault("reset_count", 0)
+
+
+def clear_filters() -> None:
+    """Reset every filter widget and tell the table to go back to its default sort."""
+    # Assigning (rather than deleting) the keys makes the widgets redraw.
+    for k, v in FILTER_DEFAULTS.items():
+        st.session_state[k] = v
+    st.session_state.reset_count += 1
+
+
 sb = st.sidebar
+sb.button("Clear filters", on_click=clear_filters, icon=":material/filter_alt_off:",
+          width="stretch", help="Reset all filters and sort by Weighted, low to high")
 sb.header("Search")
-query = sb.text_input("Name, rules text or notes", placeholder='e.g. forest, "basic land"')
+query = sb.text_input("Name, rules text or notes", placeholder='e.g. forest, "basic land"',
+                      key="f_query")
 
 sb.subheader("Colors")
 picked = sb.pills("Color identity", list(COLOR_ORDER) + ["C"], selection_mode="multi",
-                  format_func=lambda c: c, label_visibility="collapsed")
+                  format_func=lambda c: c, label_visibility="collapsed", key="f_colors")
 color_mode = sb.radio(
-    "Color comparison", COLOR_MODES, label_visibility="collapsed",
+    "Color comparison", COLOR_MODES, label_visibility="collapsed", key="f_color_mode",
     help="**Fits commander**: cards whose color identity fits a commander of these colors "
          "(colorless cards always fit). Pick only **C** for a colorless commander.\n\n"
          "**Exactly**: identity is exactly these colors.\n\n"
          "**Including**: identity has all of these colors, plus possibly others.")
 
 sb.subheader("Card")
-types = sb.multiselect("Card type is any of", CARD_TYPES)
-max_cmc = int(max([i.cmc for i in info.values()] + [1]))
-cmc_range = sb.slider("Mana value (CMC)", 0, max_cmc, (0, max_cmc))
-max_price = sb.number_input("Max price (USD)", min_value=0.0, value=None, step=1.0,
-                            placeholder="No limit")
+types = sb.multiselect("Card type is any of", CARD_TYPES, key="f_types")
+cmc_range = sb.slider("Mana value (CMC)", 0, max_cmc, key="f_cmc")
+max_price = sb.number_input("Max price (USD)", min_value=0.0, step=1.0,
+                            placeholder="No limit", key="f_price")
 
 sb.subheader("Lands")
-destination = sb.radio("Lands go to", ["Either", "Battlefield", "Hand"], horizontal=True)
-land_filters = sb.multiselect("Land fetched", sorted({c.land_filter for c in cards}))
-repeatable_only = sb.checkbox("Repeatable only")
-show_unscored = sb.checkbox("Show unscored cards", value=True,
+destination = sb.radio("Lands go to", ["Either", "Battlefield", "Hand"], horizontal=True,
+                       key="f_destination")
+land_filters = sb.multiselect("Land fetched", sorted({c.land_filter for c in cards}),
+                              key="f_land")
+repeatable_only = sb.checkbox("Repeatable only", key="f_repeatable")
+show_unscored = sb.checkbox("Show unscored cards", key="f_unscored",
                             help="Cards that don't fit the cost-per-land model, like Azusa.")
 
 with sb.expander("Columns"):
@@ -248,7 +271,8 @@ result = card_table(
         "rows": rows,
         "columns": [c for c in col_defs if c["key"] in (shown or ["name"])],
         "sortable": col_defs,
-        "default_sort": "weighted",
+        "default_sort": "weighted",  # low to high
+        "reset": st.session_state.reset_count,
     },
     on_clicked_change=lambda: None,
 )

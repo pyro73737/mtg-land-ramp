@@ -5,7 +5,7 @@
 const SYMBOLS = "https://svgs.scryfall.io/card-symbols/";
 
 // Module scope survives Streamlit reruns, so sort/view/selection persist.
-const state = { sortKey: null, dir: "asc", view: "table", selected: null };
+const state = { sortKey: null, dir: "asc", view: "table", selected: null, reset: null };
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -97,7 +97,10 @@ export default function (component) {
   const { data, setTriggerValue, parentElement } = component;
   const cols = data.columns;
   const allCols = data.sortable;
-  if (!state.sortKey || !allCols.some((c) => c.key === state.sortKey)) {
+  const reset = data.reset !== state.reset; // "Clear filters" was pressed
+  state.reset = data.reset;
+  if (reset) state.selected = null;
+  if (reset || !state.sortKey || !allCols.some((c) => c.key === state.sortKey)) {
     state.sortKey = data.default_sort;
     state.dir = "asc";
   }
