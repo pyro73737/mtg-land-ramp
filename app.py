@@ -1,12 +1,13 @@
 """Land Ramp & Draw explorer. Run with:  streamlit run app.py"""
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 from ramp.calc import Weights, compute, explain
+from ramp.filters import AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, identity_matches, main_types
 from ramp.model import load_cards
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
 
@@ -14,23 +15,58 @@ ROOT = Path(__file__).resolve().parent
 CARDS_CSV = ROOT / "data" / "cards.csv"
 CACHE_JSON = ROOT / "data" / "scryfall_cache.json"
 CONFIG = ROOT / "config.toml"
+UI = ROOT / "ramp" / "ui"
 CARD_TYPES = ["Artifact", "Creature", "Enchantment", "Instant", "Land", "Planeswalker", "Sorcery"]
+COLOR_NAMES = {"W": "White", "U": "Blue", "B": "Black", "R": "Red", "G": "Green", "C": "Colorless"}
+
+# key, label, kind, shown by default, tooltip
+COLUMNS = [
+    ("name", "Name", "name", True, "Card name from Scryfall. A variant in brackets marks another "
+                                   "way to use the same card. ↗ opens the card on Scryfall."),
+    ("cost", "Cost", "mana", True, "Mana cost"),
+    ("identity", "Colors", "identity", True, "Color identity (what a commander must cover)"),
+    ("type", "Type", "text", True, "Type line"),
+    ("cmc", "CMC", "count", True, "Mana value printed on the card"),
+    ("net_cmc", "Net CMC", "count", True, "Mana spent to get the first land: the casting cost (or "
+                                          "alternate cost) plus activations, equip or land drops"),
+    ("to_bf", "To BF", "count", True, "Lands put onto the battlefield (BF = battlefield)"),
+    ("enters", "Enters", "text", True, "Whether battlefield lands enter tapped or untapped. "
+                                       "Blank if no lands go to the battlefield"),
+    ("to_hand", "To Hand", "count", True, "Lands put into your hand"),
+    ("land", "Land", "text", True, "Which lands it can fetch. 'Any' (not just basics) earns the "
+                                   "any-land bonus"),
+    ("repeatable", "Repeatable", "bool", True, "Can the effect happen more than once?"),
+    ("weighted", "Weighted", "num", True, "Main score: Net CMC / weighted lands. Battlefield lands "
+                                          "count more than hand lands, with bonuses for untapped "
+                                          "and any-land. Lower is better"),
+    ("per_land", "Per Land", "num", True, "Net CMC / all lands fetched, unweighted. Lower is better"),
+    ("per_bf", "Per BF Land", "num", True, "Net CMC / lands put onto the battlefield "
+                                           "(BF = battlefield). Lower is better"),
+    ("per_hand", "Per Hand Land", "num", True, "Net CMC / lands put into your hand. Lower is better"),
+    ("price", "Price", "price", False, "Cheapest USD price on Scryfall"),
+    ("edhrec", "EDHREC", "count", False, "EDHREC popularity rank (1 = most played)"),
+    ("notes", "Notes", "text", True, "Your notes on the card"),
+]
+SORT_KEYS = {"identity": "identity_order"}
 
 st.set_page_config(page_title="Land Ramp & Draw", layout="wide")
+
+card_table = st.components.v2.component(
+    "land_ramp_table",
+    js=(UI / "card_table.js").read_text(encoding="utf-8"),
+    css=(UI / "card_table.css").read_text(encoding="utf-8"),
+)
 
 
 @st.cache_data
 def load_data(csv_mtime: float, cache_mtime: float):
     """Reloads whenever cards.csv or the Scryfall cache changes on disk."""
-    cards = load_cards(CARDS_CSV)
-    cache = Cache(CACHE_JSON)
-    return cards, cache.cards
+    return load_cards(CARDS_CSV), Cache(CACHE_JSON).cards
 
 
 def refresh_scryfall(all_cards: bool) -> None:
-    cards = load_cards(CARDS_CSV)
     with st.spinner("Fetching card data from Scryfall..."):
-        missing = fetch(cards, Cache(CACHE_JSON), refresh=all_cards)
+        missing = fetch(load_cards(CARDS_CSV), Cache(CACHE_JSON), refresh=all_cards)
     if missing:
         st.warning("Scryfall couldn't find: " + ", ".join(missing))
 
@@ -39,7 +75,15 @@ def mtime(p: Path) -> float:
     return p.stat().st_mtime if p.exists() else 0.0
 
 
-# Fetch anything not cached yet before loading.
+def clean(x):
+    """JSON-safe number (NaN/None -> None)."""
+    return None if x is None or (isinstance(x, float) and math.isnan(x)) else x
+
+
+def join_or(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " or " + items[-1]
+
+
 cards, info = load_data(mtime(CARDS_CSV), mtime(CACHE_JSON))
 if any(c.scryfall_key not in info for c in cards):
     refresh_scryfall(all_cards=False)
@@ -47,26 +91,37 @@ if any(c.scryfall_key not in info for c in cards):
 
 # ---------------------------------------------------------------- sidebar
 sb = st.sidebar
-sb.header("Sort")
-SORT_COLUMNS = ["Weighted", "Per Land", "Per BF Land", "Per Hand Land", "Net CMC", "CMC", "Name"]
-sort_by = sb.selectbox("Sort by", SORT_COLUMNS,
-                       help="Lowest first is most efficient for the score columns.")
-descending = sb.toggle("Highest first")
-hide_empty = sb.checkbox("Hide cards with no value for this column", value=True,
-                         help="E.g. when sorting by Per BF Land, hide cards that only "
-                              "put lands into your hand.")
+sb.header("Search")
+query = sb.text_input("Name, rules text or notes", placeholder='e.g. forest, "basic land"')
 
-sb.header("Filters")
-query = sb.text_input("Search", placeholder="name, rules text, notes...")
-colors = sb.pills("Commander colors", list(COLOR_ORDER), selection_mode="multi",
-                  help="Show only cards whose color identity fits these colors. "
-                       "Leave empty to show everything.")
-types = sb.multiselect("Card type", CARD_TYPES)
+sb.subheader("Colors")
+picked = sb.pills("Color identity", list(COLOR_ORDER) + ["C"], selection_mode="multi",
+                  format_func=lambda c: c, label_visibility="collapsed")
+color_mode = sb.radio(
+    "Color comparison", COLOR_MODES, label_visibility="collapsed",
+    help="**Fits commander**: cards whose color identity fits a commander of these colors "
+         "(colorless cards always fit). Pick only **C** for a colorless commander.\n\n"
+         "**Exactly**: identity is exactly these colors.\n\n"
+         "**Including**: identity has all of these colors, plus possibly others.")
+
+sb.subheader("Card")
+types = sb.multiselect("Card type is any of", CARD_TYPES)
+max_cmc = int(max([i.cmc for i in info.values()] + [1]))
+cmc_range = sb.slider("Mana value (CMC)", 0, max_cmc, (0, max_cmc))
+max_price = sb.number_input("Max price (USD)", min_value=0.0, value=None, step=1.0,
+                            placeholder="No limit")
+
+sb.subheader("Lands")
 destination = sb.radio("Lands go to", ["Either", "Battlefield", "Hand"], horizontal=True)
-filters = sorted({c.land_filter for c in cards})
-land_filters = sb.multiselect("Land fetched", filters)
+land_filters = sb.multiselect("Land fetched", sorted({c.land_filter for c in cards}))
 repeatable_only = sb.checkbox("Repeatable only")
-show_unscored = sb.checkbox("Show unscored cards", value=True)
+show_unscored = sb.checkbox("Show unscored cards", value=True,
+                            help="Cards that don't fit the cost-per-land model, like Azusa.")
+
+with sb.expander("Columns"):
+    labels = {key: label for key, label, *_ in COLUMNS}
+    shown = st.multiselect("Show columns", list(labels), format_func=labels.get,
+                           default=[k for k, _, _, on, _ in COLUMNS if on])
 
 defaults = Weights.load(CONFIG)
 with sb.expander("Weights"):
@@ -84,119 +139,129 @@ with sb.expander("Scryfall data"):
         refresh_scryfall(all_cards=True)
         st.rerun()
 
-# ---------------------------------------------------------------- table
+# ---------------------------------------------------------------- filter
+selected_colors = set(picked or [])
+by_id = {c.row_id: c for c in cards}
 rows = []
 for c in cards:
     i = info.get(c.scryfall_key)
     m = compute(c, i.cmc if i else None, weights)
+    ident = i.identity if i else "?"
+    text = " ".join([c.name, c.variant, i.type_line if i else "", i.oracle_text if i else "",
+                     c.notes, c.assumption, c.land_filter]).lower()
+    price = float(i.price_usd) if i and i.price_usd else None
+
+    if query and query.lower().strip('"') not in text:
+        continue
+    if selected_colors and not identity_matches(ident, selected_colors, color_mode):
+        continue
+    if types and not (i and main_types(i.type_line) & set(types)):
+        continue
+    if i and not (cmc_range[0] <= i.cmc <= cmc_range[1]):
+        continue
+    if max_price is not None and (price is None or price > max_price):
+        continue
+    if destination == "Battlefield" and not c.lands_to_battlefield:
+        continue
+    if destination == "Hand" and not c.lands_to_hand:
+        continue
+    if land_filters and c.land_filter not in land_filters:
+        continue
+    if repeatable_only and not c.repeatable:
+        continue
+    if not show_unscored and not c.scored:
+        continue
+
     name = i.name if i else c.name
     rows.append({
-        "_card": c,
-        "Name": f"{name} ({c.variant})" if c.variant else name,
-        "Scryfall": i.scryfall_uri if i else None,
-        "Colors": i.identity if i else "?",
-        "Type": i.type_line if i else "",
-        "CMC": i.cmc if i else None,
-        "Net CMC": m.net_cmc,
-        "To BF": c.lands_to_battlefield or None,
-        "Enters": "" if c.enters_tapped is None else ("Tapped" if c.enters_tapped else "Untapped"),
-        "To Hand": c.lands_to_hand or None,
-        "Land": c.land_filter,
-        "Repeatable": c.repeatable,
-        "Weighted": m.weighted,
-        "Per Land": m.per_fetched,
-        "Per BF Land": m.per_battlefield,
-        "Per Hand Land": m.per_hand,
-        "Notes": c.notes,
-        "_search": " ".join([name, c.variant, i.type_line if i else "", i.oracle_text if i else "",
-                             c.notes, c.assumption, c.land_filter]).lower(),
-        "_scored": c.scored,
+        "id": c.row_id,
+        "scored": c.scored,
+        "uri": i.scryfall_uri if i else None,
+        "image": i.image_normal if i else None,
+        "name": f"{name} ({c.variant})" if c.variant else name,
+        "cost": i.mana_cost if i else "",
+        "identity": ident,
+        "identity_order": f"{0 if ident == 'C' else len(ident)}:"
+                          + "".join(str("WUBRGC?".index(x)) for x in ident),
+        "type": i.type_line if i else "",
+        "cmc": i.cmc if i else None,
+        "net_cmc": clean(m.net_cmc),
+        "to_bf": c.lands_to_battlefield or None,
+        "enters": "" if c.enters_tapped is None else ("Tapped" if c.enters_tapped else "Untapped"),
+        "to_hand": c.lands_to_hand or None,
+        "land": c.land_filter,
+        "repeatable": c.repeatable,
+        "weighted": clean(m.weighted),
+        "per_land": clean(m.per_fetched),
+        "per_bf": clean(m.per_battlefield),
+        "per_hand": clean(m.per_hand),
+        "price": price,
+        "edhrec": i.edhrec_rank if i else None,
+        "notes": c.notes,
     })
-df = pd.DataFrame(rows)
 
+# ---------------------------------------------------------------- summary
+parts = []
 if query:
-    df = df[df["_search"].str.contains(query.lower(), regex=False)]
-if colors:
-    allowed = set(colors)
-    df = df[df["Colors"].map(lambda s: s == "C" or set(s) <= allowed)]
+    parts.append(f"mention “{query}”")
+if selected_colors:
+    colors = "".join(x for x in COLOR_ORDER if x in selected_colors) or "C"
+    pretty = "colorless" if colors == "C" else colors
+    parts.append({AT_MOST: f"fit a **{pretty}** commander",
+                  EXACTLY: f"are exactly **{pretty}**",
+                  INCLUDING: f"include **{pretty}**"}[color_mode])
 if types:
-    df = df[df["Type"].map(lambda t: any(x in t for x in types))]
-if destination == "Battlefield":
-    df = df[df["To BF"].notna()]
-elif destination == "Hand":
-    df = df[df["To Hand"].notna()]
+    parts.append("are " + join_or([f"**{t}**" for t in types]))
+if cmc_range != (0, max_cmc):
+    parts.append(f"have mana value **{cmc_range[0]}–{cmc_range[1]}**")
+if max_price is not None:
+    parts.append(f"cost at most **${max_price:g}**")
+if destination != "Either":
+    parts.append("put lands " + ("onto the **battlefield**" if destination == "Battlefield"
+                                 else "into your **hand**"))
 if land_filters:
-    df = df[df["Land"].isin(land_filters)]
+    parts.append("fetch " + join_or([f"**{x}**" for x in land_filters]) + " lands")
 if repeatable_only:
-    df = df[df["Repeatable"]]
-if not show_unscored:
-    df = df[df["_scored"]]
-if hide_empty:
-    df = df[df[sort_by].notna()]
-df = df.sort_values(sort_by, ascending=not descending, na_position="last",
-                    key=(lambda s: s.str.lower()) if sort_by == "Name" else None)
-df = df.reset_index(drop=True)
+    parts.append("are **repeatable**")
+
+summary = f"**{len(rows)}** of {len(cards)} cards"
+if parts:
+    summary += " that " + (parts[0] if len(parts) == 1
+                           else ", ".join(parts[:-1]) + " and " + parts[-1])
 
 st.title("Land Ramp & Draw")
-st.caption(f"{len(df)} of {len(cards)} cards. Scores are mana spent per land, so "
-           "**lower is better**. Use **Sort by** in the sidebar (clicking a header also sorts, "
-           "but puts empty cells first). Select a row for details.")
+st.markdown(summary + ".")
+st.caption("Scores are mana spent per land, so lower is better. Click a header to sort "
+           "(empty values always go last), hover a row to preview the card, click it for details.")
 
-num = lambda label, help: st.column_config.NumberColumn(label, format="%.2f", help=help)
-count = lambda label, help: st.column_config.NumberColumn(label, format="%g", help=help)
-text = lambda label, help, **kw: st.column_config.TextColumn(label, help=help, **kw)
-event = st.dataframe(
-    df.drop(columns=["_card", "_search", "_scored"]),
-    hide_index=True,
-    width="stretch",
-    height=min(38 + 35 * len(df), 640),
-    on_select="rerun",
-    selection_mode="single-row",
-    column_config={
-        "Name": text("Name", "Card name from Scryfall; a variant in brackets marks "
-                             "another way to use the same card"),
-        "Scryfall": st.column_config.LinkColumn("Scryfall", display_text="open",
-                                                help="Open the card on Scryfall"),
-        "Colors": text("Colors", "Color identity (W U B R G); C = colorless"),
-        "Type": text("Type", "Type line from Scryfall"),
-        "CMC": count("CMC", "Mana value printed on the card"),
-        "Net CMC": count("Net CMC", "Mana spent to get the first land: the casting cost "
-                                    "(or alternate cost) plus activations, equip or land drops"),
-        "To BF": count("To BF", "Lands put onto the battlefield (BF = battlefield)"),
-        "Enters": text("Enters", "Whether battlefield lands enter tapped or untapped. "
-                                 "Blank if no lands go to the battlefield"),
-        "To Hand": count("To Hand", "Lands put into your hand"),
-        "Land": text("Land", "Which lands it can fetch. 'Any' (not just basics) earns "
-                             "the any-land bonus"),
-        "Repeatable": st.column_config.CheckboxColumn(
-            "Repeatable", help="Can the effect happen more than once (activated or "
-                               "recurring abilities)?"),
-        "Weighted": num("Weighted", "Main score: Net CMC / weighted lands. Lands to the "
-                                    "battlefield count more than lands to hand, with bonuses "
-                                    "for untapped and any-land. Lower is better"),
-        "Per Land": num("Per Land", "Net CMC / all lands fetched, unweighted. Lower is better"),
-        "Per BF Land": num("Per BF Land", "Net CMC / lands put onto the battlefield "
-                                          "(BF = battlefield). Lower is better"),
-        "Per Hand Land": num("Per Hand Land", "Net CMC / lands put into your hand. "
-                                              "Lower is better"),
-        "Notes": text("Notes", "Your notes on the card", width="medium"),
+# ---------------------------------------------------------------- table
+col_defs = [{"key": k, "label": lbl, "kind": kind, "help": hlp, "sort_key": SORT_KEYS.get(k)}
+            for k, lbl, kind, _, hlp in COLUMNS]
+result = card_table(
+    key="cards",
+    data={
+        "rows": rows,
+        "columns": [c for c in col_defs if c["key"] in (shown or ["name"])],
+        "sortable": col_defs,
+        "default_sort": "weighted",
     },
+    on_clicked_change=lambda: None,
 )
 
+
 # ---------------------------------------------------------------- details
-selected = event.selection.rows
-if selected:
-    row = df.iloc[selected[0]]
-    c = row["_card"]
+@st.dialog("Card details", width="large")
+def show_card(row_id: str) -> None:
+    c = by_id[row_id]
     i = info.get(c.scryfall_key)
-    st.divider()
-    left, right = st.columns([1, 2])
+    left, right = st.columns([2, 3])
     if i and i.image_normal:
         left.image(i.image_normal, width="stretch")
     with right:
-        st.subheader(row["Name"])
+        title = i.name if i else c.name
+        st.subheader(f"{title} ({c.variant})" if c.variant else title)
         if i:
-            st.markdown(f"**{i.mana_cost}** · {i.type_line}")
+            st.markdown(f"`{i.mana_cost}` · {i.type_line}")
             st.text(i.oracle_text)
         st.markdown("**How it scores**")
         for line in explain(c, i.cmc if i else None, weights):
@@ -215,3 +280,8 @@ if selected:
                 bits.append("**not Commander legal**")
             if bits:
                 st.caption(" · ".join(bits))
+            st.link_button("Open on Scryfall", i.scryfall_uri)
+
+
+if result.clicked and result.clicked in by_id:
+    show_card(result.clicked)

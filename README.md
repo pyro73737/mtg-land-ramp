@@ -20,7 +20,16 @@ python -m venv .venv
 | `config.toml` | Land weights used by the score |
 | `data/scryfall_cache.json` | Card facts from Scryfall (generated, not committed) |
 | `ramp/calc.py` | The math |
+| `ramp/filters.py` | Color identity matching (Scryfall-style) |
+| `ramp/ui/card_table.*` | Custom table/image grid: header sorting with empty values last, mana symbols, hover preview |
 | `app.py` | Streamlit UI |
+
+## Color filter
+
+Works like Scryfall's commander filter. Pick your commander's colors and
+"Fits commander" shows cards whose color identity fits (colorless cards always
+fit). Pick only **C** for a colorless commander. "Exactly" and "Including"
+match Scryfall's color comparisons.
 
 ## cards.csv columns
 

@@ -1,0 +1,223 @@
+// Card table / image grid for the Streamlit app (st.components.v2).
+// Sorting happens here in the browser; empty values always sort last.
+// All card text is inserted with textContent, never innerHTML.
+
+const SYMBOLS = "https://svgs.scryfall.io/card-symbols/";
+
+// Module scope survives Streamlit reruns, so sort/view/selection persist.
+const state = { sortKey: null, dir: "asc", view: "table", selected: null };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+
+function symbol(code) {
+  // "{W/U}" -> "WU.svg", "{2}" -> "2.svg"; anything odd is shown as text.
+  const name = code.replace(/[{}\/]/g, "").toUpperCase();
+  if (!/^[A-Z0-9]{1,4}$/.test(name)) return el("span", null, code);
+  const img = el("img", "sym");
+  img.src = SYMBOLS + name + ".svg";
+  img.alt = code;
+  img.title = code;
+  return img;
+}
+
+function manaCost(cost) {
+  const wrap = el("span", "mana");
+  (cost || "").split(" // ").forEach((part, i) => {
+    if (i) wrap.appendChild(el("span", "sep", "//"));
+    (part.match(/\{[^}]+\}/g) || []).forEach((s) => wrap.appendChild(symbol(s)));
+  });
+  return wrap;
+}
+
+function identity(id) {
+  const wrap = el("span", "mana");
+  if (!id || id === "?") return wrap;
+  for (const c of id) wrap.appendChild(symbol("{" + c + "}"));
+  return wrap;
+}
+
+function isEmpty(v) {
+  return v === null || v === undefined || v === "" || (typeof v === "number" && isNaN(v));
+}
+
+function compare(a, b, kind) {
+  if (kind === "num" || kind === "count") return a - b;
+  if (kind === "bool") return (b ? 1 : 0) - (a ? 1 : 0);
+  return String(a).localeCompare(String(b), undefined, { sensitivity: "base" });
+}
+
+function sortRows(rows, col) {
+  if (!col) return rows.slice();
+  const key = col.sort_key || col.key;
+  const filled = rows.filter((r) => !isEmpty(r[key]));
+  const empty = rows.filter((r) => isEmpty(r[key]));
+  filled.sort((x, y) => {
+    const c = compare(x[key], y[key], col.kind);
+    return state.dir === "desc" ? -c : c;
+  });
+  return filled.concat(empty); // empties last in both directions
+}
+
+function cell(row, col) {
+  const td = el("td", "k-" + col.kind);
+  const v = row[col.key];
+  switch (col.kind) {
+    case "name": {
+      td.appendChild(el("span", "name", v));
+      if (row.uri) {
+        const a = el("a", "ext", "↗");
+        a.href = row.uri;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.title = "Open on Scryfall";
+        a.addEventListener("click", (e) => e.stopPropagation());
+        td.appendChild(a);
+      }
+      break;
+    }
+    case "mana": td.appendChild(manaCost(v)); break;
+    case "identity": td.appendChild(identity(v)); break;
+    case "num": td.textContent = isEmpty(v) ? "" : Number(v).toFixed(2); break;
+    case "count": td.textContent = isEmpty(v) ? "" : String(+Number(v).toFixed(2)); break;
+    case "bool": td.textContent = v ? "✓" : ""; break;
+    case "price": td.textContent = isEmpty(v) ? "" : "$" + Number(v).toFixed(2); break;
+    default:
+      td.textContent = isEmpty(v) ? "" : String(v);
+      td.title = td.textContent; // full text when it's cut off
+  }
+  return td;
+}
+
+export default function (component) {
+  const { data, setTriggerValue, parentElement } = component;
+  const cols = data.columns;
+  const allCols = data.sortable;
+  if (!state.sortKey || !allCols.some((c) => c.key === state.sortKey)) {
+    state.sortKey = data.default_sort;
+    state.dir = "asc";
+  }
+
+  let root = parentElement.querySelector(".lr-root");
+  if (!root) {
+    root = el("div", "lr-root");
+    parentElement.appendChild(root);
+  }
+
+  const preview = el("img", "preview");
+  const select = (row) => {
+    state.selected = row.id;
+    setTriggerValue("clicked", row.id);
+    render();
+  };
+  const hoverPreview = (node, row) => {
+    if (!row.image) return;
+    node.addEventListener("mouseenter", () => { preview.src = row.image; preview.style.display = "block"; });
+    node.addEventListener("mousemove", (e) => {
+      const w = 244, h = 340;
+      let x = e.clientX + 24, y = e.clientY - h / 2;
+      if (x + w > window.innerWidth) x = e.clientX - w - 24;
+      y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
+      preview.style.left = x + "px";
+      preview.style.top = y + "px";
+    });
+    node.addEventListener("mouseleave", () => { preview.style.display = "none"; });
+  };
+
+  function toolbar() {
+    const bar = el("div", "bar");
+    const label = el("label", null, "Sorted by ");
+    const sel = el("select");
+    for (const c of allCols) {
+      const o = el("option", null, c.label);
+      o.value = c.key;
+      if (c.key === state.sortKey) o.selected = true;
+      sel.appendChild(o);
+    }
+    sel.addEventListener("change", () => { state.sortKey = sel.value; state.dir = "asc"; render(); });
+    label.appendChild(sel);
+    const dir = el("button", "btn", state.dir === "asc" ? "↑ Low to high" : "↓ High to low");
+    dir.title = "Empty values always go last";
+    dir.addEventListener("click", () => { state.dir = state.dir === "asc" ? "desc" : "asc"; render(); });
+    const views = el("div", "seg");
+    for (const v of ["table", "images"]) {
+      const b = el("button", "btn" + (state.view === v ? " on" : ""), v === "table" ? "Table" : "Images");
+      b.addEventListener("click", () => { state.view = v; render(); });
+      views.appendChild(b);
+    }
+    bar.append(label, dir, el("span", "grow"), views);
+    return bar;
+  }
+
+  function table(rows) {
+    const wrap = el("div", "scroll");
+    const t = el("table");
+    const thead = el("thead");
+    const hr = el("tr");
+    for (const c of cols) {
+      const th = el("th", "k-" + c.kind);
+      const active = c.key === state.sortKey;
+      th.appendChild(el("span", null, c.label));
+      th.appendChild(el("span", "arrow" + (active ? " on" : ""), active ? (state.dir === "asc" ? "▲" : "▼") : "▲"));
+      th.title = c.help + "\n\nClick to sort (empty values always last).";
+      th.addEventListener("click", () => {
+        if (state.sortKey === c.key) state.dir = state.dir === "asc" ? "desc" : "asc";
+        else { state.sortKey = c.key; state.dir = "asc"; }
+        render();
+      });
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);
+    const tbody = el("tbody");
+    for (const r of rows) {
+      const tr = el("tr", r.id === state.selected ? "sel" : "");
+      if (!r.scored) tr.classList.add("unscored");
+      for (const c of cols) tr.appendChild(cell(r, c));
+      tr.addEventListener("click", () => select(r));
+      hoverPreview(tr, r);
+      tbody.appendChild(tr);
+    }
+    t.append(thead, tbody);
+    wrap.appendChild(t);
+    return wrap;
+  }
+
+  function grid(rows) {
+    const g = el("div", "grid");
+    const sortCol = allCols.find((c) => c.key === state.sortKey);
+    for (const r of rows) {
+      const card = el("div", "tile" + (r.id === state.selected ? " sel" : ""));
+      if (r.image) {
+        const img = el("img");
+        img.src = r.image;
+        img.alt = r.name;
+        img.loading = "lazy";
+        card.appendChild(img);
+      } else {
+        card.appendChild(el("div", "noimg", r.name));
+      }
+      card.appendChild(el("div", "tname", r.name));
+      const v = sortCol ? r[sortCol.key] : null;
+      const shown = isEmpty(v) ? "—" : (typeof v === "number" ? +v.toFixed(2) : String(v));
+      card.appendChild(el("div", "tscore", sortCol ? `${sortCol.label}: ${shown}` : ""));
+      card.addEventListener("click", () => select(r));
+      g.appendChild(card);
+    }
+    return g;
+  }
+
+  function render() {
+    const col = allCols.find((c) => c.key === state.sortKey);
+    const rows = sortRows(data.rows, col);
+    root.replaceChildren(toolbar());
+    if (!rows.length) root.appendChild(el("p", "empty", "No cards match these filters."));
+    else root.appendChild(state.view === "table" ? table(rows) : grid(rows));
+    root.appendChild(preview);
+  }
+
+  render();
+}
