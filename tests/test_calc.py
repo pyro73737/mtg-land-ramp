@@ -83,6 +83,35 @@ def test_explain_shows_lands_that_are_all_sacrificed():
     assert "No score: no lands are kept" in text
 
 
+def test_temporary_lands_use_temporary_weight():
+    # Will Riker: CMC 4, 2 untapped lands sacrificed at end step, no mana back.
+    c = card(name="Will Riker", lands_to_battlefield=2, lands_temporary=2,
+             enters_tapped=False, mana_refund=0)
+    m = compute(c, 4, W)
+    assert c.net_lands_to_battlefield_shown == 0
+    assert m.weighted_lands == pytest.approx(0.2)
+    assert m.weighted == pytest.approx(20)
+    assert m.per_battlefield is None and m.per_fetched is None  # no lands kept
+    text = "\n".join(explain(c, 4, W))
+    assert "(2 enter - 2 temporary) to battlefield (untapped)" in text
+    assert "2 temporary (one turn of mana) x 0.1" in text
+    assert compute(c, 4, Weights(temporary=0.5)).weighted == pytest.approx(4)
+
+
+def test_tapped_temporary_lands_are_worth_nothing():
+    c = card(lands_to_battlefield=1, lands_temporary=1, enters_tapped=True)
+    assert compute(c, 2, W).weighted is None
+
+
+def test_csv_rejects_more_lost_than_entered(tmp_path):
+    from ramp.model import save_cards
+    p = tmp_path / "cards.csv"
+    save_cards(p, [card(lands_to_battlefield=1, lands_sacrificed=1, lands_temporary=1,
+                        enters_tapped=False)])
+    with pytest.raises(ValueError, match="more lands than enter"):
+        load_cards(p)
+
+
 def test_tapped_lands_refund_nothing():
     c = card(lands_to_battlefield=2, enters_tapped=True)
     assert net_cmc(c, 4) == 4
@@ -133,12 +162,8 @@ def test_starter_csv_loads():
 
 
 def test_csv_requires_tapped_flag_for_battlefield_lands(tmp_path):
+    from ramp.model import save_cards
     p = tmp_path / "cards.csv"
-    p.write_text(
-        "name,variant,set,collector_number,cost_override,extra_cost,extra_cost_note,mana_refund,"
-        "lands_to_battlefield,lands_sacrificed,enters_tapped,lands_to_hand,land_filter,"
-        "repeatable,scored,assumption,notes,status,category\n"
-        "Bad,,,,,0,,,1,0,,0,Basic,false,true,,,,\n",
-        encoding="utf-8")
+    save_cards(p, [card(name="Bad", lands_to_battlefield=1)])  # enters_tapped left blank
     with pytest.raises(ValueError, match="enters_tapped"):
         load_cards(p)

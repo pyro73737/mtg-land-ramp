@@ -20,6 +20,7 @@ class Weights:
     battlefield: float = 1.5
     untapped_bonus: float = 0.25
     any_land_bonus: float = 0.25
+    temporary: float = 0.1  # untapped land that's gone by end of turn
 
     @classmethod
     def load(cls, path: str | Path) -> "Weights":
@@ -60,7 +61,8 @@ def hand_weight(card: Card, w: Weights) -> float:
 
 def weighted_lands(card: Card, w: Weights) -> float:
     return (card.net_lands_to_battlefield * battlefield_weight(card, w)
-            + card.lands_to_hand * hand_weight(card, w))
+            + card.lands_to_hand * hand_weight(card, w)
+            + card.temporary_mana_lands * w.temporary)
 
 
 def _ratio(num: float | None, den: float) -> float | None:
@@ -114,10 +116,21 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
     if card.lands_to_battlefield:  # show it even when every land is sacrificed
         state = "tapped" if card.enters_tapped else "untapped"
         count = _fmt(card.net_lands_to_battlefield)
-        if card.lands_sacrificed:
-            count = (f"({_fmt(card.lands_to_battlefield)} enter - "
-                     f"{_fmt(card.lands_sacrificed)} sacrificed)")
+        if card.lands_sacrificed or card.lands_temporary:
+            count = f"({_fmt(card.lands_to_battlefield)} enter"
+            if card.lands_sacrificed:
+                count += f" - {_fmt(card.lands_sacrificed)} sacrificed"
+            if card.lands_temporary:
+                count += f" - {_fmt(card.lands_temporary)} temporary"
+            count += ")"
         parts.append(f"{count} to battlefield ({state}) x {_fmt(battlefield_weight(card, w))}")
+        if card.lands_temporary:
+            if card.temporary_mana_lands:
+                parts.append(f"{_fmt(card.lands_temporary)} temporary (one turn of mana) "
+                             f"x {_fmt(w.temporary)}")
+            else:
+                parts.append(f"{_fmt(card.lands_temporary)} temporary (enter tapped, "
+                             "no mana) x 0")
     if card.lands_to_hand:
         parts.append(f"{_fmt(card.lands_to_hand)} to hand x {_fmt(hand_weight(card, w))}")
     wl = weighted_lands(card, w)
@@ -126,5 +139,5 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
     if m.weighted is not None:
         lines.append(f"Weighted score = {_fmt(net)} / {_fmt(wl)} = {m.weighted:.3f}")
     elif wl <= 0:
-        lines.append("No score: no lands are kept (Net to BF and To Hand are both 0)")
+        lines.append("No score: no lands are kept and none make mana before leaving")
     return lines

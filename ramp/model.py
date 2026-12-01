@@ -12,7 +12,7 @@ from pathlib import Path
 COLUMNS = [
     "name", "variant", "set", "collector_number", "cost_override",
     "extra_cost", "extra_cost_note", "mana_refund", "lands_to_battlefield",
-    "lands_sacrificed", "enters_tapped", "lands_to_hand", "land_filter",
+    "lands_sacrificed", "lands_temporary", "enters_tapped", "lands_to_hand", "land_filter",
     "repeatable", "scored", "assumption", "notes", "status", "category",
 ]
 REVIEWED = "reviewed"
@@ -31,6 +31,7 @@ class Card:
     mana_refund: float | None = None    # None = one per untapped land that enters
     lands_to_battlefield: float = 0.0   # lands that enter (before any sacrifice)
     lands_sacrificed: float = 0.0       # lands you lose as part of the effect
+    lands_temporary: float = 0.0        # lands that enter but leave by end of turn
     enters_tapped: bool | None = None   # None when nothing hits the battlefield
     lands_to_hand: float = 0.0
     land_filter: str = "Basic"          # Basic, Forest, Any, Random, ...
@@ -63,8 +64,14 @@ class Card:
 
     @property
     def net_lands_to_battlefield(self) -> float:
-        """Lands you end up with on the battlefield (e.g. Harrow: 2 enter, 1 sacrificed = 1)."""
-        return self.lands_to_battlefield - self.lands_sacrificed
+        """Lands you end up with on the battlefield (e.g. Harrow: 2 enter, 1 sacrificed = 1;
+        Will Riker: 2 enter, 2 temporary = 0)."""
+        return self.lands_to_battlefield - self.lands_sacrificed - self.lands_temporary
+
+    @property
+    def temporary_mana_lands(self) -> float:
+        """Temporary lands that make mana before they leave (only if they enter untapped)."""
+        return self.lands_temporary if self.enters_tapped is False else 0.0
 
     @property
     def net_lands_to_battlefield_shown(self) -> float | None:
@@ -122,6 +129,7 @@ def to_row(c: Card) -> dict[str, str]:
         "mana_refund": _fmt_num(c.mana_refund),
         "lands_to_battlefield": _fmt_num(c.lands_to_battlefield),
         "lands_sacrificed": _fmt_num(c.lands_sacrificed),
+        "lands_temporary": _fmt_num(c.lands_temporary),
         "enters_tapped": _fmt_bool(c.enters_tapped), "lands_to_hand": _fmt_num(c.lands_to_hand),
         "land_filter": c.land_filter, "repeatable": _fmt_bool(c.repeatable),
         "scored": _fmt_bool(c.scored), "assumption": c.assumption, "notes": c.notes,
@@ -183,6 +191,7 @@ def load_cards(path: str | Path) -> list[Card]:
                 mana_refund=_num(row["mana_refund"], "mana_refund", line, default=None),
                 lands_to_battlefield=_num(row["lands_to_battlefield"], "lands_to_battlefield", line),
                 lands_sacrificed=_num(row["lands_sacrificed"], "lands_sacrificed", line),
+                lands_temporary=_num(row["lands_temporary"], "lands_temporary", line),
                 enters_tapped=_bool(row["enters_tapped"], "enters_tapped", line, allow_blank=True),
                 lands_to_hand=_num(row["lands_to_hand"], "lands_to_hand", line),
                 land_filter=row["land_filter"].strip() or "Basic",
@@ -196,6 +205,9 @@ def load_cards(path: str | Path) -> list[Card]:
             if card.status not in (REVIEWED, DRAFT):
                 raise ValueError(f"cards.csv line {line}: status must be "
                                  f"{REVIEWED!r} or {DRAFT!r}, got {card.status!r}")
+            if card.lands_sacrificed + card.lands_temporary > card.lands_to_battlefield:
+                raise ValueError(f"cards.csv line {line}: {card.name} sacrifices or loses more "
+                                 "lands than enter the battlefield")
             if card.lands_to_battlefield > 0 and card.enters_tapped is None:
                 raise ValueError(f"cards.csv line {line}: {card.name} puts lands onto the "
                                  "battlefield, so enters_tapped must be true or false")

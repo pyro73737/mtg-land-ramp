@@ -95,22 +95,29 @@ in only for exceptions like the ones above.
 |---|---|
 | **To BF** | Lands that enter the battlefield (BF = battlefield) |
 | **Lands sacrificed** | Lands you lose as part of the effect |
-| **Net to BF** | To BF − lands sacrificed: what you're left with |
+| **Temporary** | Lands that enter but leave by end of turn (Will Riker) |
+| **Net to BF** | To BF − sacrificed − temporary: what you're left with |
 | **To Hand** | Lands put into your hand |
 | **Enters** | Whether battlefield lands enter tapped or untapped |
 | **Land** | What it can fetch: Basic, Forest, Any, Random, ... |
 
 $$
-\text{Net to BF} = \text{To BF} - \text{Lands sacrificed}
+\text{Net to BF} = \text{To BF} - \text{Lands sacrificed} - \text{Temporary}
 $$
 
 Harrow: 2 enter, 1 sacrificed, so Net to BF is 1. Mana back still counts both
 untapped lands, because both enter untapped.
 
 **Blank vs 0:** Net to BF is blank only when no lands enter the battlefield
-at all. When lands enter and are all sacrificed (Will Riker sacrifices them at
-end of turn), it shows **0**. Such a card keeps no lands, so it has no
-Weighted score or Per BF Land.
+at all. When lands enter but none stay, it shows **0**. A card that keeps no
+lands has no Per Land or Per BF Land, since those divide by lands kept.
+
+**Sacrificed vs Temporary:** a sacrificed land is a cost you pay (Harrow
+sacrifices one of yours). A temporary land is a short-lived benefit: Will
+Riker puts 2 untapped lands onto the battlefield and sacrifices them at your
+next end step, so you get one turn of mana from them. Temporary lands that
+enter untapped are worth the small **temporary** weight (below); tapped ones
+are worth nothing, because they leave before making mana.
 
 Lands that sacrifice **themselves** (Myriad Landscape, Blighted Woodland)
 fetch 2 and sacrifice 1 (net 1), and their land drop is counted as an extra
@@ -141,13 +148,16 @@ Lands are worth different amounts depending on where they end up:
 | Onto the battlefield tapped | 1.5 |
 | Bonus: enters untapped | +0.25 |
 | Bonus: can fetch **any** land, not just basics | +0.25 |
+| Temporary: untapped land gone by end of turn | 0.1 |
 
-So battlefield untapped > battlefield tapped > hand, and "Any" effects
-(which can grab duals, utility lands and so on) get a bump.
+So battlefield untapped > battlefield tapped > hand > temporary, and "Any"
+effects (which can grab duals, utility lands and so on) get a bump. A
+temporary land is nearly insignificant: it gives one turn of mana and is gone.
 
 $$
 \text{Weighted lands} =
 \text{Net to BF} \times w_{\text{BF}} + \text{To Hand} \times w_{\text{hand}}
++ \text{Temporary (untapped)} \times w_{\text{temp}}
 $$
 
 $$
@@ -173,6 +183,7 @@ app's sidebar under **Weights**; that only changes your current session.
 | Realms Uncharted | 3 | 2 × (1.0 + 0.25 any) = 2.5 | 1.20 |
 | Explorer's Scope | 2 | 1 × 1.5 = 1.5 | 1.33 |
 | Growth Spasm | 2 | 1 × 1.5 = 1.5 | 1.33 |
+| Will Riker, First in the Field | 4 | 2 temporary × 0.1 = 0.2 | 20.0 |
 
 ## Other ratios
 

@@ -47,6 +47,7 @@ match Scryfall's color comparisons.
 | mana_refund | Mana you get back right away. Blank = one per land that enters untapped; set it for exceptions (Suspend: 0, Eldrazi Spawn: 1) |
 | lands_to_battlefield | Lands that enter the battlefield (decimals allowed for conditional effects) |
 | lands_sacrificed | Lands you lose as part of the effect (Harrow: 1) |
+| lands_temporary | Lands that enter but leave by end of turn (Will Riker: 2) |
 | enters_tapped | `true`/`false`; blank when nothing goes to the battlefield |
 | lands_to_hand | Lands put into hand |
 | land_filter | What it can fetch: `Basic`, `Forest`, `Any`, `Random`, ... `Any` earns the any-land bonus |

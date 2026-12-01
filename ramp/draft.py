@@ -146,7 +146,7 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
         low = line.lower()
         return replace(
             base, lands_to_battlefield=count if on_bf else 0,
-            lands_sacrificed=count if on_bf and _temporary(low) else 0,
+            lands_temporary=count if on_bf and _temporary(low) else 0,
             mana_refund=_delayed_refund(low),
             enters_tapped=("tapped" in dest) if on_bf else None,
             lands_to_hand=0 if on_bf else count, land_filter="Random",
@@ -222,8 +222,13 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
 
     assumptions = []
     refund = _delayed_refund(low)
-    if to_bf and _temporary(low):
-        sacrificed += to_bf
+    temporary = to_bf if to_bf and _temporary(low) else 0.0
+    if sacrificed > to_bf - temporary:
+        # e.g. Sprouting Goblin: sacrifice a land, put a land into your hand.
+        return replace(base, scored=False, lands_to_hand=to_hand,
+                       land_filter=land_filter(phrase),
+                       assumption="Trades a land on the battlefield for one in hand; "
+                                  "fill in by hand")
     # A land that sacrifices or loses itself to fetch one land just replaces itself.
     if is_land and to_bf + to_hand <= 1 and re.search(
             r"sacrifice (it|this)|is put into a graveyard", info.oracle_text, re.I):
@@ -235,12 +240,12 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
     if re.search(r"opponent controls more lands|controls more lands than you", info.oracle_text,
                  re.I):
         assumptions.append("Only if an opponent controls more lands")
-    scored = to_bf - sacrificed + to_hand > 0
+    scored = to_bf - sacrificed - temporary + to_hand > 0 or temporary > 0
     if not scored:
         assumptions.append("Replaces itself (no net land)" if category == FETCH_LAND else UNREAD)
     return replace(
         base, extra_cost=extra, extra_cost_note=" + ".join(notes), mana_refund=refund,
-        lands_to_battlefield=to_bf, lands_sacrificed=sacrificed,
+        lands_to_battlefield=to_bf, lands_sacrificed=sacrificed, lands_temporary=temporary,
         enters_tapped=tapped if to_bf else None, lands_to_hand=to_hand,
         land_filter=land_filter(phrase), repeatable=repeatable, scored=scored,
         assumption="; ".join(assumptions))

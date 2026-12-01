@@ -42,6 +42,8 @@ COLUMNS = [
                                            "you sacrifice. Harrow: 2 enter, 1 sacrificed = 1"),
     ("enters", "Enters", "text", True, "Whether battlefield lands enter tapped or untapped. "
                                        "Blank if no lands go to the battlefield"),
+    ("temp_bf", "Temporary", "count", False, "Lands that enter but leave by end of turn "
+                                             "(Will Riker). Worth the small temporary weight"),
     ("to_hand", "To Hand", "count", True, "Lands put into your hand"),
     ("land", "Land", "text", True, "Which lands it can fetch. 'Any' (not just basics) earns the "
                                    "any-land bonus"),
@@ -172,6 +174,9 @@ with sb.expander("Weights"):
         battlefield=st.number_input("To battlefield (tapped)", value=defaults.battlefield, step=0.05),
         untapped_bonus=st.number_input("+ Untapped bonus", value=defaults.untapped_bonus, step=0.05),
         any_land_bonus=st.number_input("+ Any-land bonus", value=defaults.any_land_bonus, step=0.05),
+        temporary=st.number_input("Temporary land", value=defaults.temporary, step=0.05,
+                                  help="Untapped land that leaves by end of turn (one turn "
+                                       "of mana), e.g. Will Riker"),
     )
 
 with sb.expander("Scryfall data"):
@@ -235,6 +240,7 @@ for c in cards:
         "net_cmc": clean(m.net_cmc),
         "to_bf": c.lands_to_battlefield or None,
         "net_bf": c.net_lands_to_battlefield_shown,
+        "temp_bf": c.lands_temporary or None,
         "enters": "" if c.enters_tapped is None else ("Tapped" if c.enters_tapped else "Untapped"),
         "to_hand": c.lands_to_hand or None,
         "land": c.land_filter,
@@ -389,34 +395,42 @@ def card_editor(c: Card, i) -> None:
                                     placeholder="e.g. Activation {2}")
 
     st.markdown("###### Lands")
-    # To battlefield, Sacrificed and Net to BF stay in sync: Net = To BF - Sacrificed.
-    k_bf, k_sac, k_net = key("to_bf"), key("sac"), key("net")
+    # These stay in sync: Net to BF = To battlefield - Sacrificed - Temporary.
+    k_bf, k_sac, k_tmp, k_net = key("to_bf"), key("sac"), key("tmp"), key("net")
     ss = st.session_state
     ss.setdefault(k_bf, c.lands_to_battlefield)
     ss.setdefault(k_sac, c.lands_sacrificed)
+    ss.setdefault(k_tmp, c.lands_temporary)
     ss.setdefault(k_net, c.net_lands_to_battlefield)
 
-    def bf_or_sac_changed() -> None:
-        ss[k_sac] = min(ss[k_sac] or 0.0, ss[k_bf] or 0.0)
-        ss[k_net] = (ss[k_bf] or 0.0) - ss[k_sac]
+    def lands_changed() -> None:
+        bf = ss[k_bf] or 0.0
+        ss[k_tmp] = min(ss[k_tmp] or 0.0, bf)
+        ss[k_sac] = min(ss[k_sac] or 0.0, bf - ss[k_tmp])
+        ss[k_net] = bf - ss[k_sac] - ss[k_tmp]
 
     def net_changed() -> None:
-        ss[k_net] = min(ss[k_net] or 0.0, ss[k_bf] or 0.0)
-        ss[k_sac] = (ss[k_bf] or 0.0) - ss[k_net]
+        room = (ss[k_bf] or 0.0) - (ss[k_tmp] or 0.0)
+        ss[k_net] = min(ss[k_net] or 0.0, room)
+        ss[k_sac] = room - ss[k_net]
 
-    a, b, d, e = st.columns(4)
+    a, b, d = st.columns(3)
     to_bf = a.number_input("To battlefield", min_value=0.0, step=1.0, format="%g", key=k_bf,
-                           on_change=bf_or_sac_changed,
+                           on_change=lands_changed,
                            help="Lands that enter (before any you sacrifice)")
     sacrificed = b.number_input("Sacrificed", min_value=0.0, step=1.0, format="%g",
-                                key=k_sac, on_change=bf_or_sac_changed,
-                                help="Lands you lose as part of the effect, now or at end of "
-                                     "turn (Harrow: 1)")
-    d.number_input("Net to BF", min_value=0.0, step=1.0, format="%g", key=k_net,
+                                key=k_sac, on_change=lands_changed,
+                                help="Lands you lose as part of the effect (Harrow: 1)")
+    temporary = d.number_input("Temporary", min_value=0.0, step=1.0, format="%g", key=k_tmp,
+                               on_change=lands_changed,
+                               help="Lands that enter but leave by end of turn (Will Riker: 2). "
+                                    "Worth the small 'temporary' weight if they enter untapped.")
+    a, b, d = st.columns(3)
+    a.number_input("Net to BF", min_value=0.0, step=1.0, format="%g", key=k_net,
                    on_change=net_changed,
-                   help="Lands you keep: To battlefield - Sacrificed. Editing this updates "
-                        "Sacrificed. Lands sacrificed at end of turn: set it to 0.")
-    to_hand = e.number_input("To hand", value=c.lands_to_hand, min_value=0.0, step=1.0,
+                   help="Lands you keep: To battlefield - Sacrificed - Temporary. Editing "
+                        "this updates Sacrificed.")
+    to_hand = b.number_input("To hand", value=c.lands_to_hand, min_value=0.0, step=1.0,
                              format="%g", key=key("to_hand"))
     enters = st.segmented_control(
         "Battlefield lands enter", ["Tapped", "Untapped"], key=key("enters"),
@@ -441,6 +455,7 @@ def card_editor(c: Card, i) -> None:
         c, cost_override=cost_override, extra_cost=extra_cost or 0.0,
         extra_cost_note=extra_cost_note.strip(), mana_refund=mana_refund,
         lands_to_battlefield=to_bf or 0.0, lands_sacrificed=sacrificed or 0.0,
+        lands_temporary=temporary or 0.0,
         enters_tapped=(enters == "Tapped") if to_bf and enters else None,
         lands_to_hand=to_hand or 0.0, land_filter=(land_filter or "Basic").strip(),
         repeatable=repeatable, scored=scored, assumption=assumption.strip(),
@@ -452,8 +467,8 @@ def card_editor(c: Card, i) -> None:
     problem = None
     if to_bf and not enters:
         problem = "Choose whether battlefield lands enter tapped or untapped."
-    elif sacrificed > to_bf:
-        problem = "Can't sacrifice more lands than enter."
+    elif (sacrificed or 0) + (temporary or 0) > (to_bf or 0):
+        problem = "Sacrificed + Temporary can't be more than the lands that enter."
     if problem:
         st.error(problem)
 

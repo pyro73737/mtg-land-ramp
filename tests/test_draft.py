@@ -139,9 +139,17 @@ def test_lands_sacrificed_at_end_step_net_zero():
                         "cards onto the battlefield and the rest on the bottom of your library in "
                         "a random order. Sacrifice those lands at the beginning of your next end "
                         "step.", "Legendary Creature"))
-    assert c.lands_to_battlefield == 2 and c.lands_sacrificed == 2
-    assert c.net_lands_to_battlefield == 0
+    assert c.lands_to_battlefield == 2 and c.lands_temporary == 2 and c.lands_sacrificed == 0
+    assert c.net_lands_to_battlefield == 0 and c.scored
     assert c.mana_refund == 0  # combat trigger, not as you pay
+
+
+def test_battlefield_for_hand_swap_is_unscored():
+    c = draft_card(info("Sprouting Goblin", "Kicker—Sacrifice a land.\nWhen this creature "
+                        "enters, if it was kicked, search your library for a land card with a "
+                        "basic land type, reveal it, put it into your hand, then shuffle.",
+                        "Creature"))
+    assert not c.scored and c.lands_sacrificed == 0 and "Trades a land" in c.assumption
 
 
 def test_landcycling():
