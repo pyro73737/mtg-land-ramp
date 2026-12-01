@@ -1,0 +1,205 @@
+# How scoring works
+
+This project ranks land ramp and land draw cards for Commander by **how much
+mana you spend per land you get**. Every score is "mana per land", so
+**lower is better**.
+
+The card facts (name, CMC, colors, type, rules text) come from Scryfall. The
+judgment calls (how many lands, extra costs, assumptions) are yours and live
+in `data/cards.csv`.
+
+## The short version
+
+$$
+\text{Weighted score} = \frac{\text{Net CMC}}{\text{Weighted lands}}
+$$
+
+- **Net CMC**: the mana you've really spent by the time the first land
+  arrives.
+- **Weighted lands**: how many lands you get, with lands on the battlefield
+  worth more than lands in hand.
+
+## Net CMC
+
+$$
+\text{Net CMC} = \text{Base cost} + \text{Extra costs} - \text{Mana back}
+$$
+
+### Base cost
+
+The card's CMC (mana value) from Scryfall, unless it's normally cast another
+way. In that case `cost_override` replaces it:
+
+| Case | Example | Base cost |
+|---|---|---|
+| Alternate cost | Search for Tomorrow (Suspend 2 for {G}) | 1 |
+| Split card half | Spring // Mind, casting Spring | 3 |
+| Adventure | Beanstalk Giant, casting Fertile Footsteps | 3 |
+| X spell | Genesis Wave with X = 4 ({X}{G}{G}{G}) | 7 |
+| Cycling | Shefet Monitor, cycling for {3}{G} | 4 |
+
+The **CMC column always shows the whole card's mana value** (Spring // Mind
+shows 9). Scores never use that column directly; they use Net CMC.
+
+### Extra costs (`extra_cost`)
+
+Anything else you must pay before the first land arrives:
+
+| Cost | Example | Extra |
+|---|---|---|
+| Activated ability | Weathered Wayfarer: {1}, {T} | +1 |
+| Equip | Explorer's Scope: Equip {1} | +1 |
+| Kicker | Grow from the Ashes: Kicker {2} | +2 |
+| Your land drop (lands that fetch) | Thawing Glaciers: {1} + replaying it | +2 |
+| Losing your own creatures | Settle the Wreckage on your 3 attackers | +1 each |
+| Casting another spell | Karametra: assumed 2-mana creature | +2 |
+
+Only the **first** land counts. Cards that get cheaper per land with more
+activations (Explorer's Scope, Weathered Wayfarer) are still scored on their
+first activation, because more activations aren't guaranteed. The
+**Repeatable** column flags these.
+
+### Mana back (`mana_refund`)
+
+Mana you get back **right away**, so it's available that turn:
+
+- **Untapped lands**: by default, one mana for each land that enters
+  untapped. Harrow puts 2 untapped lands in, so you get 2 back.
+- **Mana tokens**: Growth Spasm's Eldrazi Spawn gives back {C} (1).
+- **Lands that arrive later give nothing back.** Search for Tomorrow
+  (Suspend) and Into the Wilds put their land in on a later turn than you
+  paid, so the refund is 0. Terramorph's rebound copy is free, so only the
+  first land refunds (1).
+
+Leave `mana_refund` blank to use the default (one per untapped land); fill it
+in only for exceptions like the ones above.
+
+### Net CMC examples
+
+| Card | Calculation | Net CMC |
+|---|---|---|
+| Skyshroud Claim | 4 − 2 untapped Forests | 2 |
+| Three Visits | 2 − 1 untapped Forest | 1 |
+| Search for Tomorrow (hard cast) | 3 − 1 untapped land | 2 |
+| Search for Tomorrow (Suspend) | 1 (land comes turns later) | 1 |
+| Harrow | 3 − 2 untapped lands | 1 |
+| Explorer's Scope | 1 + 1 equip | 2 |
+| Thawing Glaciers | 0 + 1 activation + 1 land drop | 2 |
+| Weathered Wayfarer | 1 + 1 activation | 2 |
+| Growth Spasm | 3 − 1 Spawn token | 2 |
+| Cultivate | 3 (battlefield land enters tapped) | 3 |
+
+## Lands
+
+| Column | Meaning |
+|---|---|
+| **To BF** | Lands that enter the battlefield (BF = battlefield) |
+| **Lands sacrificed** | Lands you lose as part of the effect |
+| **Net to BF** | To BF − lands sacrificed: what you're left with |
+| **To Hand** | Lands put into your hand |
+| **Enters** | Whether battlefield lands enter tapped or untapped |
+| **Land** | What it can fetch: Basic, Forest, Any, Random, ... |
+
+$$
+\text{Net to BF} = \text{To BF} - \text{Lands sacrificed}
+$$
+
+Harrow: 2 enter, 1 sacrificed, so Net to BF is 1. Mana back still counts both
+untapped lands, because both enter untapped.
+
+Lands that sacrifice **themselves** (Myriad Landscape, Blighted Woodland)
+fetch 2 and sacrifice 1 (net 1), and their land drop is counted as an extra
+cost.
+
+### Fractional lands
+
+Conditional effects use an expected value:
+
+| Card | Value | Why |
+|---|---|---|
+| Caravan Vigil | 0.05 to BF + 1 to hand | Rough chance morbid is on |
+| Tithe | 1.5 to hand | 1 Plains, or 2 when an opponent has more lands |
+| Primal Growth | 1.5 to BF | Unkicked (1) or kicked by sacrificing a creature (2) |
+| Thunderherd Migration | +0.5 extra cost | Pay {1} more unless you reveal a Dinosaur |
+
+Cards that depend on board state assume a typical minimum. These are written
+in the **Assumption** field, e.g. Boundless Realms assumes you control 5 lands
+and Traverse the Outlands assumes 3 power.
+
+## Weighted lands
+
+Lands are worth different amounts depending on where they end up:
+
+| Where the land goes | Weight |
+|---|---|
+| Into your hand | 1.0 |
+| Onto the battlefield tapped | 1.5 |
+| Bonus: enters untapped | +0.25 |
+| Bonus: can fetch **any** land, not just basics | +0.25 |
+
+So battlefield untapped > battlefield tapped > hand, and "Any" effects
+(which can grab duals, utility lands and so on) get a bump.
+
+$$
+\text{Weighted lands} =
+\text{Net to BF} \times w_{\text{BF}} + \text{To Hand} \times w_{\text{hand}}
+$$
+
+$$
+w_{\text{BF}} = 1.5 + (0.25 \text{ if untapped}) + (0.25 \text{ if any land})
+\qquad
+w_{\text{hand}} = 1.0 + (0.25 \text{ if any land})
+$$
+
+Untapped lands are rewarded twice: their mana comes off Net CMC, and they
+get the +0.25 weight. That's intentional and matches the original sheet.
+
+The weights live in `config.toml`. You can also try different values in the
+app's sidebar under **Weights**; that only changes your current session.
+
+## Weighted score examples
+
+| Card | Net CMC | Weighted lands | Score |
+|---|---|---|---|
+| Reshape the Earth | 9 | 10 × (1.5 + 0.25 any) = 17.5 | 0.51 |
+| Harrow | 1 | 1 × (1.5 + 0.25 untapped) = 1.75 | 0.57 |
+| Search for Tomorrow (Suspend) | 1 | 1 × 1.75 = 1.75 | 0.57 |
+| Cultivate | 3 | 1 × 1.5 + 1 × 1.0 = 2.5 | 1.20 |
+| Realms Uncharted | 3 | 2 × (1.0 + 0.25 any) = 2.5 | 1.20 |
+| Explorer's Scope | 2 | 1 × 1.5 = 1.5 | 1.33 |
+| Growth Spasm | 2 | 1 × 1.5 = 1.5 | 1.33 |
+
+## Other ratios
+
+These ignore the weights:
+
+| Column | Formula |
+|---|---|
+| **Per Land** | Net CMC ÷ (Net to BF + To Hand) |
+| **Per BF Land** | Net CMC ÷ Net to BF (blank when no lands reach the battlefield) |
+| **Per Hand Land** | Net CMC ÷ To Hand (blank when no lands go to hand) |
+
+Blank values always sort to the bottom.
+
+## Other fields
+
+- **Repeatable**: the effect can happen more than once under normal
+  conditions: activated abilities that don't sacrifice the card, recurring
+  triggers (Land Tax, Into the Wilds), flashback (Deep Reconnaissance).
+  One-shot spells and enter-the-battlefield effects are not repeatable.
+- **Scored**: `false` for cards that don't fit the cost-per-land model, such
+  as extra land drops (Azusa, Exploration, Burgeoning). They're listed but
+  have no scores.
+- **Variant**: a second row for the same card used a different way, e.g.
+  Search for Tomorrow (Suspend) and (Hard cast), or Fertilid (1 land) and
+  (2 lands).
+
+## Filters and sorting
+
+- **Color identity** works like Scryfall's commander filter. "Fits commander"
+  shows cards whose color identity fits within the colors you pick;
+  colorless cards always fit. Pick only **C** for a colorless commander.
+  "Exactly" and "Including" match Scryfall's other color comparisons.
+- **Cost** sorts by mana value, then by fewest colored symbols ({3} before
+  {2}{G} before {G}{G}{G}), then by fewest colors. Lands with no cost count
+  as 0.

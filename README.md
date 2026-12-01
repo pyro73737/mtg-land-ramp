@@ -22,7 +22,10 @@ python -m venv .venv
 | `ramp/calc.py` | The math |
 | `ramp/filters.py` | Color identity matching (Scryfall-style) |
 | `ramp/ui/card_table.*` | Custom table/image grid: header sorting with empty values last, mana symbols, hover preview |
-| `app.py` | Streamlit UI |
+| `app.py` | Streamlit entry point (page navigation) |
+| `views/explorer.py` | Card explorer page |
+| `views/scoring_guide.py` | How scoring works page (renders `docs/scoring.md`) |
+| `docs/scoring.md` | Scoring criteria and formulas |
 
 ## Color filter
 
@@ -56,11 +59,8 @@ CMC, colors, type, rules text, price and images come from Scryfall.
 
 ## The math
 
-- **Net CMC** = (`cost_override` or CMC) + `extra_cost` - mana refund.
-  Harrow: 3 - 2 untapped lands = 1.
-- **Net to BF** = lands to battlefield - lands sacrificed. Harrow: 2 - 1 = 1.
-- **Weighted lands** = net lands to battlefield x (1.5, +0.25 if untapped, +0.25 if any land)
-  plus lands to hand x (1.0, +0.25 if any land).
-- **Weighted score** = Net CMC / weighted lands.
+See **[docs/scoring.md](docs/scoring.md)** for the full criteria, formulas
+and worked examples. The app shows the same guide on its
+**How scoring works** page.
 
-Weights live in `config.toml` and can be tweaked live in the app sidebar.
+In short: Weighted score = Net CMC / weighted lands, lower is better.
