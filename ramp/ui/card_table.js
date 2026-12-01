@@ -65,15 +65,13 @@ function sortRows(rows, col, dir) {
 }
 
 function cell(row, col) {
-  const td = el("td", "k-" + col.kind);
+  // Widths for text columns come from a per-table <style> (see layoutColumns).
+  const td = el("td", "k-" + col.kind + " c-" + col.key);
   const v = row[col.key];
   switch (col.kind) {
     case "name": {
       const name = el("span", "name", v);
-      if (col.width_ch) {
-        name.style.maxWidth = col.width_ch + "ch";
-        name.title = v; // full name on hover when it's cut off
-      }
+      name.title = v; // full name on hover when it's cut off
       td.appendChild(name);
       if (row.draft) {
         const b = el("span", "badge", "draft");
@@ -100,9 +98,73 @@ function cell(row, col) {
     default:
       td.textContent = isEmpty(v) ? "" : String(v);
       td.title = td.textContent; // full text when it's cut off
-      if (col.width_ch) td.style.maxWidth = col.width_ch + "ch";
   }
   return td;
+}
+
+// Text columns start at their median width (width_ch). Spare room in the
+// window goes to the columns that are cutting text off, in proportion to
+// how much they cut, until their longest value fits; anything left after
+// that widens Name. Numeric columns never grow, so no gaps between columns.
+function layoutColumns(root, wrap, cols, rows, styleEl) {
+  const text = cols.filter((c) => c.width_ch && (c.kind === "text" || c.kind === "name"));
+  if (!text.length) return;
+  const probe = el("span", null, "0000000000");
+  probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+  root.appendChild(probe);
+  const ch = probe.getBoundingClientRect().width / 10 || 8;
+  probe.remove();
+
+  const rule = (c, px) => c.kind === "name"
+    ? `.c-${c.key} .name { max-width: ${Math.floor(px)}px; }`
+    : `td.c-${c.key} { max-width: ${Math.floor(px)}px; }`;
+  const base = Object.fromEntries(text.map((c) => [c.key, c.width_ch * ch]));
+  const need = {};
+  for (const c of text) {
+    const longest = rows.reduce((m, r) => Math.max(m, String(r[c.key] ?? "").length), 0);
+    need[c.key] = Math.max(0, (longest + 1) * ch - base[c.key]);
+  }
+  // Width of the table if each text column gets `share` (0..1) of what it needs.
+  const table = wrap.querySelector("table");
+  const apply = (share) => {
+    styleEl.textContent = text.map((c) => rule(c, base[c.key] + need[c.key] * share)).join("\n");
+  };
+  const measure = (share) => { apply(share); return table.offsetWidth; };
+
+  const room = root.clientWidth - 2; // 2px for the border
+  // Rows that decide column widths: the longest value in each column.
+  const trs = table.tBodies[0].rows;
+  const reps = new Set();
+  for (const c of cols) {
+    let best = 0, bestLen = -1;
+    rows.forEach((r, i) => {
+      const len = String(r[c.key] ?? "").length + (c.kind === "name" && r.draft ? 6 : 0);
+      if (len > bestLen) { bestLen = len; best = i; }
+    });
+    reps.add(best);
+  }
+  for (const i of reps) trs[i] && trs[i].classList.add("rep");
+  table.classList.add("measuring");
+  try {
+    const w0 = measure(0);
+    if (w0 >= room) return; // narrow window: median widths, headers may wrap
+    const w1 = measure(1);
+    let share = 1;
+    if (w1 > room) {
+      // Width grows roughly in step with share: aim for the room, then trim.
+      share = (room - w0) / (w1 - w0);
+      for (let i = 0; i < 6 && measure(share) > room; i++) share *= 0.95;
+    }
+    // Everything fits and there's still room: give it to Name, not the gaps.
+    const left = room - measure(share);
+    const nameTh = table.querySelector("th.c-name");
+    if (share === 1 && left > 1 && nameTh) {
+      styleEl.textContent += `\nth.c-name { width: ${nameTh.offsetWidth + left}px; }`;
+    }
+  } finally {
+    table.classList.remove("measuring");
+    for (const i of reps) trs[i] && trs[i].classList.remove("rep");
+  }
 }
 
 export default function (component) {
@@ -188,7 +250,7 @@ export default function (component) {
     const thead = el("thead");
     const hr = el("tr");
     for (const c of cols) {
-      const th = el("th", "k-" + c.kind);
+      const th = el("th", "k-" + c.kind + " c-" + c.key);
       const active = c.key === state.sortKey;
       th.appendChild(el("span", null, c.label));
       th.appendChild(el("span", "arrow" + (active ? " on" : ""), active ? (state.dir === "asc" ? "▲" : "▼") : "▲"));
@@ -257,7 +319,21 @@ export default function (component) {
     if (!rows.length) root.appendChild(el("p", "empty", "No cards match these filters."));
     else if (state.view === "table") {
       const wrap = table(rows);
-      root.appendChild(wrap);
+      const widthStyle = el("style");
+      root.append(widthStyle, wrap);
+      const relayout = () => layoutColumns(root, wrap, cols, rows, widthStyle);
+      relayout();
+      // Re-fit when the window (or sidebar) changes size.
+      root._relayout = relayout;
+      if (!root._resizeObserver) {
+        let lastWidth = root.clientWidth;
+        root._resizeObserver = new ResizeObserver(() => {
+          if (Math.abs(root.clientWidth - lastWidth) < 2) return;
+          lastWidth = root.clientWidth;
+          root._relayout && root._relayout();
+        });
+        root._resizeObserver.observe(root);
+      }
       wrap.scrollTop = state.scrollTop || 0;
       wrap.scrollLeft = state.scrollLeft || 0;
     } else root.appendChild(grid(rows));

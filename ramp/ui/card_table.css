@@ -30,7 +30,8 @@ select option {
 .seg .btn:last-child { border-radius: 0 6px 6px 0; border-left: none; }
 .btn.on { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
 
-/* Only as wide as the content: no stretching to fill the screen. When space is
+/* Columns are as wide as their content; spare room goes to the text columns
+   (layoutColumns in the JS), never to padding between columns. When space is
    tight, headers wrap (Per Hand Land -> two lines) before the table scrolls. */
 .scroll {
   max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px;
@@ -44,6 +45,11 @@ th {
   padding: 7px 7px; border-bottom: 1px solid var(--line); vertical-align: bottom;
   white-space: normal; cursor: pointer; user-select: none;
 }
+/* While measuring: natural width (may overflow), headers on one line, and only
+   the few rows that decide each column's width, so measuring stays fast. */
+table.measuring { width: max-content; }
+table.measuring th { white-space: nowrap; }
+table.measuring tbody tr:not(.rep) { display: none; }
 th:hover { color: var(--st-text-color, inherit); }
 th .arrow { margin-left: 4px; font-size: 9px; opacity: 0; }
 th:hover .arrow { opacity: 0.4; }
@@ -58,9 +64,10 @@ tr.unscored td { color: var(--muted); }
 .k-num, .k-count, .k-price, .k-bool { text-align: right; font-variant-numeric: tabular-nums; }
 th.k-num, th.k-count, th.k-price, th.k-bool { text-align: right; }
 .k-name { white-space: nowrap; font-weight: 500; }
-td.k-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+/* max-width for text columns is set per column by layoutColumns() in the JS. */
+td.k-text { overflow: hidden; text-overflow: ellipsis; }
 .name {
-  display: inline-block; vertical-align: bottom; max-width: 40ch;
+  display: inline-block; vertical-align: bottom;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .badge {
