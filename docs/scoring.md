@@ -139,6 +139,34 @@ Cards that depend on board state assume a typical minimum. These are written
 in the **Assumption** field, e.g. Boundless Realms assumes you control 5 lands
 and Traverse the Outlands assumes 3 power.
 
+### Top of the library: chance of a land
+
+Effects that look at the top of your library only get a land if one is there.
+Commander decks run about 33–40% lands, so we use **0.33** (rounded down for
+safety) as the chance that any one card is a land:
+
+| Effect | Lands counted | Example |
+|---|---|---|
+| Look at / reveal the top card; if it's a land, put it onto the battlefield | 0.33 | Explorer's Scope, Coiling Oracle |
+| Same, but it scries or surveils first, so you can dig for a land | 0.67 | Thrasios, Isolated Watchtower |
+| Look at the top *N* cards and put a land from among them | 1 − 0.67^N | top 3: 0.70, top 4: 0.80, top 5: 0.86 |
+| Reveal cards until you reveal a land | 1 | Recross the Paths |
+
+$$
+\text{Chance of at least one land in } N \text{ cards} = 1 - (1 - 0.33)^N
+$$
+
+The land filter for these is **Random**: you get whatever land is on top.
+
+### Land types
+
+**Land fetched** lists what a card can find. Besides Basic, Any and Random,
+it uses every land type: Plains, Island, Swamp, Mountain and Forest (with
+"Basic …" when it must be a basic), plus Cave, Cloud, Desert, Gate, Lair,
+Locus, Mine, Planet, Power-Plant, Sphere, Tower, Town and Urza's, and
+**Artifact** for "artifact land" (Sojourner's Companion). A card that can
+find "a basic land card or a Town card" is listed as **Basic, Town**.
+
 ## Weighted lands
 
 Lands are worth different amounts depending on where they end up:
@@ -224,8 +252,9 @@ the rules text, using the same rules as above:
 - "Sacrifice a land" counts as a lost land (Net to BF).
 - Lands that arrive from a later trigger (dies, upkeep, attacks) give no
   mana back.
-- Dig effects ("reveal until a land", "look at the top N") assume the land
-  shows up, with Land = Random, like Explorer's Scope.
+- Dig effects use the chance of a land (see *Top of the library* above):
+  0.33 for the top card, 0.67 if it scries first, 1 − 0.67^N for the top N,
+  and 1 for "reveal until a land". Land = Random.
 - Cards whose count depends on X or the board, extra land drops, land
   recursion, removal and fetch lands are left **unscored** with a note
   saying why.

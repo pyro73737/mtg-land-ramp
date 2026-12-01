@@ -91,15 +91,46 @@ def test_x_count_is_unscored():
 @pytest.mark.parametrize("text, bf, tapped, hand", [
     ("Reveal cards from the top of your library until you reveal a land card. Put that card "
      "onto the battlefield tapped and the rest on the bottom of your library.", 1, True, 0),
+    # 1 - 0.67^5 = 0.86: the chance at least one of five cards is a land
     ("When this creature enters, look at the top five cards of your library. You may put a land "
-     "card from among them onto the battlefield tapped.", 1, True, 0),
+     "card from among them onto the battlefield tapped.", 0.86, True, 0),
+    # About a third of a deck is lands
     ("Whenever this creature attacks, reveal the top card of your library. If it's a land card, "
-     "put it onto the battlefield.", 1, False, 0),
+     "put it onto the battlefield.", 0.33, False, 0),
+    # Scry first (Thrasios) roughly doubles it
+    ("{4}: Scry 1, then reveal the top card of your library. If it's a land card, put it onto "
+     "the battlefield tapped. Otherwise, draw a card.", 0.67, True, 0),
+    # Isolated Watchtower wording
+    ("{2}, {T}: Scry 1, then you may reveal the top card of your library. If a basic land card "
+     "is revealed this way, put it onto the battlefield tapped.", 0.67, True, 0),
 ])
 def test_top_of_library(text, bf, tapped, hand):
     c = draft_card(info("Digger", text, "Creature"))
     assert (c.lands_to_battlefield, c.enters_tapped, c.lands_to_hand) == (bf, tapped, hand)
     assert c.scored and c.land_filter == "Random"
+
+
+@pytest.mark.parametrize("phrase, expected", [
+    ("a basic land card or Town card, put it onto", "Basic, Town"),
+    ("up to two basic land cards and/or Town cards with different names", "Basic, Town"),
+    ("a basic land card or Cave card", "Basic, Cave"),
+    ("a Cave card, put it onto the battlefield", "Cave"),
+    ("a Mountain or Cave card", "Mountain, Cave"),
+    ("an artifact land card, reveal it", "Artifact"),
+    ("a land card", "Any"),
+    ("a Locus card", "Locus"),
+    ("an Urza's card", "Urza's"),
+    ("a basic, Sphere, or Locus land card", "Basic, Locus, Sphere"),
+    ("a basic land card or Planet card", "Basic, Planet"),
+])
+def test_land_filter_land_types(phrase, expected):
+    assert land_filter(phrase) == expected
+
+
+def test_artifact_landcycling():
+    c = draft_card(info("Sojourner's Companion", "Affinity for artifacts\nArtifact landcycling {2}",
+                        "Artifact Creature", cmc=7))
+    assert (c.land_filter, c.cost_override, c.lands_to_hand) == ("Artifact", 2, 1)
 
 
 def test_dies_trigger_gives_no_mana_back():

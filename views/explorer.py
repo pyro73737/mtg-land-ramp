@@ -373,7 +373,17 @@ def show_card(row_id: str) -> None:
 
 def card_details(c: Card, i) -> None:
     left, right = st.columns([2, 3])
-    if i and i.image_normal:
+    if i and len(i.face_images) > 1:
+        # Double-faced card: show one face at a time with a Flip button.
+        face_key = f"face_{c.row_id}"
+        face = st.session_state.get(face_key, 0) % len(i.face_images)
+        left.image(i.face_images[face], width="stretch")
+        other = i.face_names[(face + 1) % len(i.face_names)] if i.face_names else "other side"
+        if left.button(f"Flip to {other}", icon=":material/flip:", width="stretch",
+                       key=f"flip_{c.row_id}"):
+            st.session_state[face_key] = face + 1
+            st.rerun(scope="fragment")
+    elif i and i.image_normal:
         left.image(i.image_normal, width="stretch")
     with right:
         title = i.name if i else c.name

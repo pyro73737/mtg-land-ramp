@@ -40,6 +40,10 @@ class CardInfo:
     edhrec_rank: int | None = None
     price_usd: str | None = None
     commander_legal: bool = True
+    # One image per face for double-faced cards (transform, modal DFC); empty
+    # for single-faced, split and adventure cards (one printed face).
+    face_images: list[str] = field(default_factory=list)
+    face_names: list[str] = field(default_factory=list)
     fetched_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
     @property
@@ -72,6 +76,10 @@ def parse_card(data: dict) -> CardInfo:
         edhrec_rank=data.get("edhrec_rank"),
         price_usd=(data.get("prices") or {}).get("usd"),
         commander_legal=(data.get("legalities") or {}).get("commander") == "legal",
+        face_images=[f["image_uris"]["normal"] for f in faces if f.get("image_uris")]
+        if len([f for f in faces if f.get("image_uris")]) > 1 else [],
+        face_names=[f.get("name", "") for f in faces if f.get("image_uris")]
+        if len([f for f in faces if f.get("image_uris")]) > 1 else [],
     )
 
 

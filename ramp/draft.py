@@ -34,18 +34,36 @@ def mana_value(cost: str) -> float:
     return total
 
 
+# Every nonbasic land type (Scryfall /catalog/land-types), plus "artifact land".
+OTHER_LAND_TYPES = ["Cave", "Cloud", "Desert", "Gate", "Lair", "Locus", "Mine", "Planet",
+                    "Power-Plant", "Sphere", "Tower", "Town", "Urza's"]
+
+
+def _has_word(word: str, text: str) -> bool:
+    return bool(re.search(r"\b" + re.escape(word.lower()) + r"s?\b", text))
+
+
 def land_filter(phrase: str) -> str:
+    """What a 'search your library for ...' phrase can find.
+
+    'a basic land card or a Town card' -> 'Basic, Town'; 'an artifact land
+    card' -> 'Artifact'; 'a Mountain or Cave card' -> 'Mountain, Cave';
+    'a land card' -> 'Any'.
+    """
     p = phrase.lower()
-    types = [t for t in LAND_TYPES if t.lower() in p]
-    extra = [w.title() for w in ("gate", "desert") if w in p]
-    if "snow" in p and not types:
+    types = [t for t in LAND_TYPES if _has_word(t, p)]
+    others = [t for t in OTHER_LAND_TYPES if _has_word(t, p)]
+    if re.search(r"\bartifact lands?\b", p):
+        others.insert(0, "Artifact")
+    if "snow" in p and not types and not others:
         return "Snow"
-    if "basic land" in p:
-        return ", ".join(["Basic"] + extra)
+    # "a basic land card", or "a basic, Sphere, or Locus land card" (Monument to Perfection)
+    if "basic land" in p or (re.search(r"\bbasic\b", p) and not types):
+        return ", ".join(["Basic"] + others)
     if types and "basic" in p:
-        return ", ".join(f"Basic {t}" for t in types)
-    if types or extra:
-        return ", ".join(types + extra)
+        return ", ".join([f"Basic {t}" for t in types] + others)
+    if types or others:
+        return ", ".join(types + others)
     if "land card" in p:
         return "Any"
     return "Basic"
@@ -62,14 +80,14 @@ def _count(phrase: str) -> float | None:
     # "a basic land card or a Gate card" is still one land.
     if word in ("a", "an") and " or " not in phrase.lower():
         listed = len(re.findall(
-            r"\ban? (?:basic |snow )*(?:plains|island|swamp|mountain|forest|land|gate|desert)"
-            r"\b[\w ]*?card\b", phrase, re.I))
+            r"\ban? (?:basic |snow )*(?:plains|island|swamp|mountain|forest|land|gate|desert"
+            r"|cave|town)\b[\w ]*?card\b", phrase, re.I))
         return max(1, listed)
     return NUMBERS[word]
 
 
-TYPECYCLING = re.compile(r"\b(basic land|land|plains|island|swamp|mountain|forest|desert|wastes)"
-                         r"cycling ((?:\{[^}]+\})+)", re.I)
+TYPECYCLING = re.compile(r"\b(basic land|artifact land|land|plains|island|swamp|mountain|forest"
+                         r"|desert|wastes)cycling ((?:\{[^}]+\})+)", re.I)
 CYCLE_TRIGGER = re.compile(r"when you cycle", re.I)
 
 
@@ -86,7 +104,8 @@ def _landcycling(info: CardInfo) -> Card | None:
     kinds = []
     for kind, _ in found:
         k = kind.lower()
-        name = {"basic land": "Basic", "land": "Any"}.get(k, k.title())
+        name = {"basic land": "Basic", "land": "Any", "artifact land": "Artifact"}.get(
+            k, k.title())
         if name not in kinds:
             kinds.append(name)
     cost = min(mana_value(c) for _, c in found)
@@ -119,26 +138,55 @@ def _cycle_trigger(info: CardInfo) -> Card | None:
 
 # Effects that dig through the top of the library rather than searching it.
 # Scored like Explorer's Scope / Elvish Rejuvenator: assume the land shows up.
+# Chance the top card of a Commander deck is a land: decks run ~33-40% lands,
+# rounded down for safety. Scrying/surveilling first roughly doubles it.
+LAND_CHANCE = 0.33
+MANIPULATED_CHANCE = 0.67
+DIG_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+             "nine": 9, "ten": 10}
+
 _DEST = r"(?P<dest>onto the battlefield(?: tapped)?|into your hand)"
-TOP_PATTERNS = [
-    (re.compile(r"until you reveal (?P<n>a|an|one|two|three) land cards?\. put (?:that card|"
-                r"those (?:land )?cards|them) " + _DEST, re.I), "Reveals until it finds a land"),
-    (re.compile(r"(?:look at|reveal) the top (?:\w+) cards of your library[^.]*\. (?:you may )?"
-                r"put (?P<n>a|an|one) land card from among them " + _DEST, re.I),
-     "Assumes a land among the cards looked at"),
-    (re.compile(r"(?:look at|reveal) the top card of your library\. if it'?s a land card, "
-                r"(?:you may )?put it " + _DEST, re.I), "Assumes the top card is a land"),
-]
+UNTIL = re.compile(r"until you reveal (?P<n>a|an|one|two|three) land cards?\. put (?:that card|"
+                   r"those (?:land )?cards|them) " + _DEST, re.I)
+TOP_N = re.compile(r"(?:look at|reveal) the top (?P<k>\w+) cards of your library[^.]*\. "
+                   r"(?:you may )?put (?:a|an|one) land card from among them " + _DEST, re.I)
+TOP_ONE = re.compile(r"(?:look at|reveal) the top card of your library\.\s*if (?:it'?s )?an? "
+                     r"(?:basic )?land card[^,]*, (?:you may )?put (?:it|that card) " + _DEST, re.I)
+
+
+def top_card_chance(line: str) -> tuple[float, str] | None:
+    """(expected lands, assumption) for dig effects, or None.
+
+    Top card: 0.33 (0.67 if the ability scries/surveils first, e.g. Thrasios).
+    Top N cards: 1 - 0.67^N, the chance at least one is a land.
+    Reveal until a land: guaranteed.
+    """
+    m = UNTIL.search(line)
+    if m:
+        return NUMBERS[m.group("n").lower()], "Reveals until it finds a land"
+    m = TOP_N.search(line)
+    if m:
+        k = DIG_WORDS.get(m.group("k").lower()) or (int(m.group("k")) if m.group("k").isdigit()
+                                                    else None)
+        if k:
+            chance = round(1 - (1 - LAND_CHANCE) ** k, 2)
+            return chance, f"{chance:.0%} chance of a land among the top {k} cards"
+    m = TOP_ONE.search(line)
+    if m:
+        if re.search(r"\b(scry|surveil)\b", line[:m.start()], re.I):
+            return MANIPULATED_CHANCE, (f"{MANIPULATED_CHANCE:.0%} chance: it scries or "
+                                        "surveils first, so you can dig for a land")
+        return LAND_CHANCE, f"{LAND_CHANCE:.0%} chance the top card is a land"
+    return None
 
 
 def _top_of_library(info: CardInfo) -> tuple[str, float, str, str] | None:
-    """(line, count, destination, assumption) for dig-style effects."""
+    """(line, expected lands, destination, assumption) for dig-style effects."""
     for line in info.oracle_text.split("\n"):
-        for pattern, why in TOP_PATTERNS:
-            m = pattern.search(line)
-            if m:
-                n = m.groupdict().get("n") or "a"
-                return line, NUMBERS[n.lower()], m.group("dest").lower(), why
+        found = top_card_chance(line)
+        if found:
+            m = UNTIL.search(line) or TOP_N.search(line) or TOP_ONE.search(line)
+            return line, found[0], m.group("dest").lower(), found[1]
     return None
 
 
