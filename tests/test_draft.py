@@ -202,6 +202,41 @@ def test_cycle_trigger_uses_cycling_cost():
                                                                             "Basic")
 
 
+@pytest.mark.parametrize("name, text, cmc, override", [
+    ("Greater Tanuki", "Trample\nChannel — {2}{G}, Discard this card: Search your library for a "
+     "basic land card, put it onto the battlefield tapped, then shuffle.", 6, 3),
+    ("Herd Migration", "Domain — Create a token.\n{1}{G}, Discard this card: Search your library "
+     "for a basic land card, reveal it, put it into your hand, then shuffle.", 7, 2),
+])
+def test_ability_from_hand_replaces_cmc(name, text, cmc, override):
+    c = draft_card(info(name, text, "Creature", cmc=cmc))
+    assert c.cost_override == override and c.extra_cost == 0
+    from ramp.calc import Weights, compute
+    assert compute(c, cmc, Weights()).net_cmc <= override
+
+
+def test_reminder_text_cost_not_counted_twice():
+    c = draft_card(info("Tolaria West", "This land enters tapped.\n{T}: Add {U}.\nTransmute "
+                        "{1}{U}{U} ({1}{U}{U}, Discard this card: Search your library for a card "
+                        "with the same mana value as the discarded card, reveal it, put it into "
+                        "your hand, then shuffle. Transmute only as a sorcery.)", "Land", cmc=0))
+    assert c.cost_override == 3 and c.extra_cost == 0
+
+
+def test_mutate_trigger_uses_mutate_cost():
+    c = draft_card(info("Migratory Greathorn", "Mutate {2}{G}\nWhenever this creature mutates, "
+                        "search your library for a basic land card, put it onto the battlefield "
+                        "tapped, then shuffle.", "Creature", cmc=4))
+    assert c.cost_override == 3 and c.lands_to_battlefield == 1
+
+
+def test_repeatable_mode_counts_each_time():
+    c = draft_card(info("Cosmium Confluence", "Choose three. You may choose the same mode more "
+                        "than once.\n• Search your library for a Cave card, put it onto the "
+                        "battlefield tapped, then shuffle.\n• Destroy target enchantment.", cmc=5))
+    assert c.lands_to_battlefield == 3 and c.land_filter == "Cave"
+
+
 def test_landcycling():
     c = draft_card(info("Krosan Tusker", "Cycling {2}{G}\nBasic landcycling {1}{G}",
                         "Creature", cmc=7), category="Landcycling (to hand)")

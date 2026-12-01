@@ -266,7 +266,33 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
     # Activated ability: "<cost>: Search your library ..."
     colon = line.find(":")
     cost_part = line[:colon] if 0 <= colon < found.start() else ""
-    if cost_part:
+    if "(" in cost_part:
+        # Keyword with reminder text: "Transmute {1}{U}{U} ({1}{U}{U}, Discard this card:"
+        # The cost is the part inside the reminder; don't count it twice.
+        cost_part = cost_part.rsplit("(", 1)[1]
+    override = None
+    early_assumptions: list[str] = []
+    from_hand = bool(cost_part) and bool(re.search(
+        r"discard (this card|it\b|" + re.escape(info.name.split(' //')[0]) + ")", cost_part, re.I))
+    if from_hand:
+        # Used from your hand instead of casting it (Channel, Herd Migration):
+        # like cycling, the ability's cost is the whole cost.
+        override = mana_value(cost_part)
+        early_assumptions.append("Activated from your hand instead of casting it")
+    mutate = re.search(r"mutate ((?:\{[^}]+\})+)", info.oracle_text, re.I)
+    if mutate and re.search(r"whenever this creature mutates", low):
+        # The land only comes when it mutates, so you pay the mutate cost.
+        override = mana_value(mutate.group(1))
+        early_assumptions.append(f"Cast for its mutate cost {mutate.group(1)}")
+    repeat = re.search(r"choose (two|three|four)\.\s*you may choose the same mode more than once",
+                       info.oracle_text, re.I)
+    if repeat:
+        k = NUMBERS[repeat.group(1).lower()]
+        to_bf, to_hand = to_bf * k, to_hand * k
+        early_assumptions.append(f"Chooses the land mode all {k} times")
+    if from_hand:
+        pass  # no activation cost on top: it replaces the casting cost
+    elif cost_part:
         mv = mana_value(cost_part)
         if mv:
             extra += mv
@@ -306,7 +332,7 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
         extra += mana_value(spree.group(1))
         notes.append(f"Spree {spree.group(1)}")
 
-    assumptions = []
+    assumptions = list(early_assumptions)
     refund = _delayed_refund(low)
     temporary = to_bf if to_bf and _temporary(low) else 0.0
     if sacrificed > to_bf - temporary:
@@ -330,7 +356,8 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
     if not scored:
         assumptions.append("Replaces itself (no net land)" if category == FETCH_LAND else UNREAD)
     return replace(
-        base, extra_cost=extra, extra_cost_note=" + ".join(notes), mana_refund=refund,
+        base, cost_override=override,
+        extra_cost=extra, extra_cost_note=" + ".join(notes), mana_refund=refund,
         lands_to_battlefield=to_bf, lands_sacrificed=sacrificed, lands_temporary=temporary,
         enters_tapped=tapped if to_bf else None, lands_to_hand=to_hand,
         land_filter=land_filter(phrase), repeatable=repeatable, scored=scored,
