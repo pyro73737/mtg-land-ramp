@@ -46,7 +46,7 @@ function isEmpty(v) {
 }
 
 function compare(a, b, kind) {
-  if (kind === "num" || kind === "count") return a - b;
+  if (typeof a === "number" && typeof b === "number") return a - b;
   if (kind === "bool") return (b ? 1 : 0) - (a ? 1 : 0);
   return String(a).localeCompare(String(b), undefined, { sensitivity: "base" });
 }

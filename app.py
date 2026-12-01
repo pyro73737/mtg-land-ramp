@@ -7,7 +7,8 @@ from pathlib import Path
 import streamlit as st
 
 from ramp.calc import Weights, compute, explain
-from ramp.filters import AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, identity_matches, main_types
+from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
+                          identity_matches, main_types)
 from ramp.model import load_cards
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
 
@@ -16,14 +17,17 @@ CARDS_CSV = ROOT / "data" / "cards.csv"
 CACHE_JSON = ROOT / "data" / "scryfall_cache.json"
 CONFIG = ROOT / "config.toml"
 UI = ROOT / "ramp" / "ui"
-CARD_TYPES = ["Artifact", "Creature", "Enchantment", "Instant", "Land", "Planeswalker", "Sorcery"]
+# Same card types Scryfall's type filter offers.
+CARD_TYPES = ["Artifact", "Battle", "Creature", "Enchantment", "Instant", "Kindred", "Land",
+              "Planeswalker", "Sorcery"]
 COLOR_NAMES = {"W": "White", "U": "Blue", "B": "Black", "R": "Red", "G": "Green", "C": "Colorless"}
 
 # key, label, kind, shown by default, tooltip
 COLUMNS = [
     ("name", "Name", "name", True, "Card name from Scryfall. A variant in brackets marks another "
                                    "way to use the same card. ↗ opens the card on Scryfall."),
-    ("cost", "Cost", "mana", True, "Mana cost"),
+    ("cost", "Cost", "mana", True, "Mana cost. Sorts by mana value, then easiest to cast: "
+                                   "{3} before {2}{G} before {G}{G}{G}. Lands count as 0"),
     ("identity", "Colors", "identity", True, "Color identity (what a commander must cover)"),
     ("type", "Type", "text", True, "Type line"),
     ("cmc", "CMC", "count", True, "Mana value printed on the card"),
@@ -47,7 +51,7 @@ COLUMNS = [
     ("edhrec", "EDHREC", "count", False, "EDHREC popularity rank (1 = most played)"),
     ("notes", "Notes", "text", True, "Your notes on the card"),
 ]
-SORT_KEYS = {"identity": "identity_order"}
+SORT_KEYS = {"identity": "identity_order", "cost": "cost_order"}
 
 st.set_page_config(page_title="Land Ramp & Draw", layout="wide")
 
@@ -180,6 +184,7 @@ for c in cards:
         "image": i.image_normal if i else None,
         "name": f"{name} ({c.variant})" if c.variant else name,
         "cost": i.mana_cost if i else "",
+        "cost_order": cost_order(i.mana_cost, i.cmc) if i else None,
         "identity": ident,
         "identity_order": f"{0 if ident == 'C' else len(ident)}:"
                           + "".join(str("WUBRGC?".index(x)) for x in ident),

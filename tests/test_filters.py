@@ -1,6 +1,7 @@
 import pytest
 
-from ramp.filters import AT_MOST, EXACTLY, INCLUDING, identity_matches, main_types
+from ramp.filters import (AT_MOST, EXACTLY, INCLUDING, cost_order, identity_matches,
+                          main_types)
 
 
 @pytest.mark.parametrize("identity, selected, mode, expected", [
@@ -23,6 +24,19 @@ from ramp.filters import AT_MOST, EXACTLY, INCLUDING, identity_matches, main_typ
 ])
 def test_identity_matches(identity, selected, mode, expected):
     assert identity_matches(identity, selected, mode) is expected
+
+
+def test_cost_order_easiest_first():
+    costs = [("{G}{G}{G}", 3), ("{6}{G}", 7), ("{2}{G}", 3), ("{3}", 3), ("", 0),
+             ("{1}{G}{G}", 3), ("{G}", 1), ("{1}{W}{G}", 3), ("{1}", 1)]
+    ordered = [c for c, _ in sorted(costs, key=lambda x: cost_order(*x))]
+    assert ordered == ["", "{1}", "{G}", "{3}", "{2}{G}", "{1}{G}{G}", "{1}{W}{G}",
+                       "{G}{G}{G}", "{6}{G}"]
+
+
+def test_cost_order_hybrid_and_split():
+    assert cost_order("{G/W}", 1) == cost_order("{G}", 1) + 1  # hybrid: 1 symbol, 2 colors
+    assert cost_order("{6}{G} // {2}{G}", 7) == cost_order("{6}{G}", 7)
 
 
 def test_main_types():

@@ -1,6 +1,8 @@
 """Filter helpers, modelled on Scryfall's advanced search."""
 from __future__ import annotations
 
+import re
+
 COLORLESS = "C"
 AT_MOST = "Fits commander (at most these)"
 EXACTLY = "Exactly these colors"
@@ -27,6 +29,21 @@ def identity_matches(identity: str, selected: set[str], mode: str = AT_MOST) -> 
     if mode == INCLUDING:
         return wanted <= card if wanted else not card
     raise ValueError(f"unknown color mode {mode!r}")
+
+
+def cost_order(mana_cost: str, cmc: float) -> float:
+    """Sort key for a mana cost: easiest to cast first.
+
+    Orders by mana value, then by how many symbols need specific mana
+    ({3} before {2}{G} before {G}{G}{G}), then by how many different colors
+    the cost asks for. Cards with no cost (lands) count as 0.
+    Hybrid, Phyrexian and {C} symbols count as needing specific mana.
+    """
+    front = mana_cost.split("//")[0]
+    symbols = re.findall(r"\{([^}]+)\}", front)
+    specific = [s for s in symbols if set(s) & set("WUBRGC")]
+    colors = set("".join(specific)) & set("WUBRG")
+    return cmc * 10_000 + len(specific) * 100 + len(colors)
 
 
 def main_types(type_line: str) -> set[str]:
