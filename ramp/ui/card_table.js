@@ -131,10 +131,17 @@ export default function (component) {
     if (!row.image) return;
     node.addEventListener("mouseenter", () => { preview.src = row.image; preview.style.display = "block"; });
     node.addEventListener("mousemove", (e) => {
-      const w = 244, h = 340;
-      let x = e.clientX + 24, y = e.clientY - h / 2;
-      if (x + w > window.innerWidth) x = e.clientX - w - 24;
-      y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
+      // Show the card above or below the hovered row (whichever has more room),
+      // never on top of it, so the whole row stays readable.
+      const gap = 8, maxH = 340, ratio = 244 / 340;
+      const row = node.getBoundingClientRect();
+      const below = window.innerHeight - row.bottom - gap * 2;
+      const above = row.top - gap * 2;
+      const h = Math.max(120, Math.min(maxH, Math.max(below, above)));
+      const w = Math.round(h * ratio);
+      const y = below >= above ? row.bottom + gap : row.top - gap - h;
+      const x = Math.max(gap, Math.min(e.clientX - w / 2, window.innerWidth - w - gap));
+      preview.style.width = w + "px";
       preview.style.left = x + "px";
       preview.style.top = y + "px";
     });

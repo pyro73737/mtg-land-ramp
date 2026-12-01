@@ -67,7 +67,7 @@ td.k-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .sep { margin: 0 4px; color: var(--muted); }
 
 .preview {
-  display: none; position: fixed; z-index: 10; width: 244px; border-radius: 12px;
+  display: none; position: fixed; z-index: 10; width: 244px; height: auto; border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); pointer-events: none;
 }
 
