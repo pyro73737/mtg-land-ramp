@@ -1,8 +1,9 @@
 """Cost-per-land calculations. Lower numbers are better (less mana per land).
 
-Net CMC = (cost_override or the card's CMC) + extra_cost.
-Mana from lands that enter untapped is NOT subtracted; untapped lands are
-rewarded through the weight bonus instead.
+Net CMC = (cost_override or the card's CMC) + extra_cost - mana refund.
+The refund is mana you get back right away, by default one per land that
+enters untapped (Harrow: 3 - 2 = 1). Lands are counted net of any you
+sacrifice, so Harrow scores 1 land, not 2.
 """
 from __future__ import annotations
 
@@ -41,7 +42,7 @@ def net_cmc(card: Card, cmc: float | None) -> float | None:
     base = card.cost_override if card.cost_override is not None else cmc
     if base is None:
         return None
-    return base + card.extra_cost
+    return base + card.extra_cost - card.refund
 
 
 def battlefield_weight(card: Card, w: Weights) -> float:
@@ -58,7 +59,7 @@ def hand_weight(card: Card, w: Weights) -> float:
 
 
 def weighted_lands(card: Card, w: Weights) -> float:
-    return (card.lands_to_battlefield * battlefield_weight(card, w)
+    return (card.net_lands_to_battlefield * battlefield_weight(card, w)
             + card.lands_to_hand * hand_weight(card, w))
 
 
@@ -75,7 +76,7 @@ def compute(card: Card, cmc: float | None, w: Weights) -> Metrics:
     wl = weighted_lands(card, w)
     return Metrics(
         net_cmc=net,
-        per_battlefield=_ratio(net, card.lands_to_battlefield),
+        per_battlefield=_ratio(net, card.net_lands_to_battlefield),
         per_hand=_ratio(net, card.lands_to_hand),
         per_fetched=_ratio(net, card.lands_fetched),
         weighted_lands=wl,
@@ -101,15 +102,22 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
             extra += f" ({card.extra_cost_note})"
     else:
         extra = ""
+    if card.refund:
+        why = ("untapped land" + ("s" if card.lands_to_battlefield != 1 else "")
+               if card.mana_refund is None else "mana back")
+        extra += f" - {_fmt(card.refund)} ({why})"
     lines.append(f"Net CMC = {base}{extra} = {_fmt(net) if net is not None else '?'}")
     if not card.scored:
         lines.append("Not scored: this effect doesn't fit the cost-per-land model.")
         return lines
     parts = []
-    if card.lands_to_battlefield:
+    if card.net_lands_to_battlefield:
         state = "tapped" if card.enters_tapped else "untapped"
-        parts.append(f"{_fmt(card.lands_to_battlefield)} to battlefield ({state}) "
-                     f"x {_fmt(battlefield_weight(card, w))}")
+        count = _fmt(card.net_lands_to_battlefield)
+        if card.lands_sacrificed:
+            count = (f"({_fmt(card.lands_to_battlefield)} enter - "
+                     f"{_fmt(card.lands_sacrificed)} sacrificed)")
+        parts.append(f"{count} to battlefield ({state}) x {_fmt(battlefield_weight(card, w))}")
     if card.lands_to_hand:
         parts.append(f"{_fmt(card.lands_to_hand)} to hand x {_fmt(hand_weight(card, w))}")
     wl = weighted_lands(card, w)

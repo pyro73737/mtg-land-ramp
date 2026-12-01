@@ -1,133 +1,133 @@
-name,variant,set,collector_number,cost_override,extra_cost,extra_cost_note,lands_to_battlefield,enters_tapped,lands_to_hand,land_filter,repeatable,scored,assumption,notes
-Land Tax,,2xm,20,,0,,0,,3,Basic,true,true,Only triggers while an opponent controls more lands,Best Basic to Hand
-Reshape the Earth,,cmr,683,,0,,10,true,0,Any,false,true,,The most efficient land ramp card
-Harrow,,c20,174,,0,,1,false,0,Basic,false,true,Net of the land sacrificed (fetch 2 / sacrifice 1),
-Nature's Lore,,gvl,17,,0,,1,false,0,Forest,false,true,,
-Search for Tomorrow,Suspend,ima,185,1,0,,1,false,0,Basic,false,true,Cast via Suspend 2 for {G},Slow but land enters untapped
-Search for Tomorrow,Hard cast,ima,185,,0,,1,false,0,Basic,false,true,,
-Skyshroud Claim,,bbd,213,,0,,2,false,0,Forest,false,true,,
-Wood Elves,,cma,170,,0,,1,false,0,Forest,false,true,,
-Sakura-Tribe Elder,,c20,187,,0,,1,true,0,Basic,false,true,,
-Khalni Heart Expedition,,c18,154,,0,,2,true,0,Basic,false,true,Assumes 3 landfall triggers,Slow
-Caravan Vigil,,isd,173,,0,,0.05,false,1,Basic,false,true,Fractional battlefield count approximates morbid being on,Seems under-valued in Green
-Boundless Realms,,m13,162,,0,,5,true,0,Basic,false,true,Assumes you control 5 lands,"Late game, but great"
-Cultivate,,m21,177,,0,,1,true,1,Basic,false,true,,
-Realms Uncharted,,roe,206,,0,,0,,2,Any,false,true,Opponent picks 2 of the 4 to go to the graveyard,Really good Any-land to Hand
-Hour of Promise,,hou,120,,0,,2,true,0,Any,false,true,,Best Any to Battlefield
-Burnished Hart,,c19,211,,3,Activation {3},2,true,0,Basic,false,true,,
-Explorer's Scope,,ddp,28,,1,Equip {1},1,true,0,Random,true,true,Assumes the top card is a land,
-Thawing Glaciers,,vma,318,,2,Activation {1} + 1 land drop to replay it,1,true,0,Basic,true,true,,"Slow, doesn't ramp but guarantees every other land drop"
-Weathered Wayfarer,,9ed,54,,1,Activation {1},0,,1,Any,true,true,Only while an opponent controls more lands,
-Fertilid,1 land,jmp,398,,2,Activation {1}{G},1,true,0,Basic,true,true,,
-Fertilid,2 lands,jmp,398,,4,2 activations of {1}{G},2,true,0,Basic,true,true,,
-"Azusa, Lost but Seeking",,,,,,,0,,0,Any,true,false,,Extra land drops; unscored for now
-Three Visits,,me3,135,,0,,1,false,0,Forest,false,true,,
-Gift of Estates,,c14,73,,0,,0,,3,Plains,false,true,Only if an opponent controls more lands,Second Best Plains to Hand card
-One with Nature,,scg,125,,0,,1,true,0,Basic,true,true,Assumes enchanted creature connects once,Slow
-Ordeal of Nylea,,ths,170,,0,,2,true,0,Basic,false,true,Assumes enchanted creature survives 3 attacks,Slow
-Tithe,,vis,23,,0,,0,,1.5,Plains,false,true,1.5 averages 1 Plains or 2 when an opponent has more lands,Best Plains to Hand card
-Dig Up,,vow,197,,0,,0,,1,Basic,false,true,,
-Elfhame Sanctuary,,inv,185,,0,,0,,2,Basic,true,true,Counted over 2 upkeeps (skips your draw each time),
-Endless Horizons,,eve,4,,0,,0,,4,Plains,true,true,,"Adds reliable draw, thins out deck. Removal could be detrimental"
-Flower // Flourish,Flower,grn,226,1,0,,0,,1,"Basic Plains, Basic Forest",false,true,Cast as Flower ({G/W}),
-Harvest Season,,akh,170,,0,,2,true,0,Basic,false,true,Assumes 2 tapped creatures,
-Renegade Map,,aer,173,,0,,0,,1,Basic,false,true,,"This works in any deck and should see more play, 1 mana and guarantees a land to play on turn 2."
-Safewright Quest,,shm,240,,0,,0,,1,"Plains, Forest",false,true,,
-Shard Convergence,,con,91,,0,,0,,4,"Plains, Island, Swamp, Mountain",false,true,,
-Traverse the Outlands,,c17,34,,0,,3,true,0,Basic,false,true,Assumes your biggest creature has 3 power,One of the best for late game
-Knight of the White Orchid,,c20,93,,0,,1,false,0,Plains,false,true,Only if an opponent controls more lands,
-Primal Growth,,cma,137,,0,,1.5,false,0,Basic,false,true,1.5 averages unkicked (1) and kicked by sacrificing a creature (2),
-Terramorph,,mh2,177,,0,,2,false,0,Basic,false,true,Rebound casts it a second time next upkeep,
-Boreas Charger,,c18,1,,0,,1,true,1,Plains,false,true,When it leaves and an opponent has 2 more lands,
-Kodama's Reach,,c20,180,,0,,1,true,1,Basic,false,true,,
-Nissa's Pilgrimage,,c17,155,,0,,1,true,1,Basic Forest,false,true,,
-Cartographer's Hawk,,c20,24,,0,,1,true,0,Plains,false,true,Needs combat damage to a player with more lands,
-Celebrate the Harvest,,mic,24,,0,,2,true,0,Basic,false,true,Assumes 2 different powers among your creatures,
-Circuitous Route,,grn,125,,0,,2,true,0,"Basic, Gate",false,true,,
-Edge of Autumn,,ddg,25,,0,,1,true,0,Basic,false,true,,
-Emergent Sequence,,stx,129,,0,,1,true,0,Basic,false,true,,
-Explosive Vegetation,,c18,144,,0,,2,true,0,Basic,false,true,,
-Farseek,,c19,165,,0,,1,true,0,"Plains, Island, Swamp, Mountain",false,true,,
-Growth Spasm,,roe,186,,-1,Eldrazi Spawn token gives back {C},1,true,0,Basic,false,true,,
-Hunting Wilds,,c18,152,,0,,2,true,0,Forest,false,true,,
-Into the North,,csp,111,,0,,1,true,0,Snow,false,true,,
-Migration Path,,iko,164,,0,,2,true,0,Basic,false,true,,
-Nissa's Renewal,,bfz,180,,0,,3,true,0,Basic,false,true,,
-Path to Exile,,,,,1,Exiling one of your own creatures,1,true,0,Basic,false,true,Cast on your own creature,
-Rampant Growth,,dds,48,,0,,1,true,0,Basic,false,true,,
-Ranger's Path,,m13,186,,0,,2,true,0,Forest,false,true,,
-Vastwood Surge,,znr,217,,0,,2,true,0,Basic,false,true,,
-Verdant Confluence,,c15,40,,0,,3,true,0,Basic,false,true,,
-Settle the Wreckage,,xln,34,,3,Exiling 3 of your own attackers,3,true,0,Basic,false,true,Cast on yourself with 3 attackers,
-Peregrination,,bng,132,,0,,1,true,1,Basic,false,true,,
-Sylvan Scrying,,bfz,192,,0,,0,,1,Any,false,true,,Really good Any to Hand
-Grow from the Ashes,Kicked,dom,164,,2,Kicker {2},2,false,0,Basic,false,true,,
-Nissa's Expedition,,m15,188,,0,,2,true,0,Basic,false,true,,
-Thunderherd Migration,,rix,149,,0.5,Averages paying {1} more when you can't reveal a Dinosaur,1,true,0,Basic,false,true,,
-Recross the Paths,,mor,133,,0,,1,false,0,Random,false,true,,"This is pretty good, especially if there are a lot of non-basic lands"
-Spoils of Victory,,c13,172,,0,,1,false,0,"Plains, Island, Swamp, Mountain, Forest",false,true,,
-Untamed Wilds,,7ed,279,,0,,1,false,0,Basic,false,true,,
-Armillary Sphere,,c19,209,,2,Activation {2},0,,2,Basic,false,true,,
-Beanstalk Giant,Fertile Footsteps,eld,149,3,0,,1,false,0,Basic,false,true,Cast as the Fertile Footsteps adventure,
-Beneath the Sands,,,,,0,,1,true,0,Basic,false,true,,
-Canoptek Wraith,,,,,3,Activation {3},2,true,0,Basic,false,true,,
-Dawntreader Elk,,,,,1,Activation {G},1,true,0,Basic,false,true,,
-Deep Reconnaissance,,,,,0,,1,true,0,Basic,true,true,Flashback lets you cast it a second time,
-Diligent Farmhand,,,,,2,Activation {1}{G},1,true,0,Basic,false,true,,
-Elvish Rejuvenator,,m19,180,,0,,1,true,0,Random,false,true,Assumes a land among the top 5 cards,
-Embodiment of Spring,,,,,2,Activation {1}{G},1,true,0,Basic,false,true,,
-Far Wanderings,,,,,0,,1,true,0,Basic,false,true,Without threshold,
-Farhaven Elf,,,,,0,,1,true,0,Basic,false,true,,
-Font of Fertility,,jou,123,,2,Activation {1}{G},1,true,0,Basic,false,true,,
-Gatecreeper Vine,,ddm,48,,0,,0,,1,"Basic, Gate",false,true,,
-Gem of Becoming,,m13,205,,3,Activation {3},0,,3,"Island, Swamp, Mountain",false,true,,Great in Grixis or 4-5 color
-Genesis Wave,,,,7,0,,2,false,0,Random,false,true,X = 4 with about 2 lands among the 4 cards,
-Isolated Watchtower,,c18,59,,3,Activation {2} + 1 land drop,1,true,0,"Basic, Random",true,true,Only while an opponent has 2+ more lands; assumes the top card is a basic,
-Map the Wastes,,,,,0,,1,true,0,Basic,false,true,,
-Mycosynth Wellspring,,,,,0,,0,,1,Basic,true,true,,
-Myriad Landscape,,,,,3,Activation {2} + 1 land drop,1,true,0,Basic,false,true,Fetches 2 and sacrifices itself (net 1),
-Natural Connection,,,,,0,,1,true,0,Basic,false,true,,
-Omen of the Hunt,,,,,0,,1,true,0,Basic,false,true,,
-Oreskos Explorer,,bbd,100,,0,,0,,1,Plains,false,true,Assumes 1 opponent has more lands,
-Reap and Sow,,,,,0,,1,false,0,Any,false,true,,
-Ruin in Their Wake,,,,,0,,0,,1,Basic,false,true,,
-Spring // Mind,Spring,,,3,0,,1,true,0,Basic,false,true,Cast as Spring,
-Springbloom Druid,,mh1,181,,0,,1,true,0,Basic,false,true,Fetches 2 and sacrifices a land (net 1),
-Tempt with Discovery,,c19,183,,0,,1,false,0,Any,false,true,,Good in some decks
-The Birth of Meletis,,thb,5,,0,,0,,1,Basic Plains,false,true,,
-Traveler's Amulet,,thb,240,,1,Activation {1},0,,1,Basic,false,true,,
-Wanderer's Twig,,lrw,265,,1,Activation {1},0,,1,Basic,false,true,,
-Wayfarer's Bauble,,cm2,229,,2,Activation {2},1,true,0,Basic,false,true,,
-Yavimaya Dryad,,c20,197,,0,,1,true,0,Forest,false,true,,
-Yavimaya Granger,,,,,0,,1,true,0,Basic,false,true,,
-Into the Wilds,,m14,180,,0,,1,false,0,Random,true,true,Assumes the top card is a land,
-Mwonvuli Acid-Moss,,tsp,207,,0,,1,true,0,Forest,false,true,Destroys an opponent's land,
-Pir's Whim,,bbd,73,,0,,1,true,0,Any,false,true,,
-Expedition Map,,2xm,255,,2,Activation {2},0,,1,Any,false,true,,
-Wild-Field Scarecrow,,soi,269,,2,Activation {2},0,,2,Basic,false,true,,
-Deathsprout,,,,,0,,1,true,0,Basic,false,true,,
-Kor Cartographer,,ddi,13,,0,,1,true,0,Plains,false,true,,
-Oashra Cultivator,,,,,3,Activation {2}{G},1,true,0,Basic,false,true,,
-Silkwing Scout,,dis,31,,1,Activation {G},1,true,0,Basic,false,true,,
-Solemn Simulacrum,,,,,0,,1,true,0,Basic,false,true,,
-Sword of the Animist,,,,,2,Equip {2},1,true,0,Basic,true,true,,
-Dreamscape Artist,,,,,3,"Activation {2}{U}, plus discarding a card",1,false,0,Basic,true,true,Fetches 2 and sacrifices a land (net 1),
-District Guide,,grn,128,,0,,0,,1,"Basic, Gate",false,true,,
-Farfinder,,,,,0,,0,,1,Basic,false,true,,
-Horizon Spellbomb,,,,,2,Activation {2},0,,1,Basic,false,true,,
-Moonsilver Key,,mid,255,,1,Activation {1},0,,1,Basic,false,true,,
-Pilgrim's Eye,,,,,0,,0,,1,Basic,false,true,,
-Skittering Surveyor,,,,,0,,0,,1,Basic,false,true,,
-Blighted Woodland,,,,,5,Activation {3}{G} + 1 land drop,1,true,0,Basic,false,true,Fetches 2 and sacrifices itself (net 1),
-Shefet Monitor,Cycled,akh,186,4,0,,1,false,0,"Basic, Desert",false,true,Cycling {3}{G} instead of casting it,
-Ulvenwald Hydra,,jmp,439,,0,,1,true,0,Any,false,true,,
-Liliana of the Dark Realms,,m14,102,,0,,0,,1,Swamp,true,true,,
-Liliana's Shade,,m13,98,,0,,0,,1,Swamp,false,true,,
-"Karametra, God of Harvests",,c20,218,,2,Casting a creature spell (assumed 2 mana),1,true,0,"Plains, Forest",true,true,,
-Journeyer's Kite,,,,,3,Activation {3},0,,1,Basic,true,true,,
-Corpse Harvester,,hop,22,,2,"Activation {1}{B}, plus sacrificing a creature",0,,1,Swamp,true,true,,
-Alpine Guide,,mh1,117,,,,0,,0,Mountain,false,false,,This doesn't really work based on calculations
-Burgeoning,,,,,,,0,,0,Any,true,false,,This doesn't really work based on calculations
-Crop Rotation,,,,,,,0,,0,Any,false,false,,This doesn't really work based on calculations
-Exploration,,,,,,,0,,0,Any,true,false,,This doesn't really work based on calculations
-Manabond,,,,,,,0,,0,Any,true,false,,This doesn't really work based on calculations
+name,variant,set,collector_number,cost_override,extra_cost,extra_cost_note,mana_refund,lands_to_battlefield,lands_sacrificed,enters_tapped,lands_to_hand,land_filter,repeatable,scored,assumption,notes
+Land Tax,,2xm,20,,0,,,0,0,,3,Basic,true,true,Only triggers while an opponent controls more lands,Best Basic to Hand
+Reshape the Earth,,cmr,683,,0,,,10,0,true,0,Any,false,true,,The most efficient land ramp card
+Harrow,,c20,174,,0,,,2,1,false,0,Basic,false,true,,
+Nature's Lore,,gvl,17,,0,,,1,0,false,0,Forest,false,true,,
+Search for Tomorrow,Suspend,ima,185,1,0,,0,1,0,false,0,Basic,false,true,"Cast via Suspend 2 for {G}; the land arrives turns later, so no mana back that turn",Slow but land enters untapped
+Search for Tomorrow,Hard cast,ima,185,,0,,,1,0,false,0,Basic,false,true,,
+Skyshroud Claim,,bbd,213,,0,,,2,0,false,0,Forest,false,true,,
+Wood Elves,,cma,170,,0,,,1,0,false,0,Forest,false,true,,
+Sakura-Tribe Elder,,c20,187,,0,,,1,0,true,0,Basic,false,true,,
+Khalni Heart Expedition,,c18,154,,0,,,2,0,true,0,Basic,false,true,Assumes 3 landfall triggers,Slow
+Caravan Vigil,,isd,173,,0,,,0.05,0,false,1,Basic,false,true,Fractional battlefield count approximates morbid being on,Seems under-valued in Green
+Boundless Realms,,m13,162,,0,,,5,0,true,0,Basic,false,true,Assumes you control 5 lands,"Late game, but great"
+Cultivate,,m21,177,,0,,,1,0,true,1,Basic,false,true,,
+Realms Uncharted,,roe,206,,0,,,0,0,,2,Any,false,true,Opponent picks 2 of the 4 to go to the graveyard,Really good Any-land to Hand
+Hour of Promise,,hou,120,,0,,,2,0,true,0,Any,false,true,,Best Any to Battlefield
+Burnished Hart,,c19,211,,3,Activation {3},,2,0,true,0,Basic,false,true,,
+Explorer's Scope,,ddp,28,,1,Equip {1},,1,0,true,0,Random,true,true,Assumes the top card is a land,
+Thawing Glaciers,,vma,318,,2,Activation {1} + 1 land drop to replay it,,1,0,true,0,Basic,true,true,,"Slow, doesn't ramp but guarantees every other land drop"
+Weathered Wayfarer,,9ed,54,,1,Activation {1},,0,0,,1,Any,true,true,Only while an opponent controls more lands,
+Fertilid,1 land,jmp,398,,2,Activation {1}{G},,1,0,true,0,Basic,true,true,,
+Fertilid,2 lands,jmp,398,,4,2 activations of {1}{G},,2,0,true,0,Basic,true,true,,
+"Azusa, Lost but Seeking",,,,,,,,0,0,,0,Any,true,false,,Extra land drops; unscored for now
+Three Visits,,me3,135,,0,,,1,0,false,0,Forest,false,true,,
+Gift of Estates,,c14,73,,0,,,0,0,,3,Plains,false,true,Only if an opponent controls more lands,Second Best Plains to Hand card
+One with Nature,,scg,125,,0,,,1,0,true,0,Basic,true,true,Assumes enchanted creature connects once,Slow
+Ordeal of Nylea,,ths,170,,0,,,2,0,true,0,Basic,false,true,Assumes enchanted creature survives 3 attacks,Slow
+Tithe,,vis,23,,0,,,0,0,,1.5,Plains,false,true,1.5 averages 1 Plains or 2 when an opponent has more lands,Best Plains to Hand card
+Dig Up,,vow,197,,0,,,0,0,,1,Basic,false,true,,
+Elfhame Sanctuary,,inv,185,,0,,,0,0,,2,Basic,true,true,Counted over 2 upkeeps (skips your draw each time),
+Endless Horizons,,eve,4,,0,,,0,0,,4,Plains,true,true,,"Adds reliable draw, thins out deck. Removal could be detrimental"
+Flower // Flourish,Flower,grn,226,1,0,,,0,0,,1,"Basic Plains, Basic Forest",false,true,Cast as Flower ({G/W}),
+Harvest Season,,akh,170,,0,,,2,0,true,0,Basic,false,true,Assumes 2 tapped creatures,
+Renegade Map,,aer,173,,0,,,0,0,,1,Basic,false,true,,"This works in any deck and should see more play, 1 mana and guarantees a land to play on turn 2."
+Safewright Quest,,shm,240,,0,,,0,0,,1,"Plains, Forest",false,true,,
+Shard Convergence,,con,91,,0,,,0,0,,4,"Plains, Island, Swamp, Mountain",false,true,,
+Traverse the Outlands,,c17,34,,0,,,3,0,true,0,Basic,false,true,Assumes your biggest creature has 3 power,One of the best for late game
+Knight of the White Orchid,,c20,93,,0,,,1,0,false,0,Plains,false,true,Only if an opponent controls more lands,
+Primal Growth,,cma,137,,0,,,1.5,0,false,0,Basic,false,true,1.5 averages unkicked (1) and kicked by sacrificing a creature (2),
+Terramorph,,mh2,177,,0,,1,2,0,false,0,Basic,false,true,Rebound casts it again next upkeep; only the first land gives mana back,
+Boreas Charger,,c18,1,,0,,,1,0,true,1,Plains,false,true,When it leaves and an opponent has 2 more lands,
+Kodama's Reach,,c20,180,,0,,,1,0,true,1,Basic,false,true,,
+Nissa's Pilgrimage,,c17,155,,0,,,1,0,true,1,Basic Forest,false,true,,
+Cartographer's Hawk,,c20,24,,0,,,1,0,true,0,Plains,false,true,Needs combat damage to a player with more lands,
+Celebrate the Harvest,,mic,24,,0,,,2,0,true,0,Basic,false,true,Assumes 2 different powers among your creatures,
+Circuitous Route,,grn,125,,0,,,2,0,true,0,"Basic, Gate",false,true,,
+Edge of Autumn,,ddg,25,,0,,,1,0,true,0,Basic,false,true,,
+Emergent Sequence,,stx,129,,0,,,1,0,true,0,Basic,false,true,,
+Explosive Vegetation,,c18,144,,0,,,2,0,true,0,Basic,false,true,,
+Farseek,,c19,165,,0,,,1,0,true,0,"Plains, Island, Swamp, Mountain",false,true,,
+Growth Spasm,,roe,186,,0,,1,1,0,true,0,Basic,false,true,Eldrazi Spawn token gives back {C},
+Hunting Wilds,,c18,152,,0,,,2,0,true,0,Forest,false,true,,
+Into the North,,csp,111,,0,,,1,0,true,0,Snow,false,true,,
+Migration Path,,iko,164,,0,,,2,0,true,0,Basic,false,true,,
+Nissa's Renewal,,bfz,180,,0,,,3,0,true,0,Basic,false,true,,
+Path to Exile,,,,,1,Exiling one of your own creatures,,1,0,true,0,Basic,false,true,Cast on your own creature,
+Rampant Growth,,dds,48,,0,,,1,0,true,0,Basic,false,true,,
+Ranger's Path,,m13,186,,0,,,2,0,true,0,Forest,false,true,,
+Vastwood Surge,,znr,217,,0,,,2,0,true,0,Basic,false,true,,
+Verdant Confluence,,c15,40,,0,,,3,0,true,0,Basic,false,true,,
+Settle the Wreckage,,xln,34,,3,Exiling 3 of your own attackers,,3,0,true,0,Basic,false,true,Cast on yourself with 3 attackers,
+Peregrination,,bng,132,,0,,,1,0,true,1,Basic,false,true,,
+Sylvan Scrying,,bfz,192,,0,,,0,0,,1,Any,false,true,,Really good Any to Hand
+Grow from the Ashes,Kicked,dom,164,,2,Kicker {2},,2,0,false,0,Basic,false,true,,
+Nissa's Expedition,,m15,188,,0,,,2,0,true,0,Basic,false,true,,
+Thunderherd Migration,,rix,149,,0.5,Averages paying {1} more when you can't reveal a Dinosaur,,1,0,true,0,Basic,false,true,,
+Recross the Paths,,mor,133,,0,,,1,0,false,0,Random,false,true,,"This is pretty good, especially if there are a lot of non-basic lands"
+Spoils of Victory,,c13,172,,0,,,1,0,false,0,"Plains, Island, Swamp, Mountain, Forest",false,true,,
+Untamed Wilds,,7ed,279,,0,,,1,0,false,0,Basic,false,true,,
+Armillary Sphere,,c19,209,,2,Activation {2},,0,0,,2,Basic,false,true,,
+Beanstalk Giant,Fertile Footsteps,eld,149,3,0,,,1,0,false,0,Basic,false,true,Cast as the Fertile Footsteps adventure,
+Beneath the Sands,,,,,0,,,1,0,true,0,Basic,false,true,,
+Canoptek Wraith,,,,,3,Activation {3},,2,0,true,0,Basic,false,true,,
+Dawntreader Elk,,,,,1,Activation {G},,1,0,true,0,Basic,false,true,,
+Deep Reconnaissance,,,,,0,,,1,0,true,0,Basic,true,true,Flashback lets you cast it a second time,
+Diligent Farmhand,,,,,2,Activation {1}{G},,1,0,true,0,Basic,false,true,,
+Elvish Rejuvenator,,m19,180,,0,,,1,0,true,0,Random,false,true,Assumes a land among the top 5 cards,
+Embodiment of Spring,,,,,2,Activation {1}{G},,1,0,true,0,Basic,false,true,,
+Far Wanderings,,,,,0,,,1,0,true,0,Basic,false,true,Without threshold,
+Farhaven Elf,,,,,0,,,1,0,true,0,Basic,false,true,,
+Font of Fertility,,jou,123,,2,Activation {1}{G},,1,0,true,0,Basic,false,true,,
+Gatecreeper Vine,,ddm,48,,0,,,0,0,,1,"Basic, Gate",false,true,,
+Gem of Becoming,,m13,205,,3,Activation {3},,0,0,,3,"Island, Swamp, Mountain",false,true,,Great in Grixis or 4-5 color
+Genesis Wave,,,,7,0,,,2,0,false,0,Random,false,true,X = 4 with about 2 lands among the 4 cards,
+Isolated Watchtower,,c18,59,,3,Activation {2} + 1 land drop,,1,0,true,0,"Basic, Random",true,true,Only while an opponent has 2+ more lands; assumes the top card is a basic,
+Map the Wastes,,,,,0,,,1,0,true,0,Basic,false,true,,
+Mycosynth Wellspring,,,,,0,,,0,0,,1,Basic,true,true,,
+Myriad Landscape,,,,,3,Activation {2} + 1 land drop,,2,1,true,0,Basic,false,true,Sacrifices itself; the land drop is counted as an extra cost,
+Natural Connection,,,,,0,,,1,0,true,0,Basic,false,true,,
+Omen of the Hunt,,,,,0,,,1,0,true,0,Basic,false,true,,
+Oreskos Explorer,,bbd,100,,0,,,0,0,,1,Plains,false,true,Assumes 1 opponent has more lands,
+Reap and Sow,,,,,0,,,1,0,false,0,Any,false,true,,
+Ruin in Their Wake,,,,,0,,,0,0,,1,Basic,false,true,,
+Spring // Mind,Spring,,,3,0,,,1,0,true,0,Basic,false,true,Cast as Spring,
+Springbloom Druid,,mh1,181,,0,,,2,1,true,0,Basic,false,true,,
+Tempt with Discovery,,c19,183,,0,,,1,0,false,0,Any,false,true,,Good in some decks
+The Birth of Meletis,,thb,5,,0,,,0,0,,1,Basic Plains,false,true,,
+Traveler's Amulet,,thb,240,,1,Activation {1},,0,0,,1,Basic,false,true,,
+Wanderer's Twig,,lrw,265,,1,Activation {1},,0,0,,1,Basic,false,true,,
+Wayfarer's Bauble,,cm2,229,,2,Activation {2},,1,0,true,0,Basic,false,true,,
+Yavimaya Dryad,,c20,197,,0,,,1,0,true,0,Forest,false,true,,
+Yavimaya Granger,,,,,0,,,1,0,true,0,Basic,false,true,,
+Into the Wilds,,m14,180,,0,,0,1,0,false,0,Random,true,true,"Assumes the top card is a land; triggers on a later upkeep, so no mana back",
+Mwonvuli Acid-Moss,,tsp,207,,0,,,1,0,true,0,Forest,false,true,Destroys an opponent's land,
+Pir's Whim,,bbd,73,,0,,,1,0,true,0,Any,false,true,,
+Expedition Map,,2xm,255,,2,Activation {2},,0,0,,1,Any,false,true,,
+Wild-Field Scarecrow,,soi,269,,2,Activation {2},,0,0,,2,Basic,false,true,,
+Deathsprout,,,,,0,,,1,0,true,0,Basic,false,true,,
+Kor Cartographer,,ddi,13,,0,,,1,0,true,0,Plains,false,true,,
+Oashra Cultivator,,,,,3,Activation {2}{G},,1,0,true,0,Basic,false,true,,
+Silkwing Scout,,dis,31,,1,Activation {G},,1,0,true,0,Basic,false,true,,
+Solemn Simulacrum,,,,,0,,,1,0,true,0,Basic,false,true,,
+Sword of the Animist,,,,,2,Equip {2},,1,0,true,0,Basic,true,true,,
+Dreamscape Artist,,,,,3,"Activation {2}{U}, plus discarding a card",,2,1,false,0,Basic,true,true,,
+District Guide,,grn,128,,0,,,0,0,,1,"Basic, Gate",false,true,,
+Farfinder,,,,,0,,,0,0,,1,Basic,false,true,,
+Horizon Spellbomb,,,,,2,Activation {2},,0,0,,1,Basic,false,true,,
+Moonsilver Key,,mid,255,,1,Activation {1},,0,0,,1,Basic,false,true,,
+Pilgrim's Eye,,,,,0,,,0,0,,1,Basic,false,true,,
+Skittering Surveyor,,,,,0,,,0,0,,1,Basic,false,true,,
+Blighted Woodland,,,,,5,Activation {3}{G} + 1 land drop,,2,1,true,0,Basic,false,true,Sacrifices itself; the land drop is counted as an extra cost,
+Shefet Monitor,Cycled,akh,186,4,0,,,1,0,false,0,"Basic, Desert",false,true,Cycling {3}{G} instead of casting it,
+Ulvenwald Hydra,,jmp,439,,0,,,1,0,true,0,Any,false,true,,
+Liliana of the Dark Realms,,m14,102,,0,,,0,0,,1,Swamp,true,true,,
+Liliana's Shade,,m13,98,,0,,,0,0,,1,Swamp,false,true,,
+"Karametra, God of Harvests",,c20,218,,2,Casting a creature spell (assumed 2 mana),,1,0,true,0,"Plains, Forest",true,true,,
+Journeyer's Kite,,,,,3,Activation {3},,0,0,,1,Basic,true,true,,
+Corpse Harvester,,hop,22,,2,"Activation {1}{B}, plus sacrificing a creature",,0,0,,1,Swamp,true,true,,
+Alpine Guide,,mh1,117,,,,,0,0,,0,Mountain,false,false,,This doesn't really work based on calculations
+Burgeoning,,,,,,,,0,0,,0,Any,true,false,,This doesn't really work based on calculations
+Crop Rotation,,,,,,,,0,0,,0,Any,false,false,,This doesn't really work based on calculations
+Exploration,,,,,,,,0,0,,0,Any,true,false,,This doesn't really work based on calculations
+Manabond,,,,,,,,0,0,,0,Any,true,false,,This doesn't really work based on calculations

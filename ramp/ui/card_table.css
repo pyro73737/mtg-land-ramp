@@ -7,18 +7,23 @@
   --muted: rgba(128, 128, 128, 0.95);
   font-family: var(--st-font, inherit);
   font-size: 14px;
+  color-scheme: light dark; /* native dropdowns follow the theme */
   color: var(--st-text-color, inherit);
 }
 
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-.bar label { font-size: 13px; color: var(--muted); }
+.bar label { font-size: 13px; color: var(--st-text-color, inherit); opacity: 0.85; }
 .grow { flex: 1; }
 select, .btn {
-  font: inherit; font-size: 13px; color: inherit;
-  background: transparent; border: 1px solid var(--line); border-radius: 6px;
+  font: inherit; font-size: 13px; color: var(--st-text-color, inherit);
+  background: var(--st-secondary-background-color, transparent);
+  border: 1px solid var(--line); border-radius: 6px;
   padding: 4px 10px; cursor: pointer;
 }
-select option { color: initial; }
+select option {
+  color: var(--st-text-color, inherit);
+  background: var(--st-secondary-background-color, var(--bg));
+}
 .seg { display: inline-flex; }
 .seg .btn { border-radius: 0; }
 .seg .btn:first-child { border-radius: 6px 0 0 6px; }

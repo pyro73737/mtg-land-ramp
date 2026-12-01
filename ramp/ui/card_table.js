@@ -134,6 +134,9 @@ export default function (component) {
   function toolbar() {
     const bar = el("div", "bar");
     const label = el("label", null, "Sorted by ");
+    label.style.display = "inline-flex";
+    label.style.alignItems = "center";
+    label.style.gap = "6px";
     const sel = el("select");
     for (const c of allCols) {
       const o = el("option", null, c.label);

@@ -41,7 +41,9 @@ match Scryfall's color comparisons.
 | cost_override | Replaces CMC when the card is cast another way (Suspend, Adventure side, X spells) |
 | extra_cost | Mana or land drops spent beyond casting it: activations, equip, replaying a land |
 | extra_cost_note | What the extra cost is |
-| lands_to_battlefield | Lands put onto the battlefield (decimals allowed for conditional effects) |
+| mana_refund | Mana you get back right away. Blank = one per land that enters untapped; set it for exceptions (Suspend: 0, Eldrazi Spawn: 1) |
+| lands_to_battlefield | Lands that enter the battlefield (decimals allowed for conditional effects) |
+| lands_sacrificed | Lands you lose as part of the effect (Harrow: 1) |
 | enters_tapped | `true`/`false`; blank when nothing goes to the battlefield |
 | lands_to_hand | Lands put into hand |
 | land_filter | What it can fetch: `Basic`, `Forest`, `Any`, `Random`, ... `Any` earns the any-land bonus |
@@ -54,9 +56,10 @@ CMC, colors, type, rules text, price and images come from Scryfall.
 
 ## The math
 
-- **Net CMC** = (`cost_override` or CMC) + `extra_cost`. Mana from untapped
-  lands is not subtracted; untapped lands earn a weight bonus instead.
-- **Weighted lands** = lands to battlefield x (1.5, +0.25 if untapped, +0.25 if any land)
+- **Net CMC** = (`cost_override` or CMC) + `extra_cost` - mana refund.
+  Harrow: 3 - 2 untapped lands = 1.
+- **Net to BF** = lands to battlefield - lands sacrificed. Harrow: 2 - 1 = 1.
+- **Weighted lands** = net lands to battlefield x (1.5, +0.25 if untapped, +0.25 if any land)
   plus lands to hand x (1.0, +0.25 if any land).
 - **Weighted score** = Net CMC / weighted lands.
 

@@ -13,15 +13,20 @@ def card(**kw) -> Card:
     return Card(name=kw.pop("name", "Test"), **kw)
 
 
-# Values taken from the original Google Sheet for cards whose Net CMC
-# didn't change under the "don't subtract untapped mana" rule.
+# Values taken from the original Google Sheet.
 @pytest.mark.parametrize("c, cmc, expected", [
+    (card(name="Harrow", lands_to_battlefield=2, lands_sacrificed=1, enters_tapped=False), 3,
+     0.5714285714),
+    (card(name="Skyshroud Claim", lands_to_battlefield=2, enters_tapped=False,
+          land_filter="Forest"), 4, 0.5714285714),
+    (card(name="Search for Tomorrow (Suspend)", cost_override=1, mana_refund=0,
+          lands_to_battlefield=1, enters_tapped=False), 3, 0.5714285714),
+    (card(name="Growth Spasm", mana_refund=1, lands_to_battlefield=1, enters_tapped=True), 3,
+     1.333333333),
     (card(name="Land Tax", lands_to_hand=3), 1, 1 / 3),
     (card(name="Reshape the Earth", lands_to_battlefield=10, enters_tapped=True,
           land_filter="Any"), 9, 0.5142857143),
     (card(name="Khalni Heart Expedition", lands_to_battlefield=2, enters_tapped=True), 2, 2 / 3),
-    (card(name="Caravan Vigil", lands_to_battlefield=0.05, enters_tapped=False,
-          lands_to_hand=1), 1, 0.9195402299),
     (card(name="Boundless Realms", lands_to_battlefield=5, enters_tapped=True), 7, 0.9333333333),
     (card(name="Cultivate", lands_to_battlefield=1, enters_tapped=True, lands_to_hand=1), 3, 1.2),
     (card(name="Realms Uncharted", lands_to_hand=2, land_filter="Any"), 3, 1.2),
@@ -33,28 +38,42 @@ def card(**kw) -> Card:
           enters_tapped=True), 0, 1.333333333),
     (card(name="Weathered Wayfarer", extra_cost=1, lands_to_hand=1, land_filter="Any"), 1, 1.6),
     (card(name="Fertilid 2", extra_cost=4, lands_to_battlefield=2, enters_tapped=True), 3, 2.333333333),
-    (card(name="Wood Elves", lands_to_battlefield=1, enters_tapped=False,
-          land_filter="Forest"), 3, 1.714285714),
-    (card(name="Reap and Sow", lands_to_battlefield=1, enters_tapped=False,
-          land_filter="Any"), 4, 2.0),
 ])
 def test_weighted_matches_sheet(c, cmc, expected):
     assert compute(c, cmc, W).weighted == pytest.approx(expected, rel=1e-6)
 
 
-def test_untapped_mana_is_not_subtracted():
-    # Skyshroud Claim used to be Net 2 (4 - 2 untapped); now Net CMC = CMC.
-    c = card(name="Skyshroud Claim", lands_to_battlefield=2, enters_tapped=False,
-             land_filter="Forest")
-    m = compute(c, 4, W)
-    assert m.net_cmc == 4
-    assert m.weighted == pytest.approx(4 / 3.5)
+# Cards the old sheet didn't subtract untapped mana for (now fixed).
+@pytest.mark.parametrize("c, cmc, net", [
+    (card(name="Wood Elves", lands_to_battlefield=1, enters_tapped=False), 3, 2),
+    (card(name="Caravan Vigil", lands_to_battlefield=0.05, enters_tapped=False,
+          lands_to_hand=1), 1, 0.95),
+    (card(name="Reap and Sow", lands_to_battlefield=1, enters_tapped=False,
+          land_filter="Any"), 4, 3),
+])
+def test_untapped_lands_refund_mana(c, cmc, net):
+    assert net_cmc(c, cmc) == pytest.approx(net)
+
+
+def test_harrow_counts_net_lands():
+    c = card(name="Harrow", lands_to_battlefield=2, lands_sacrificed=1, enters_tapped=False)
+    m = compute(c, 3, W)
+    assert c.net_lands_to_battlefield == 1
+    assert m.net_cmc == 1          # 3 - 2 untapped lands
+    assert m.per_battlefield == 1  # 1 mana per net land
+    text = "\n".join(explain(c, 3, W))
+    assert "CMC 3 - 2 (untapped lands) = 1" in text
+    assert "(2 enter - 1 sacrificed) to battlefield (untapped)" in text
+
+
+def test_tapped_lands_refund_nothing():
+    c = card(lands_to_battlefield=2, enters_tapped=True)
+    assert net_cmc(c, 4) == 4
 
 
 def test_cost_override_replaces_cmc():
-    c = card(cost_override=1, lands_to_battlefield=1, enters_tapped=False)
+    c = card(cost_override=1, lands_to_battlefield=1, enters_tapped=True)
     assert net_cmc(c, 3) == 1
-    assert compute(c, 3, W).weighted == pytest.approx(1 / 1.75)
 
 
 def test_ratios_are_none_when_no_lands_in_that_zone():
@@ -99,8 +118,9 @@ def test_starter_csv_loads():
 def test_csv_requires_tapped_flag_for_battlefield_lands(tmp_path):
     p = tmp_path / "cards.csv"
     p.write_text(
-        "name,variant,set,collector_number,cost_override,extra_cost,extra_cost_note,"
-        "lands_to_battlefield,enters_tapped,lands_to_hand,land_filter,repeatable,scored,"
-        "assumption,notes\nBad,,,,,0,,1,,0,Basic,false,true,,\n", encoding="utf-8")
+        "name,variant,set,collector_number,cost_override,extra_cost,extra_cost_note,mana_refund,"
+        "lands_to_battlefield,lands_sacrificed,enters_tapped,lands_to_hand,land_filter,"
+        "repeatable,scored,assumption,notes\nBad,,,,,0,,,1,0,,0,Basic,false,true,,\n",
+        encoding="utf-8")
     with pytest.raises(ValueError, match="enters_tapped"):
         load_cards(p)

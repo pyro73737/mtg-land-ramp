@@ -30,10 +30,14 @@ COLUMNS = [
                                    "{3} before {2}{G} before {G}{G}{G}. Lands count as 0"),
     ("identity", "Colors", "identity", True, "Color identity (what a commander must cover)"),
     ("type", "Type", "text", True, "Type line"),
-    ("cmc", "CMC", "count", True, "Mana value printed on the card"),
+    ("cmc", "CMC", "count", True, "Mana value of the whole card. For split and adventure cards "
+                                  "this covers both halves; Net CMC uses the half you cast"),
     ("net_cmc", "Net CMC", "count", True, "Mana spent to get the first land: the casting cost (or "
-                                          "alternate cost) plus activations, equip or land drops"),
-    ("to_bf", "To BF", "count", True, "Lands put onto the battlefield (BF = battlefield)"),
+                                          "alternate cost) plus activations, equip or land drops, "
+                                          "minus mana you get back right away (untapped lands)"),
+    ("to_bf", "To BF", "count", True, "Lands that enter the battlefield (BF = battlefield)"),
+    ("net_bf", "Net to BF", "count", True, "Lands you end up with on the battlefield after any "
+                                           "you sacrifice. Harrow: 2 enter, 1 sacrificed = 1"),
     ("enters", "Enters", "text", True, "Whether battlefield lands enter tapped or untapped. "
                                        "Blank if no lands go to the battlefield"),
     ("to_hand", "To Hand", "count", True, "Lands put into your hand"),
@@ -44,7 +48,7 @@ COLUMNS = [
                                           "count more than hand lands, with bonuses for untapped "
                                           "and any-land. Lower is better"),
     ("per_land", "Per Land", "num", True, "Net CMC / all lands fetched, unweighted. Lower is better"),
-    ("per_bf", "Per BF Land", "num", True, "Net CMC / lands put onto the battlefield "
+    ("per_bf", "Per BF Land", "num", True, "Net CMC / net lands on the battlefield "
                                            "(BF = battlefield). Lower is better"),
     ("per_hand", "Per Hand Land", "num", True, "Net CMC / lands put into your hand. Lower is better"),
     ("price", "Price", "price", False, "Cheapest USD price on Scryfall"),
@@ -215,6 +219,7 @@ for c in cards:
         "cmc": i.cmc if i else None,
         "net_cmc": clean(m.net_cmc),
         "to_bf": c.lands_to_battlefield or None,
+        "net_bf": c.net_lands_to_battlefield or None,
         "enters": "" if c.enters_tapped is None else ("Tapped" if c.enters_tapped else "Untapped"),
         "to_hand": c.lands_to_hand or None,
         "land": c.land_filter,

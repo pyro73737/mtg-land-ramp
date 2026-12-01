@@ -11,8 +11,9 @@ from pathlib import Path
 
 COLUMNS = [
     "name", "variant", "set", "collector_number", "cost_override",
-    "extra_cost", "extra_cost_note", "lands_to_battlefield", "enters_tapped",
-    "lands_to_hand", "land_filter", "repeatable", "scored", "assumption", "notes",
+    "extra_cost", "extra_cost_note", "mana_refund", "lands_to_battlefield",
+    "lands_sacrificed", "enters_tapped", "lands_to_hand", "land_filter",
+    "repeatable", "scored", "assumption", "notes",
 ]
 
 
@@ -25,7 +26,9 @@ class Card:
     cost_override: float | None = None  # replaces CMC, e.g. Suspend cost
     extra_cost: float = 0.0             # activations, equip, land drops...
     extra_cost_note: str = ""
-    lands_to_battlefield: float = 0.0
+    mana_refund: float | None = None    # None = one per untapped land that enters
+    lands_to_battlefield: float = 0.0   # lands that enter (before any sacrifice)
+    lands_sacrificed: float = 0.0       # lands you lose as part of the effect
     enters_tapped: bool | None = None   # None when nothing hits the battlefield
     lands_to_hand: float = 0.0
     land_filter: str = "Basic"          # Basic, Forest, Any, Random, ...
@@ -51,8 +54,20 @@ class Card:
         return self.land_filter.strip().lower() == "any"
 
     @property
+    def net_lands_to_battlefield(self) -> float:
+        """Lands you end up with on the battlefield (e.g. Harrow: 2 enter, 1 sacrificed = 1)."""
+        return self.lands_to_battlefield - self.lands_sacrificed
+
+    @property
+    def refund(self) -> float:
+        """Mana you get back right away: by default one per land that enters untapped."""
+        if self.mana_refund is not None:
+            return self.mana_refund
+        return self.lands_to_battlefield if self.enters_tapped is False else 0.0
+
+    @property
     def lands_fetched(self) -> float:
-        return self.lands_to_battlefield + self.lands_to_hand
+        return self.net_lands_to_battlefield + self.lands_to_hand
 
 
 def _bool(value: str, field: str, line: int, *, allow_blank: bool = False) -> bool | None:
@@ -95,7 +110,9 @@ def load_cards(path: str | Path) -> list[Card]:
                 cost_override=_num(row["cost_override"], "cost_override", line, default=None),
                 extra_cost=_num(row["extra_cost"], "extra_cost", line),
                 extra_cost_note=row["extra_cost_note"].strip(),
+                mana_refund=_num(row["mana_refund"], "mana_refund", line, default=None),
                 lands_to_battlefield=_num(row["lands_to_battlefield"], "lands_to_battlefield", line),
+                lands_sacrificed=_num(row["lands_sacrificed"], "lands_sacrificed", line),
                 enters_tapped=_bool(row["enters_tapped"], "enters_tapped", line, allow_blank=True),
                 lands_to_hand=_num(row["lands_to_hand"], "lands_to_hand", line),
                 land_filter=row["land_filter"].strip() or "Basic",
