@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# Regenerated from Scryfall on demand
+data/scryfall_cache.json

@@ -1,0 +1,7 @@
+# How much one fetched land is worth, by where it ends up.
+# The weighted score is Net CMC / sum(lands x weight); lower is better.
+[weights]
+hand = 1.0            # land put into your hand
+battlefield = 1.5     # land put onto the battlefield tapped
+untapped_bonus = 0.25 # added when a battlefield land enters untapped
+any_land_bonus = 0.25 # added when the effect can fetch any land (not just basics)

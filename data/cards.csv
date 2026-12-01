@@ -1,0 +1,23 @@
+name,variant,set,collector_number,cost_override,extra_cost,extra_cost_note,lands_to_battlefield,enters_tapped,lands_to_hand,land_filter,repeatable,scored,assumption,notes
+Land Tax,,2xm,20,,0,,0,,3,Basic,true,true,Only triggers while an opponent controls more lands,Best Basic to Hand
+Reshape the Earth,,cmr,683,,0,,10,true,0,Any,false,true,,The most efficient land ramp card
+Harrow,,c20,174,,0,,1,false,0,Basic,false,true,Net of the land sacrificed (fetch 2 / sacrifice 1),
+Nature's Lore,,gvl,17,,0,,1,false,0,Forest,false,true,,
+Search for Tomorrow,Suspend,ima,185,1,0,,1,false,0,Basic,false,true,Cast via Suspend 2 for {G},Slow but land enters untapped
+Search for Tomorrow,Hard cast,ima,185,,0,,1,false,0,Basic,false,true,,
+Skyshroud Claim,,bbd,213,,0,,2,false,0,Forest,false,true,,
+Wood Elves,,cma,170,,0,,1,false,0,Forest,false,true,,
+Sakura-Tribe Elder,,c20,187,,0,,1,true,0,Basic,false,true,,
+Khalni Heart Expedition,,c18,154,,0,,2,true,0,Basic,false,true,Assumes 3 landfall triggers,Slow
+Caravan Vigil,,isd,173,,0,,0.05,false,1,Basic,false,true,Fractional battlefield count approximates morbid being on,Seems under-valued in Green
+Boundless Realms,,m13,162,,0,,5,true,0,Basic,false,true,Assumes you control 5 lands,"Late game, but great"
+Cultivate,,m21,177,,0,,1,true,1,Basic,false,true,,
+Realms Uncharted,,roe,206,,0,,0,,2,Any,false,true,Opponent picks 2 of the 4 to go to the graveyard,Really good Any-land to Hand
+Hour of Promise,,hou,120,,0,,2,true,0,Any,false,true,,Best Any to Battlefield
+Burnished Hart,,c19,211,,3,Activation {3},2,true,0,Basic,false,true,,
+Explorer's Scope,,ddp,28,,1,Equip {1},1,true,0,Random,true,true,Assumes the top card is a land,
+Thawing Glaciers,,vma,318,,2,Activation {1} + 1 land drop to replay it,1,true,0,Basic,true,true,,"Slow, doesn't ramp but guarantees every other land drop"
+Weathered Wayfarer,,9ed,54,,1,Activation {1},0,,1,Any,true,true,Only while an opponent controls more lands,
+Fertilid,1 land,jmp,398,,2,Activation {1}{G},1,true,0,Basic,true,true,,
+Fertilid,2 lands,jmp,398,,4,2 activations of {1}{G},2,true,0,Basic,true,true,,
+"Azusa, Lost but Seeking",,,,,,,0,,0,Any,true,false,,Extra land drops; unscored for now
