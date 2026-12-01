@@ -9,6 +9,7 @@ page = st.navigation(
                 default=True),
         st.Page("views/scoring_guide.py", title="How scoring works",
                 icon=":material/calculate:"),
+        st.Page("views/missing.py", title="Missing cards", icon=":material/travel_explore:"),
     ],
     position="top",
 )

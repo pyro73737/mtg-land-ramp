@@ -11,13 +11,13 @@ from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
                           identity_matches, main_types)
 from ramp.model import load_cards
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
+from ramp.ui.table import card_table
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = "views/scoring_guide.py"
 CARDS_CSV = ROOT / "data" / "cards.csv"
 CACHE_JSON = ROOT / "data" / "scryfall_cache.json"
 CONFIG = ROOT / "config.toml"
-UI = ROOT / "ramp" / "ui"
 # Same card types Scryfall's type filter offers.
 CARD_TYPES = ["Artifact", "Battle", "Creature", "Enchantment", "Instant", "Kindred", "Land",
               "Planeswalker", "Sorcery"]
@@ -58,11 +58,6 @@ COLUMNS = [
 ]
 SORT_KEYS = {"identity": "identity_order", "cost": "cost_order"}
 
-card_table = st.components.v2.component(
-    "land_ramp_table",
-    js=(UI / "card_table.js").read_text(encoding="utf-8"),
-    css=(UI / "card_table.css").read_text(encoding="utf-8"),
-)
 
 
 @st.cache_data
@@ -278,6 +273,7 @@ result = card_table(
         "rows": rows,
         "columns": [c for c in col_defs if c["key"] in (shown or ["name"])],
         "sortable": col_defs,
+        "table_id": "explorer",
         "default_sort": "weighted",  # low to high
         "reset": st.session_state.reset_count,
     },

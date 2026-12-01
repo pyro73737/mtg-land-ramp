@@ -5,7 +5,8 @@
 const SYMBOLS = "https://svgs.scryfall.io/card-symbols/";
 
 // Module scope survives Streamlit reruns, so sort/view/selection persist.
-const state = { sortKey: null, dir: "asc", view: "table", selected: null, reset: null };
+// Each table (data.table_id) keeps its own state.
+const states = {};
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -51,14 +52,14 @@ function compare(a, b, kind) {
   return String(a).localeCompare(String(b), undefined, { sensitivity: "base" });
 }
 
-function sortRows(rows, col) {
+function sortRows(rows, col, dir) {
   if (!col) return rows.slice();
   const key = col.sort_key || col.key;
   const filled = rows.filter((r) => !isEmpty(r[key]));
   const empty = rows.filter((r) => isEmpty(r[key]));
   filled.sort((x, y) => {
     const c = compare(x[key], y[key], col.kind);
-    return state.dir === "desc" ? -c : c;
+    return dir === "desc" ? -c : c;
   });
   return filled.concat(empty); // empties last in both directions
 }
@@ -95,6 +96,10 @@ function cell(row, col) {
 
 export default function (component) {
   const { data, setTriggerValue, parentElement } = component;
+  const tableId = data.table_id || "default";
+  const state = (states[tableId] ||= {
+    sortKey: null, dir: "asc", view: "table", selected: null, reset: null,
+  });
   const cols = data.columns;
   const allCols = data.sortable;
   const reset = data.reset !== state.reset; // "Clear filters" was pressed
@@ -218,7 +223,7 @@ export default function (component) {
 
   function render() {
     const col = allCols.find((c) => c.key === state.sortKey);
-    const rows = sortRows(data.rows, col);
+    const rows = sortRows(data.rows, col, state.dir);
     root.replaceChildren(toolbar());
     if (!rows.length) root.appendChild(el("p", "empty", "No cards match these filters."));
     else root.appendChild(state.view === "table" ? table(rows) : grid(rows));
