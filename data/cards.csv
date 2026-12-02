@@ -205,7 +205,7 @@ Hedge Shredder,,dsk,183,,0,,0,0.67,0,0,true,0,Random,true,true,"Crewed and attac
 Vibrant Cityscape,,tmc,82,,0,,,1,1,0,true,0,Basic,false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Maestros Theater,,eoc,167,,0,,,1,1,0,true,0,"Basic Island, Basic Swamp, Basic Mountain",false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Keeper of the Accord,,mkc,70,,0,,0,1,0,0,true,0,Basic Plains,true,true,Only if an opponent controls more lands,,draft,Land to battlefield
-Awaken the Woods,,bro,170,,0,,,0,0,0,,0,Basic,false,false,"Makes Forest Dryad land creature tokens, not lands from your library",Needs review: Net-zero or odd effect; judged unscored,draft,Other
+Awaken the Woods,,bro,170,5,0,,0,3,0,0,false,0,Forest,false,true,"X = 3: three Forest Dryad land creature tokens; summoning sick, so no mana this turn",,reviewed,Other
 Brokers Hideout,,snc,248,,0,,,1,1,0,true,0,"Basic Forest, Basic Plains, Basic Island",false,false,Replaces itself (no net land),,draft,Fetch land (replaces itself)
 Binding the Old Gods,,ecc,120,,0,,0,1,0,0,true,0,Forest,false,true,Land arrives with chapter II on a later turn,,draft,Land to battlefield
 Coiling Oracle,,rvr,172,,0,,,0.4,0,0,false,0,Random,false,true,40% chance the top card is a land,Assumes that a land will be grabbed 1/3 of the time,reviewed,Land to battlefield and hand
