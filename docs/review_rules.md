@@ -1,0 +1,80 @@
+# Card review rules (Land Ramp & Draw, Commander)
+
+You are checking auto-drafted rows. For each card, read the rules text, work
+out what it does for **getting lands**, and fill in the fields correctly.
+The project ranks cards by **mana spent per land gained** (lower is better).
+
+## Fields
+
+| field | meaning |
+|---|---|
+| cost_override | Replaces CMC when the land comes from something other than a normal cast: cycling/landcycling cost, Channel or "{X}, Discard this card:" abilities, mutate cost when only the mutate trigger fetches, alternate cost entries. `null` = use the card's CMC. |
+| extra_cost | Mana (or equivalent) paid on top before the first land arrives: activation cost, equip cost, kicker, "pay {N}" in a trigger. Losing your own creature/permanent as a cost counts as 1 each. A land card that has to be played counts +1 (land drop). |
+| extra_cost_note | Short label for extra_cost, e.g. "Activation {2}", "Equip {1}", "Kicker {2}". Empty if extra_cost is 0. |
+| mana_refund | Mana you get back right away. `null` = default: 1 per land that enters **untapped** (counted by lands_to_battlefield). Set **0** when the land arrives later than you pay (upkeep / attack / combat / dies / end-step triggers, suspend, "at the beginning of..."). Set a number for other refunds (e.g. Eldrazi Spawn / Treasure created = 1). |
+| lands_to_battlefield | Lands that ENTER the battlefield for you (before any sacrifice). Can be fractional for chance effects. |
+| lands_sacrificed | Lands YOU lose as part of the effect (Harrow sacrifices 1; a land that sacrifices itself as the cost counts 1). |
+| lands_temporary | Lands that enter but leave by end of turn (e.g. "sacrifice them at the beginning of the next end step"). |
+| enters_tapped | true / false for lands that enter the battlefield; `null` if nothing enters the battlefield. |
+| lands_to_hand | Lands put into your hand. |
+| land_filter | What it can find. Comma-separated tokens from: `Basic`, `Any` (any land card), `Random` (top-of-library: whatever is there), `Basic Plains`, `Basic Island`, `Basic Swamp`, `Basic Mountain`, `Basic Forest` (must be basic), `Plains`, `Island`, `Swamp`, `Mountain`, `Forest` (any card with that type, incl. nonbasic duals), `Gate`, `Desert`, `Snow`, `Cave`, `Town`, `Locus`, `Sphere`, `Planet`, `Lair`, `Mine`, `Tower`, `Power-Plant`, `Urza's`, `Cloud`, `Artifact` (artifact land). Example: "a basic land card or a Gate card" -> `Basic, Gate`. |
+| repeatable | true if the land effect can happen more than once under normal conditions (activated ability without sacrificing the card, recurring trigger like upkeep/attack/landfall, flashback). One-shot spells and ETB effects: false. |
+| scored | false if the card doesn't fit the cost-per-land model (see Unscored). |
+| assumption | One short sentence stating anything assumed (conditions, X value, chance). Empty if nothing assumed. |
+
+Score maths (for your understanding, you don't compute it):
+Fetch Cost = (cost_override or CMC) + extra_cost - mana back.
+Net to BF = lands_to_battlefield - lands_sacrificed - lands_temporary.
+Weighted lands = Net to BF x 1.5 (+0.25 if Any) + to hand x 1.0 (+0.25 if Any) + temporary (untapped) x 0.1.
+
+## Conventions (follow these)
+
+- Count only lands **you** get. Lands an opponent gets don't count.
+- "Up to N" -> N. "a"/"an" -> 1. A list "a Plains card, an Island card and a Swamp card" -> 3.
+- Cultivate pattern ("put one onto the battlefield tapped and the other into your hand") -> 1 BF tapped + 1 hand.
+- Top of library:
+  - "look at/reveal the top card ... if it's a land, put it onto the battlefield/into your hand" -> **0.33** (about a third of a deck is lands). land_filter `Random`.
+  - Same but it scries/surveils/otherwise manipulates the top first -> **0.67**.
+  - "look at the top N cards, put a land from among them" -> 1 - 0.67^N: N=2: 0.55, 3: 0.70, 4: 0.80, 5: 0.86, 6: 0.91, 7: 0.94.
+  - "reveal until you reveal a land" -> 1 (guaranteed).
+- Landcycling / Forestcycling / Plainscycling etc.: cost_override = cycling cost, lands_to_hand = 1, mana_refund 0, variant "Landcycled". Basic landcycling -> `Basic`; Forestcycling -> `Forest`; Plainscycling + Islandcycling -> `Plains, Island`.
+- Abilities used from hand instead of casting (Channel, "{1}{G}, Discard this card: search..."): cost_override = that ability's mana cost, extra_cost 0.
+- Permanents with an activated ability that fetches: CMC + activation mana as extra_cost (first activation only). {T} costs nothing. If it sacrifices itself: repeatable false.
+- Equipment: extra_cost = equip cost.
+- X spells / board-dependent counts: assume a typical minimum (e.g. "X = number of lands you control" -> assume 5; "creatures you control" -> 2; "greatest power" -> 3) and say so in assumption.
+- Conditional upgrades ("if kicked", "threshold", "if you control a ...", "instead"): this row = the BASIC (unconditional) version; put the upgraded version in second_entries.
+- Modal "choose three, you may choose the same mode more than once": count the land mode each time.
+- Lands (type line Land) that fetch by sacrificing themselves: if they fetch just 1 land they replace themselves -> scored false, assumption "Replaces itself (no net land)". If they fetch 2+: lands_sacrificed 1 (itself) and +1 extra_cost for the land drop.
+
+## Unscored (scored = false, fill a clear assumption)
+
+- Extra land drops / "put a land from your hand onto the battlefield" (Exploration, Azusa).
+- Returning lands from graveyard (land recursion).
+- Removal that gives the target's controller a land (Path to Exile style) -- unless it can be aimed at your own permanent sensibly; still unscored for drafts.
+- Tutors that put the land on TOP of your library (ignore these: scored false, assumption "Puts the land on top of your library").
+- Anything that doesn't actually get you a land (copies lands, steals lands, turns into a land, makes land tokens that aren't lands from your library -- e.g. Lander/Map tokens are NOT lands; a "Lander token" sacrifices to fetch a basic: treat as an activated ability costing {2} -> extra_cost 2, repeatable false).
+- Cards you can't make sense of -> scored false AND add to low_confidence.
+
+## Output
+
+Write ONE JSON file (path given in your task) with exactly this shape:
+
+```json
+{
+  "updates": [
+    {"row_id": "Card Name|Variant", "cost_override": null, "extra_cost": 0, "extra_cost_note": "",
+     "mana_refund": null, "lands_to_battlefield": 1, "lands_sacrificed": 0, "lands_temporary": 0,
+     "enters_tapped": true, "lands_to_hand": 0, "land_filter": "Basic", "repeatable": false,
+     "scored": true, "assumption": "", "confidence": "high", "why": "short reason if you changed anything"}
+  ],
+  "low_confidence": [{"row_id": "...", "reason": "what is unclear"}],
+  "second_entries": [{"row_id": "...", "variant": "Kicked", "fields": {"extra_cost": 2, "extra_cost_note": "Kicker {2}", "lands_to_battlefield": 2}, "reason": "..."}]
+}
+```
+
+- Include EVERY card from your batch in `updates` with ALL fields (even if unchanged).
+- `row_id` must be copied exactly from the batch.
+- Rules the data must satisfy: lands_sacrificed + lands_temporary <= lands_to_battlefield; if lands_to_battlefield > 0 then enters_tapped must be true or false; if it is 0 then enters_tapped must be null.
+- confidence: "high" (sure), "medium" (reasonable reading), "low" (unsure -> ALSO add to low_confidence).
+- second_entries: only when a second way to play the card changes the cost or the lands (kicker, alternate cost, conditional upgrade, flashback/second cast, mutate vs cast). `fields` lists only the fields that differ from the base row.
+- Do not edit any other file.
