@@ -58,6 +58,14 @@ match Scryfall's color comparisons.
 | status | `reviewed`, or `draft` for rows filled in automatically from rules text |
 | category | For drafts: the kind of land effect, guessed from the rules text |
 
+## Similar cards
+
+A card's details popup lists up to six **similar cards**: ones that do the
+same thing at the same rate, whatever the size. Rampant Growth, Migration
+Path and Verdant Confluence all match (2 mana per tapped land), because the
+comparison uses cost per land, battlefield vs hand, tapped, land type and
+repeatable, not the totals (`ramp/similar.py`).
+
 ## Editing cards
 
 Turn on **Edit mode** in the explorer's sidebar (it's off by default so you

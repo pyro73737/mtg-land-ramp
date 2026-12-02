@@ -109,6 +109,14 @@ $$
 Harrow: 2 enter, 1 sacrificed, so Net to BF is 1. Mana back still counts both
 untapped lands, because both enter untapped.
 
+**No net land (scored, but no score).** Some cards qualify but don't add a
+land: **fetch lands** (Evolving Wilds) get a land and sacrifice themselves,
+and **extra land drops** (Exploration, Azusa, "put a land from your hand onto
+the battlefield") let you play lands faster without getting you one. They're
+marked scored with Net to BF 0, so their Weighted column is blank and they
+sort to the bottom. Players call these "fetch lands" and "extra land drop"
+(or "Exploration effect") cards.
+
 **Land recursion counts.** Returning a land card from a graveyard to the
 battlefield or your hand (Altanak, Splendid Reclamation, Lord Windgrace) is
 scored like any other effect, assuming a land card is there to return.

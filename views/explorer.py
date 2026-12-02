@@ -15,6 +15,7 @@ from ramp.excluded import add_excluded
 from ramp.model import DRAFT, REVIEWED, Card, delete_card, load_cards, update_card
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
 from ramp.ui.table import card_table, text_widths
+from ramp.similar import profile, similar
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = "views/scoring_guide.py"
@@ -371,6 +372,32 @@ def show_card(row_id: str) -> None:
         card_details(c, i)
 
 
+def similar_cards(c: Card, i) -> None:
+    """Cards that do the same thing at the same rate (see ramp/similar.py)."""
+    profiles = []
+    for x in cards:
+        if x.scored:
+            xi = info.get(x.scryfall_key)
+            profiles.append(profile(x, compute(x, xi.cmc if xi else None, weights)))
+    if not c.scored:
+        return
+    target = profile(c, compute(c, i.cmc if i else None, weights))
+    matches = similar(target, profiles, k=6)
+    if not matches:
+        return
+    st.markdown("**Similar cards**")
+    st.caption("Same rate and shape (cost per land, battlefield vs hand, tapped, land type), "
+               "at any size. Click one to open it.")
+    for p, _ in matches:
+        x = by_id[p.row_id]
+        score = "no net land" if p.weighted is None else f"{p.weighted:.2f}"
+        label = f"{x.name}" + (f" ({x.variant})" if x.variant else "") + f" · {score}"
+        if st.button(label, key=f"sim_{c.row_id}_{p.row_id}", type="tertiary",
+                     icon=":material/arrow_forward:"):
+            st.session_state.open_card = p.row_id
+            st.rerun()
+
+
 def card_details(c: Card, i) -> None:
     left, right = st.columns([2, 3])
     if i and len(i.face_images) > 1:
@@ -395,6 +422,7 @@ def card_details(c: Card, i) -> None:
         for line in explain(c, i.cmc if i else None, weights):
             st.markdown(f"- {line}")
         st.page_link(GUIDE, label="How scoring works", icon=":material/calculate:")
+        similar_cards(c, i)
         if c.assumption:
             st.markdown(f"**Assumption:** {c.assumption}")
         if c.notes:
@@ -585,3 +613,5 @@ def card_editor(c: Card, i) -> None:
 
 if result.clicked and result.clicked in by_id:
     show_card(result.clicked)
+elif st.session_state.get("open_card") in by_id:  # picked from a card's Similar cards
+    show_card(st.session_state.pop("open_card"))
