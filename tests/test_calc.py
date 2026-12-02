@@ -7,6 +7,7 @@ from ramp.model import Card, load_cards
 
 ROOT = Path(__file__).resolve().parent.parent
 W = Weights()
+SHEET_W = Weights(untapped_bonus=0.25)  # the original Google Sheet's weights
 
 
 def card(**kw) -> Card:
@@ -40,7 +41,17 @@ def card(**kw) -> Card:
     (card(name="Fertilid 2", extra_cost=4, lands_to_battlefield=2, enters_tapped=True), 3, 2.333333333),
 ])
 def test_weighted_matches_sheet(c, cmc, expected):
-    assert compute(c, cmc, W).weighted == pytest.approx(expected, rel=1e-6)
+    assert compute(c, cmc, SHEET_W).weighted == pytest.approx(expected, rel=1e-6)
+
+
+def test_untapped_counts_once_by_default():
+    # Untamed Wilds: 3 - 1 untapped mana back = 2; 1 land x 1.5 (no untapped bonus)
+    wilds = card(lands_to_battlefield=1, enters_tapped=False)
+    # Cultivate: 3; 1 tapped land x 1.5 + 1 in hand x 1.0
+    cultivate = card(lands_to_battlefield=1, enters_tapped=True, lands_to_hand=1)
+    assert compute(wilds, 3, W).weighted == pytest.approx(2 / 1.5)
+    assert compute(cultivate, 3, W).weighted == pytest.approx(1.2)
+    assert compute(cultivate, 3, W).weighted < compute(wilds, 3, W).weighted
 
 
 # Cards the old sheet didn't subtract untapped mana for (now fixed).
@@ -79,7 +90,7 @@ def test_net_to_bf_shown(bf, sac, shown):
 def test_explain_shows_lands_that_are_all_sacrificed():
     c = card(lands_to_battlefield=2, lands_sacrificed=2, enters_tapped=False, mana_refund=0)
     text = "\n".join(explain(c, 3, W))
-    assert "(2 enter - 2 sacrificed) to battlefield (untapped) x 1.75 = 0" in text
+    assert "(2 enter - 2 sacrificed) to battlefield (untapped) x 1.5 = 0" in text
     assert "No score: no lands are kept" in text
 
 

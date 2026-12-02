@@ -3,6 +3,8 @@
 [weights]
 hand = 1.0            # land put into your hand
 battlefield = 1.5     # land put onto the battlefield tapped
-untapped_bonus = 0.25 # added when a battlefield land enters untapped
+untapped_bonus = 0.0  # added when a battlefield land enters untapped. 0: untapped lands
+                      # already count via Fetch Cost (their mana comes back), so a bonus
+                      # here would reward them twice (it overrated Untamed Wilds vs Cultivate)
 any_land_bonus = 0.25 # added when the effect can fetch any land (not just basics)
 temporary = 0.1       # untapped land that leaves by end of turn (Will Riker): one turn of mana

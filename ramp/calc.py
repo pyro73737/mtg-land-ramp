@@ -18,7 +18,7 @@ from .model import Card
 class Weights:
     hand: float = 1.0
     battlefield: float = 1.5
-    untapped_bonus: float = 0.25
+    untapped_bonus: float = 0.0  # untapped already counts via Fetch Cost (mana back)
     any_land_bonus: float = 0.25
     temporary: float = 0.1  # untapped land that's gone by end of turn
 

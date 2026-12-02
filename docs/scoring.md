@@ -174,14 +174,20 @@ Lands are worth different amounts depending on where they end up:
 | Where the land goes | Weight |
 |---|---|
 | Into your hand | 1.0 |
-| Onto the battlefield tapped | 1.5 |
-| Bonus: enters untapped | +0.25 |
+| Onto the battlefield (tapped or untapped) | 1.5 |
+| Bonus: enters untapped | 0 (see below) |
 | Bonus: can fetch **any** land, not just basics | +0.25 |
 | Temporary: untapped land gone by end of turn | 0.1 |
 
-So battlefield untapped > battlefield tapped > hand > temporary, and "Any"
-effects (which can grab duals, utility lands and so on) get a bump. A
-temporary land is nearly insignificant: it gives one turn of mana and is gone.
+So battlefield > hand > temporary, and "Any" effects (which can grab duals,
+utility lands and so on) get a bump. A temporary land is nearly
+insignificant: it gives one turn of mana and is gone.
+
+**Untapped lands count once.** Their mana already comes back in Fetch Cost
+(Untamed Wilds: 3 − 1 = 2), so the untapped bonus is 0. It used to be +0.25,
+which rewarded untapped lands twice and ranked Untamed Wilds (1.14) above
+Cultivate (1.20), even though Cultivate's second land is worth more in
+practice. Now Untamed Wilds is 1.33, level with Rampant Growth and Farseek.
 
 $$
 \text{Weighted lands} =
@@ -190,13 +196,10 @@ $$
 $$
 
 $$
-w_{\text{BF}} = 1.5 + (0.25 \text{ if untapped}) + (0.25 \text{ if any land})
+w_{\text{BF}} = 1.5 + (\text{untapped bonus, 0}) + (0.25 \text{ if any land})
 \qquad
 w_{\text{hand}} = 1.0 + (0.25 \text{ if any land})
 $$
-
-Untapped lands are rewarded twice: their mana comes off Fetch Cost, and they
-get the +0.25 weight. That's intentional and matches the original sheet.
 
 The weights live in `config.toml`. You can also try different values in the
 app's sidebar under **Weights**; that only changes your current session.
@@ -206,12 +209,13 @@ app's sidebar under **Weights**; that only changes your current session.
 | Card | Fetch Cost | Weighted lands | Score |
 |---|---|---|---|
 | Reshape the Earth | 9 | 10 × (1.5 + 0.25 any) = 17.5 | 0.51 |
-| Harrow | 1 | 1 × (1.5 + 0.25 untapped) = 1.75 | 0.57 |
-| Search for Tomorrow (Suspend) | 1 | 1 × 1.75 = 1.75 | 0.57 |
+| Harrow | 1 | 1 × 1.5 = 1.5 | 0.67 |
+| Search for Tomorrow (Suspend) | 1 | 1 × 1.5 = 1.5 | 0.67 |
 | Cultivate | 3 | 1 × 1.5 + 1 × 1.0 = 2.5 | 1.20 |
 | Realms Uncharted | 3 | 2 × (1.0 + 0.25 any) = 2.5 | 1.20 |
-| Explorer's Scope | 2 | 1 × 1.5 = 1.5 | 1.33 |
+| Untamed Wilds | 2 | 1 × 1.5 = 1.5 | 1.33 |
 | Growth Spasm | 2 | 1 × 1.5 = 1.5 | 1.33 |
+| Explorer's Scope | 2 | 0.33 × 1.5 = 0.5 | 4.04 |
 | Will Riker, First in the Field | 4 | 2 temporary × 0.1 = 0.2 | 20.0 |
 
 ## Other ratios
