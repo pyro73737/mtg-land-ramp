@@ -91,12 +91,12 @@ def test_x_count_is_unscored():
 @pytest.mark.parametrize("text, bf, tapped, hand", [
     ("Reveal cards from the top of your library until you reveal a land card. Put that card "
      "onto the battlefield tapped and the rest on the bottom of your library.", 1, True, 0),
-    # 1 - 0.67^5 = 0.86: the chance at least one of five cards is a land
+    # A third of 5 cards are lands; it takes one, so 1
     ("When this creature enters, look at the top five cards of your library. You may put a land "
-     "card from among them onto the battlefield tapped.", 0.86, True, 0),
-    # About a third of a deck is lands
+     "card from among them onto the battlefield tapped.", 1, True, 0),
+    # A single top card is a land 40% of the time
     ("Whenever this creature attacks, reveal the top card of your library. If it's a land card, "
-     "put it onto the battlefield.", 0.33, False, 0),
+     "put it onto the battlefield.", 0.4, False, 0),
     # Scry first (Thrasios) roughly doubles it
     ("{4}: Scry 1, then reveal the top card of your library. If it's a land card, put it onto "
      "the battlefield tapped. Otherwise, draw a card.", 0.67, True, 0),

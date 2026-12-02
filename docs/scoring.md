@@ -142,18 +142,23 @@ and Traverse the Outlands assumes 3 power.
 ### Top of the library: chance of a land
 
 Effects that look at the top of your library only get a land if one is there.
-Commander decks run about 33–40% lands, so we use **0.33** (rounded down for
-safety) as the chance that any one card is a land:
+Commander decks run about 33–40% lands. To keep the maths simple:
+
+- a **single** top card is a land **40%** of the time (0.4);
+- with **several** cards, **a third** of them are lands (3 cards → 1 land),
+  capped at how many lands the effect can take.
 
 | Effect | Lands counted | Example |
 |---|---|---|
-| Look at / reveal the top card; if it's a land, put it onto the battlefield | 0.33 | Explorer's Scope, Coiling Oracle |
+| Look at / reveal the top card; if it's a land, put it onto the battlefield (or explore) | 0.4 | Explorer's Scope, Coiling Oracle |
 | Same, but it scries or surveils first, so you can dig for a land | 0.67 | Thrasios, Isolated Watchtower |
-| Look at the top *N* cards and put a land from among them | 1 − 0.67^N | top 3: 0.70, top 4: 0.80, top 5: 0.86 |
-| Reveal cards until you reveal a land | 1 | Recross the Paths |
+| Look at the top *N* cards, put **a** land from among them | N ÷ 3, at most 1 | top 2: 0.67, top 3 or more: 1 |
+| Look at the top *N* cards, put **up to two** lands | N ÷ 3, at most 2 | top 5: 1.67, top 6: 2 |
+| Reveal the top *N* / *X* cards, put **all** lands | N ÷ 3 | X = 3: 1, X = 4: 1.33 |
+| Reveal cards until you reveal a land | 1 (guaranteed) | Recross the Paths |
 
 $$
-\text{Chance of at least one land in } N \text{ cards} = 1 - (1 - 0.33)^N
+\text{Lands} = \min\left(\text{most it can take},\ \frac{N}{3}\right)
 $$
 
 The land filter for these is **Random**: you get whatever land is on top.
@@ -215,7 +220,7 @@ app's sidebar under **Weights**; that only changes your current session.
 | Realms Uncharted | 3 | 2 × (1.0 + 0.25 any) = 2.5 | 1.20 |
 | Untamed Wilds | 2 | 1 × 1.5 = 1.5 | 1.33 |
 | Growth Spasm | 2 | 1 × 1.5 = 1.5 | 1.33 |
-| Explorer's Scope | 2 | 0.33 × 1.5 = 0.5 | 4.04 |
+| Explorer's Scope | 2 | 0.4 × 1.5 = 0.6 | 3.33 |
 | Will Riker, First in the Field | 4 | 2 temporary × 0.1 = 0.2 | 20.0 |
 
 ## Other ratios
@@ -257,7 +262,7 @@ the rules text, using the same rules as above:
 - Lands that arrive from a later trigger (dies, upkeep, attacks) give no
   mana back.
 - Dig effects use the chance of a land (see *Top of the library* above):
-  0.33 for the top card, 0.67 if it scries first, 1 − 0.67^N for the top N,
+  0.4 for the top card, 0.67 if it scries first, N ÷ 3 (capped) for the top N,
   and 1 for "reveal until a land". Land = Random.
 - Cards whose count depends on X or the board, extra land drops, land
   recursion, removal and fetch lands are left **unscored** with a note

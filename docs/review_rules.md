@@ -33,9 +33,9 @@ Weighted lands = Net to BF x 1.5 (+0.25 if Any) + to hand x 1.0 (+0.25 if Any) +
 - "Up to N" -> N. "a"/"an" -> 1. A list "a Plains card, an Island card and a Swamp card" -> 3.
 - Cultivate pattern ("put one onto the battlefield tapped and the other into your hand") -> 1 BF tapped + 1 hand.
 - Top of library:
-  - "look at/reveal the top card ... if it's a land, put it onto the battlefield/into your hand" -> **0.33** (about a third of a deck is lands). land_filter `Random`.
+  - A single top card ("look at/reveal the top card ... if it's a land", explore) -> **0.4**. land_filter `Random`. A non-land that goes to hand is NOT a land.
   - Same but it scries/surveils/otherwise manipulates the top first -> **0.67**.
-  - "look at the top N cards, put a land from among them" -> 1 - 0.67^N: N=2: 0.55, 3: 0.70, 4: 0.80, 5: 0.86, 6: 0.91, 7: 0.94.
+  - Several cards (top N, X cards, mill N): **a third are lands** -> N / 3, capped at how many lands the effect can take: "put a land" -> at most 1 (top 2: 0.67, top 3+: 1); "up to two" -> at most 2; "all lands" -> N / 3 (X = 3 -> 1, X = 4 -> 1.33).
   - "reveal until you reveal a land" -> 1 (guaranteed).
 - Landcycling / Forestcycling / Plainscycling etc.: cost_override = cycling cost, lands_to_hand = 1, mana_refund 0, variant "Landcycled". Basic landcycling -> `Basic`; Forestcycling -> `Forest`; Plainscycling + Islandcycling -> `Plains, Island`.
 - Abilities used from hand instead of casting (Channel, "{1}{G}, Discard this card: search..."): cost_override = that ability's mana cost, extra_cost 0.

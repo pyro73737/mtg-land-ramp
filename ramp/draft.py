@@ -138,10 +138,13 @@ def _cycle_trigger(info: CardInfo) -> Card | None:
 
 # Effects that dig through the top of the library rather than searching it.
 # Scored like Explorer's Scope / Elvish Rejuvenator: assume the land shows up.
-# Chance the top card of a Commander deck is a land: decks run ~33-40% lands,
-# rounded down for safety. Scrying/surveilling first roughly doubles it.
-LAND_CHANCE = 0.33
+# Commander decks run ~33-40% lands. Kept simple:
+#   a single top card is a land 40% of the time (0.67 if it scries first);
+#   with several cards, a third of them are lands (3 cards -> 1 land),
+#   capped at how many lands the effect can take.
+LAND_CHANCE = 0.4
 MANIPULATED_CHANCE = 0.67
+LAND_SHARE = 1 / 3
 DIG_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
              "nine": 9, "ten": 10}
 
@@ -157,8 +160,8 @@ TOP_ONE = re.compile(r"(?:look at|reveal) the top card of your library\.\s*if (?
 def top_card_chance(line: str) -> tuple[float, str] | None:
     """(expected lands, assumption) for dig effects, or None.
 
-    Top card: 0.33 (0.67 if the ability scries/surveils first, e.g. Thrasios).
-    Top N cards: 1 - 0.67^N, the chance at least one is a land.
+    Top card: 0.4 (0.67 if the ability scries/surveils first, e.g. Thrasios).
+    Top N cards, take a land: N/3 lands, at most 1.
     Reveal until a land: guaranteed.
     """
     m = UNTIL.search(line)
@@ -169,8 +172,8 @@ def top_card_chance(line: str) -> tuple[float, str] | None:
         k = DIG_WORDS.get(m.group("k").lower()) or (int(m.group("k")) if m.group("k").isdigit()
                                                     else None)
         if k:
-            chance = round(1 - (1 - LAND_CHANCE) ** k, 2)
-            return chance, f"{chance:.0%} chance of a land among the top {k} cards"
+            lands = round(min(1.0, k * LAND_SHARE), 2)
+            return lands, f"About a third of the top {k} cards are lands; takes one"
     m = TOP_ONE.search(line)
     if m:
         if re.search(r"\b(scry|surveil)\b", line[:m.start()], re.I):
