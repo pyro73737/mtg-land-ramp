@@ -488,11 +488,22 @@ def card_editor(c: Card, i) -> None:
         default=None if c.enters_tapped is None else ("Tapped" if c.enters_tapped
                                                        else "Untapped"),
         disabled=not to_bf)
-    filters = sorted({x.land_filter for x in cards} | {c.land_filter})
-    land_filter = st.selectbox("Land fetched", filters, index=filters.index(c.land_filter),
-                               accept_new_options=True, key=key("land"),
-                               help="'Any' (not just basics) earns the any-land bonus. "
-                                    "Type to add a new value.")
+    # Same grouped checkboxes as the sidebar's Land fetched filter.
+    current = land_tokens(c.land_filter)
+    groups = land_token_groups([c.land_filter] + [x.land_filter for x in cards])
+    with st.expander("Land fetched: " + (c.land_filter or "none"), icon=":material/landscape:"):
+        st.caption("Tick everything it can find. 'Any' (not just basics) earns the any-land bonus; "
+                   "'Random' is for top-of-library effects.")
+        picked_types = []
+        for group, tokens in groups.items():
+            st.markdown(f"**{group}**")
+            cols = st.columns(3)
+            for n, token in enumerate(tokens):
+                shown = token.removeprefix("Basic ") if group == "Basic land types" else token
+                if cols[n % 3].checkbox(shown, value=token in current,
+                                        key=key("land_" + token.replace(" ", "_"))):
+                    picked_types.append(token)
+    land_filter = ", ".join(picked_types)
     a, b = st.columns(2)
     repeatable = a.checkbox("Repeatable", c.repeatable, key=key("repeatable"))
     scored = b.checkbox("Scored", c.scored, key=key("scored"),
@@ -516,7 +527,9 @@ def card_editor(c: Card, i) -> None:
     for line in explain(new, cmc, weights):
         st.markdown(f"- {line}")
     problem = None
-    if to_bf and not enters:
+    if not land_filter:
+        problem = "Tick at least one type under Land fetched."
+    elif to_bf and not enters:
         problem = "Choose whether battlefield lands enter tapped or untapped."
     elif (sacrificed or 0) + (temporary or 0) > (to_bf or 0):
         problem = "Sacrificed + Temporary can't be more than the lands that enter."

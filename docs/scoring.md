@@ -109,6 +109,12 @@ $$
 Harrow: 2 enter, 1 sacrificed, so Net to BF is 1. Mana back still counts both
 untapped lands, because both enter untapped.
 
+**Land recursion counts.** Returning a land card from a graveyard to the
+battlefield or your hand (Altanak, Splendid Reclamation, Lord Windgrace) is
+scored like any other effect, assuming a land card is there to return.
+A land you lose when the creature leaves (Alpine Guide) is **temporary**, and
+land swaps (Scapeshift) count the lands sacrificed, so they net 0.
+
 **Lands from opponents and land tokens count.** Taking an opponent's land
 (Annex, Blatant Thievery), putting a land from their library or graveyard
 onto the battlefield under your control (Eternal Dominion, Restore), and land

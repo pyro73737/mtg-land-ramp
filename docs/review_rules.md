@@ -31,6 +31,9 @@ Weighted lands = Net to BF x 1.5 (+0.25 if Any) + to hand x 1.0 (+0.25 if Any) +
 
 - Count only lands **you** get. Lands an opponent gets don't count.
 - Lands you **take from an opponent** count (gain control of a land, a land from their library or graveyard put onto the battlefield under your control). Assume 3 opponents and **no mana back** (mana_refund 0, enters_tapped true) unless it's a land card put onto the battlefield untapped. "Until end of turn" control -> lands_temporary.
+- **Land recursion counts**: returning a land card from your graveyard (or any graveyard) to the battlefield or hand is scored like any other effect. E.g. Altanak's "{1}{G}, Discard this card: Return target land card from your graveyard to the battlefield tapped" -> cost_override 2, lands_to_battlefield 1, enters_tapped true, land_filter `Any`. Assume one land card is in the graveyard when needed.
+- A land you lose when the creature leaves the battlefield (Alpine Guide: "when this creature leaves, sacrifice a land") -> count it in lands_temporary.
+- Land swaps (Scapeshift: "sacrifice any number of lands, search for that many") -> lands_to_battlefield N and lands_sacrificed N (assume 3).
 - **Land tokens** count (land creature tokens, token copies of a land, Mutavault tokens). Summoning-sick land creature tokens give no mana back (mana_refund 0).
 - "Up to N" -> N. "a"/"an" -> 1. A list "a Plains card, an Island card and a Swamp card" -> 3.
 - Cultivate pattern ("put one onto the battlefield tapped and the other into your hand") -> 1 BF tapped + 1 hand.
