@@ -394,8 +394,6 @@ def similar_cards(c: Card, i) -> None:
     with st.expander(f"Similar cards ({len(matches)})", icon=":material/view_carousel:",
                      expanded=st.session_state.get("similar_pref", True),
                      key="similar_open", on_change=remember):
-        st.caption("Same rate and shape (cost per land, battlefield vs hand, tapped, land "
-                   "type) at any size; ties go to the most played. Click a card to open it.")
         items = []
         for p, _ in matches:
             x = by_id[p.row_id]
@@ -404,7 +402,6 @@ def similar_cards(c: Card, i) -> None:
                 "id": p.row_id,
                 "name": x.name + (f" ({x.variant})" if x.variant else ""),
                 "image": xi.image_normal if xi else "",
-                "score": "no net land" if p.weighted is None else f"Weighted {p.weighted:.2f}",
             })
         picked = card_strip(key=f"strip_{c.row_id}", data={"items": items},
                             on_open_change=lambda: None)

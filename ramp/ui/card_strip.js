@@ -31,8 +31,6 @@ export default function (component) {
     } else {
       tile.appendChild(el("div", "noimg", item.name));
     }
-    tile.appendChild(el("div", "name", item.name));
-    tile.appendChild(el("div", "score", item.score));
     tile.addEventListener("click", () => setTriggerValue("open", item.id));
     track.appendChild(tile);
   }
