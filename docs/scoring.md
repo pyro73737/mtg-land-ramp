@@ -133,6 +133,10 @@ Control "until end of turn" (Dominus of Fealty) is a **temporary** land. Removal
 that gives the *target's controller* a land (Assassin's Trophy) doesn't count,
 since the land isn't yours.
 
+**The initiative counts.** Taking the initiative ventures into the Undercity,
+whose first room puts a basic land into your hand, so those cards score
+1 basic land to hand (Caves of Chaos Adventurer, Underdark Explorer).
+
 **Blank vs 0:** Net to BF is blank only when no lands enter the battlefield
 at all. When lands enter but none stay, it shows **0**. A card that keeps no
 lands has no Per Land or Per BF Land, since those divide by lands kept.
@@ -265,9 +269,10 @@ Blank values always sort to the bottom.
   conditions: activated abilities that don't sacrifice the card, recurring
   triggers (Land Tax, Into the Wilds), flashback (Deep Reconnaissance).
   One-shot spells and enter-the-battlefield effects are not repeatable.
-- **Scored**: `false` for cards that don't fit the cost-per-land model, such
-  as extra land drops (Azusa, Exploration, Burgeoning). They're listed but
-  have no scores.
+- **Scored**: `false` for cards still waiting on a decision (for example
+  planeswalkers whose only land effect is their ultimate; see
+  `docs/review_queue.md`). They're hidden unless you tick **Show unscored**.
+  Fetch lands and extra land drops are *scored* with no net land (above).
 - **Variant**: a second row for the same card used a different way, e.g.
   Search for Tomorrow (Suspend) and (Hard cast), or Fertilid (1 land) and
   (2 lands).
@@ -290,7 +295,9 @@ the rules text, using the same rules as above:
   and 1 for "reveal until a land". Land = Random.
 - Cards whose count depends on X or the board, extra land drops, land
   recursion, removal and fetch lands are left **unscored** with a note
-  saying why.
+  saying why. Fill them in by hand using the rules above (fetch lands and
+  extra land drops become scored with no net land; recursion is scored
+  normally; removal that helps an opponent gets deleted).
 
 Checked against the hand-reviewed cards, drafts match the reviewed score
 about 87% of the time. The misses are judgment calls (expected values,
@@ -299,6 +306,21 @@ explorer's sidebar, click the card, fix the numbers (the score previews as
 you type) and press **Save & mark reviewed**. You can also edit
 `data/cards.csv` directly and set `status` to `reviewed`. The
 **Review status** filter shows reviewed cards, drafts, or both.
+
+## What isn't listed
+
+Cards that never get you a land of your own are deleted rather than left
+unscored. Each one is recorded with a reason in `data/excluded.csv`, so
+Scryfall searches don't suggest it again:
+
+- doesn't get you a land at all (Lander and Map tokens aren't lands);
+- gives the *target's controller* a land (Assassin's Trophy);
+- puts the land on **top of your library** (Treefolk Harbinger);
+- **transforms into a land** (the card itself becomes the land);
+- adds no new lands (Trench Gorger, Mana Severance);
+- the land effect can't work in Commander.
+
+The **Missing cards** page lists hidden cards and can restore one.
 
 ## Filters and sorting
 

@@ -17,15 +17,28 @@ python -m venv .venv
 | file | what it is |
 |---|---|
 | `data/cards.csv` | Your judgment calls per card (edit this) |
+| `data/excluded.csv` | Deleted cards and why, so searches don't suggest them again |
+| `data/candidates.csv` | Scryfall search results not yet in `cards.csv` |
 | `config.toml` | Land weights used by the score |
 | `data/scryfall_cache.json` | Card facts from Scryfall (generated, not committed) |
+| `ramp/model.py` | Card rows: load, validate, save, update, delete |
 | `ramp/calc.py` | The math |
-| `ramp/filters.py` | Color identity matching (Scryfall-style) |
-| `ramp/ui/card_table.*` | Custom table/image grid: header sorting with empty values last, mana symbols, hover preview |
+| `ramp/scryfall.py` | Scryfall lookups and the local cache |
+| `ramp/filters.py` | Color identity matching (Scryfall-style), cost order, land-type tokens |
+| `ramp/draft.py` | Drafts a row from a card's rules text |
+| `ramp/candidates.py` | Searches Scryfall for land cards you don't have yet |
+| `ramp/excluded.py` | Reads and writes `data/excluded.csv` |
+| `ramp/similar.py` | Finds similar cards |
+| `ramp/ui/card_table.*` | Custom table/image grid: header sorting with empty values last, mana symbols, hover preview, columns that fill the width |
+| `ramp/ui/card_strip.*` | Scrollable strip of card images (Similar cards) |
 | `app.py` | Streamlit entry point (page navigation) |
-| `views/explorer.py` | Card explorer page |
+| `views/explorer.py` | Card explorer page, card details popup and editor |
 | `views/scoring_guide.py` | How scoring works page (renders `docs/scoring.md`) |
+| `views/missing.py` | Missing cards page: Scryfall candidates and hidden cards |
+| `tools/` | Command-line versions of the Scryfall search (below) |
 | `docs/scoring.md` | Scoring criteria and formulas |
+| `docs/review_rules.md` | Rules used when checking drafted rows |
+| `docs/review_queue.md` | Cards still marked Needs review |
 
 ## Color filter
 
@@ -52,11 +65,17 @@ match Scryfall's color comparisons.
 | lands_to_hand | Lands put into hand |
 | land_filter | What it can fetch: `Basic`, `Forest`, `Any`, `Random`, ... `Any` earns the any-land bonus |
 | repeatable | Can the effect happen more than once? |
-| scored | `false` for effects that don't fit the model (extra land drops) |
+| scored | `false` for cards still waiting on a decision (hidden unless **Show unscored** is ticked). Fetch lands and extra land drops are scored with no net land: blank score, sorted last |
 | assumption | What you assumed to get the numbers |
 | notes | Your opinion |
 | status | `reviewed`, or `draft` for rows filled in automatically from rules text |
 | category | For drafts: the kind of land effect, guessed from the rules text |
+
+## Card details
+
+Click a card to open its details: the card image (**Flip** for double-faced
+cards), rules text, its **Weighted score** (hover the info icon: lower is
+better), your assumption and notes, price and EDHREC rank.
 
 ## Similar cards
 
@@ -81,6 +100,10 @@ adds the card to `data/excluded.csv`, so Scryfall searches and
 **Missing cards** page.
 
 ## Finding new cards
+
+The **Missing cards** page lists Scryfall land cards that aren't in
+`cards.csv` yet (**Search Scryfall again** refreshes it) and the hidden cards
+you've deleted, with **Restore**. From the command line:
 
 ```powershell
 .venv\Scripts\python tools\find_missing.py     # search Scryfall, writes data/candidates.csv

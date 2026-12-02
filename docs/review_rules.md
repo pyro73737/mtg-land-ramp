@@ -49,16 +49,25 @@ Weighted lands = Net to BF x 1.5 (+0.25 if Any) + to hand x 1.0 (+0.25 if Any) +
 - X spells / board-dependent counts: assume a typical minimum (e.g. "X = number of lands you control" -> assume 5; "creatures you control" -> 2; "greatest power" -> 3) and say so in assumption.
 - Conditional upgrades ("if kicked", "threshold", "if you control a ...", "instead"): this row = the BASIC (unconditional) version; put the upgraded version in second_entries.
 - Modal "choose three, you may choose the same mode more than once": count the land mode each time.
-- Lands (type line Land) that fetch by sacrificing themselves: if they fetch just 1 land they replace themselves -> scored false, assumption "Replaces itself (no net land)". If they fetch 2+: lands_sacrificed 1 (itself) and +1 extra_cost for the land drop.
+- Lands (type line Land) that fetch by sacrificing themselves: lands_sacrificed 1 (itself) and +1 extra_cost for the land drop. Fetching just 1 land (Evolving Wilds) nets 0: scored **true**, lands_to_battlefield 1, lands_sacrificed 1, assumption "Fetch land: gets a land and sacrifices itself, so no net land".
+- Taking the initiative: the Undercity's first room puts a basic land into your hand -> lands_to_hand 1, land_filter `Basic`.
+- "Permanent" effects (copy, return, steal) that can be aimed at a land count as getting that land.
 
-## Unscored (scored = false, fill a clear assumption)
+## No net land (scored = true, but no score)
 
-- Extra land drops / "put a land from your hand onto the battlefield" (Exploration, Azusa).
-- Returning lands from graveyard (land recursion).
-- Removal that gives the target's controller a land (Path to Exile style) -- unless it can be aimed at your own permanent sensibly; still unscored for drafts.
-- Tutors that put the land on TOP of your library (ignore these: scored false, assumption "Puts the land on top of your library").
-- Anything that doesn't actually get you a land (e.g. turns itself into a land). Lander/Map tokens are NOT lands; a "Lander token" sacrifices to fetch a basic: treat as an activated ability costing {2} -> extra_cost 2, repeatable false. (Stealing lands and land tokens DO count -- see Conventions.)
-- Cards you can't make sense of -> scored false AND add to low_confidence.
+- Extra land drops / "put a land from your hand onto the battlefield" (Exploration, Azusa): scored true, all land counts 0, assumption "Extra land drop / puts a land from your hand: no net land from this card". They sort last.
+
+## Doesn't count (scored = false; the assumption says why, the card will be deleted)
+
+- Removal that gives the target's controller a land (Path to Exile style): assumption "Gives the target's controller a land, not you".
+- Tutors that put the land on TOP of your library: assumption "Puts the land on top of your library".
+- Cards that transform into a land: assumption "Transforms into a land".
+- Anything that adds no new land (moves or untaps lands you already have) or doesn't get you a land at all. Lander/Map tokens are NOT lands; a "Lander token" sacrifices to fetch a basic: treat as an activated ability costing {2} -> extra_cost 2, repeatable false. (Stealing lands, land tokens and land recursion DO count -- see Conventions.)
+- Abilities that can't work in Commander.
+
+## Unsure
+
+- Cards you can't make sense of, or that only get lands from a planeswalker ultimate -> scored false, assumption starting "Needs review:", AND add to low_confidence.
 
 ## Output
 
