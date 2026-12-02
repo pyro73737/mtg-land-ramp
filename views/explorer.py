@@ -378,10 +378,11 @@ def similar_cards(c: Card, i) -> None:
     for x in cards:
         if x.scored:
             xi = info.get(x.scryfall_key)
-            profiles.append(profile(x, compute(x, xi.cmc if xi else None, weights)))
+            profiles.append(profile(x, compute(x, xi.cmc if xi else None, weights),
+                                    xi.edhrec_rank if xi else None))
     if not c.scored:
         return
-    target = profile(c, compute(c, i.cmc if i else None, weights))
+    target = profile(c, compute(c, i.cmc if i else None, weights), i.edhrec_rank if i else None)
     matches = similar(target, profiles, k=6)
     if not matches:
         return

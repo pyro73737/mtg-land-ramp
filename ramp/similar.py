@@ -25,16 +25,17 @@ class Profile:
     random: bool             # top-of-library chance effects
     repeatable: bool
     category: str
+    edhrec_rank: int | None = None  # popularity: lower = more played
 
 
-def profile(card: Card, m: Metrics) -> Profile:
+def profile(card: Card, m: Metrics, edhrec_rank: int | None = None) -> Profile:
     kept = card.net_lands_to_battlefield + card.lands_to_hand
     return Profile(
         row_id=card.row_id, name=card.name, weighted=m.weighted,
         bf_share=card.net_lands_to_battlefield / kept if kept > 0 else 0.0,
         tapped=bool(card.enters_tapped), any_land=card.any_land,
         random="Random" in card.land_filter, repeatable=card.repeatable,
-        category=card.category,
+        category=card.category, edhrec_rank=edhrec_rank,
     )
 
 
@@ -53,7 +54,9 @@ def distance(a: Profile, b: Profile) -> float:
 
 
 def similar(target: Profile, others: list[Profile], k: int = 6) -> list[tuple[Profile, float]]:
-    """The k closest cards to `target` (other cards only, not its own variants)."""
+    """The k closest cards to `target` (other cards only, not its own variants).
+    Equally close cards are ordered by popularity (EDHREC rank, most played first)."""
     scored = [(p, distance(target, p)) for p in others if p.name != target.name]
     scored = [(p, d) for p, d in scored if d != math.inf]
-    return sorted(scored, key=lambda x: (x[1], x[0].weighted or 0, x[0].name))[:k]
+    return sorted(scored, key=lambda x: (round(x[1], 6), x[0].edhrec_rank or 10**9,
+                                         x[0].name))[:k]

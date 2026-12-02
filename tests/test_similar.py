@@ -32,6 +32,16 @@ def test_closest_first():
     assert names[2] == "Cultivate"   # tapped land + land to hand: closer than Land Tax
 
 
+def test_ties_go_to_the_most_played():
+    r = prof(RAMPANT, 2)
+    c = compute(NORTH, 2, W)
+    rare = profile(Card("Obscure Ramp", lands_to_battlefield=1, enters_tapped=True), c, 9000)
+    popular = profile(Card("Popular Ramp", lands_to_battlefield=1, enters_tapped=True), c, 5)
+    unranked = profile(Card("A Unranked Ramp", lands_to_battlefield=1, enters_tapped=True), c)
+    assert [p.name for p, _ in similar(r, [unranked, rare, popular])] == \
+        ["Popular Ramp", "Obscure Ramp", "A Unranked Ramp"]
+
+
 def test_own_variants_excluded_and_net_zero_matches_kind():
     fetch = Card("Evolving Wilds", lands_to_battlefield=1, lands_sacrificed=1, enters_tapped=True,
                  category="Fetch land (replaces itself)")
