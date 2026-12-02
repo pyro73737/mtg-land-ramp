@@ -30,6 +30,8 @@ Weighted lands = Net to BF x 1.5 (+0.25 if Any) + to hand x 1.0 (+0.25 if Any) +
 ## Conventions (follow these)
 
 - Count only lands **you** get. Lands an opponent gets don't count.
+- Lands you **take from an opponent** count (gain control of a land, a land from their library or graveyard put onto the battlefield under your control). Assume 3 opponents and **no mana back** (mana_refund 0, enters_tapped true) unless it's a land card put onto the battlefield untapped. "Until end of turn" control -> lands_temporary.
+- **Land tokens** count (land creature tokens, token copies of a land, Mutavault tokens). Summoning-sick land creature tokens give no mana back (mana_refund 0).
 - "Up to N" -> N. "a"/"an" -> 1. A list "a Plains card, an Island card and a Swamp card" -> 3.
 - Cultivate pattern ("put one onto the battlefield tapped and the other into your hand") -> 1 BF tapped + 1 hand.
 - Top of library:
@@ -52,7 +54,7 @@ Weighted lands = Net to BF x 1.5 (+0.25 if Any) + to hand x 1.0 (+0.25 if Any) +
 - Returning lands from graveyard (land recursion).
 - Removal that gives the target's controller a land (Path to Exile style) -- unless it can be aimed at your own permanent sensibly; still unscored for drafts.
 - Tutors that put the land on TOP of your library (ignore these: scored false, assumption "Puts the land on top of your library").
-- Anything that doesn't actually get you a land (copies lands, steals lands, turns into a land, makes land tokens that aren't lands from your library -- e.g. Lander/Map tokens are NOT lands; a "Lander token" sacrifices to fetch a basic: treat as an activated ability costing {2} -> extra_cost 2, repeatable false).
+- Anything that doesn't actually get you a land (e.g. turns itself into a land). Lander/Map tokens are NOT lands; a "Lander token" sacrifices to fetch a basic: treat as an activated ability costing {2} -> extra_cost 2, repeatable false. (Stealing lands and land tokens DO count -- see Conventions.)
 - Cards you can't make sense of -> scored false AND add to low_confidence.
 
 ## Output

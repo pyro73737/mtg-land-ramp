@@ -109,6 +109,16 @@ $$
 Harrow: 2 enter, 1 sacrificed, so Net to BF is 1. Mana back still counts both
 untapped lands, because both enter untapped.
 
+**Lands from opponents and land tokens count.** Taking an opponent's land
+(Annex, Blatant Thievery), putting a land from their library or graveyard
+onto the battlefield under your control (Eternal Dominion, Restore), and land
+tokens (Awaken the Woods, Verdant Kraken, Relm's Sketching) all count as lands
+to the battlefield. Stolen lands assume **no mana back** (they may already be
+tapped), and summoning-sick land creature tokens can't tap that turn either.
+Control "until end of turn" (Dominus of Fealty) is a **temporary** land. Removal
+that gives the *target's controller* a land (Assassin's Trophy) doesn't count,
+since the land isn't yours.
+
 **Blank vs 0:** Net to BF is blank only when no lands enter the battlefield
 at all. When lands enter but none stay, it shows **0**. A card that keeps no
 lands has no Per Land or Per BF Land, since those divide by lands kept.
