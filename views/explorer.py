@@ -430,10 +430,16 @@ def card_details(c: Card, i) -> None:
         if i:
             st.markdown(f"`{i.mana_cost}` · {i.type_line}")
             st.text(i.oracle_text)
-        st.markdown("**How it scores**")
-        for line in explain(c, i.cmc if i else None, weights):
-            st.markdown(f"- {line}")
-        st.page_link(GUIDE, label="How scoring works", icon=":material/calculate:")
+        m = compute(c, i.cmc if i else None, weights)
+        if not c.scored:
+            score = "not scored"
+        elif m.weighted is None:
+            score = "no net land"
+        else:
+            score = f"{m.weighted:.2f}"
+        st.markdown(f"**Weighted score:** {score}",
+                    help="Mana spent per land, weighted by where the land goes. "
+                         "Lower is better.")
         if c.assumption:
             st.markdown(f"**Assumption:** {c.assumption}")
         if c.notes:
@@ -532,7 +538,12 @@ def card_editor(c: Card, i) -> None:
     # Same grouped checkboxes as the sidebar's Land fetched filter.
     current = land_tokens(c.land_filter)
     groups = land_token_groups([c.land_filter] + [x.land_filter for x in cards])
-    with st.expander("Land fetched: " + (c.land_filter or "none"), icon=":material/landscape:"):
+    # Show what's ticked right now (not the saved value). The expander keeps a fixed
+    # title so it stays open while you tick boxes.
+    land_key = lambda t: key("land_" + t.replace(" ", "_"))  # noqa: E731
+    live = [t for g in groups.values() for t in g if st.session_state.get(land_key(t), t in current)]
+    st.markdown(f"Land fetched: **{', '.join(live) or 'none ticked'}**")
+    with st.expander("Change land types", icon=":material/landscape:"):
         st.caption("Tick everything it can find. 'Any' (not just basics) earns the any-land bonus; "
                    "'Random' is for top-of-library effects.")
         picked_types = []

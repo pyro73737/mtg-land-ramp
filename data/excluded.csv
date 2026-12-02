@@ -11,6 +11,7 @@ Assassin's Trophy,"Gives the target's controller a land, not you"
 Astral Dragon,Doesn't get you a land
 Avatar of Growth,Gives the opponents the land
 Avengers Disassembled,"Gives the target's controller a land, not you"
+Avenging Hunter,Doesn't get lands
 "Averna, the Chaos Bloom",Doesn't get you a land
 Azor's Gateway // Sanctum of the Sun,Doesn't get you a land
 Bloodboil Sorcerer,Doesn't get you a land
@@ -53,6 +54,7 @@ Invasion of Alara // Awaken the Maelstrom,Doesn't get you a land
 "Jace, Architect of Thought",Doesn't get you a land
 "Journey to Eternity // Atzal, Cave of Eternity",Doesn't get you a land
 Kiora Bests the Sea God,Doesn't get you a land
+"Korlash, Heir to Blackblade",Ability doesn't work in commander
 "Kotose, the Silent Spider",Doesn't get you a land
 Krenko's Buzzcrusher,"Gives the target's controller a land, not you"
 "Legion's Landing // Adanto, the First Fort",Doesn't get you a land
@@ -61,6 +63,7 @@ Lobotomy,Doesn't get you a land
 Loot Dispute,Doesn't get you a land
 Lost Legacy,Doesn't get you a land
 Magmatic Hellkite,"Gives the target's controller a land, not you"
+Mana Severance,No new lands enter the hand or battlefield
 "Matzalantli, the Great Door // The Core",Doesn't get you a land
 Memnarch,Doesn't get you a land
 Memoricide,Doesn't get you a land
@@ -76,10 +79,12 @@ Old-Growth Dryads,Gives the opponent the land
 "Orvar, the All-Form",Doesn't get you a land
 Over the Top,Doesn't get you a land
 Passageway Seer,Doesn't get you a land
+"Path of Mettle // Metzali, Tower of Triumph",Cards that transform into a land do not count
 Pick the Brain,Doesn't get you a land
 Price of Freedom,"Gives the target's controller a land, not you"
 Primal Amulet // Primal Wellspring,Doesn't get you a land
 Princess Yue,Doesn't get you a land
+Profane Procession // Tomb of the Dusk Rose,Cards that transform into a land do not count
 "Ragnarok, Divine Deliverance",Doesn't get you a land
 Ravenloft Adventurer,Doesn't get you a land
 Reap Intellect,Doesn't get you a land
@@ -111,11 +116,13 @@ Tomb of Horrors Adventurer,Doesn't get you a land
 Trailblazer's Torch,Doesn't get you a land
 Treasure Map // Treasure Cove,Doesn't get you a land
 Treefolk Harbinger,Puts the land on top of your library
+Trench Gorger,No new lands enter the hand or battlefield
 Twists and Turns // Mycoid Maze,Doesn't get you a land
 "Ugin, Eye of the Storms",Doesn't get you a land
 "Ugin, the Spirit Dragon",Doesn't get you a land
 Undercellar Sweep,Doesn't get you a land
 Undermountain Adventurer,Doesn't get you a land
+Vance's Blasting Cannons // Spitfire Bastion,Cards that transform into a land do not count
 Vicious Battlerager,Doesn't get you a land
 Volatile Fault,"Gives the target's controller a land, not you"
 Wave of Vitriol,"Gives the target's controller a land, not you"
