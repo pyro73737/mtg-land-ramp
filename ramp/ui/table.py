@@ -24,6 +24,12 @@ def text_widths(rows: list[dict], columns: list[dict], *, minimum: int = 6) -> d
     return widths
 
 
+card_strip = st.components.v2.component(
+    "land_ramp_strip",
+    js=(_HERE / "card_strip.js").read_text(encoding="utf-8"),
+    css=(_HERE / "card_strip.css").read_text(encoding="utf-8"),
+)
+
 card_table = st.components.v2.component(
     "land_ramp_table",
     js=(_HERE / "card_table.js").read_text(encoding="utf-8"),

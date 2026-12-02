@@ -14,7 +14,7 @@ from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
 from ramp.excluded import add_excluded
 from ramp.model import DRAFT, REVIEWED, Card, delete_card, load_cards, update_card
 from ramp.scryfall import COLOR_ORDER, Cache, fetch
-from ramp.ui.table import card_table, text_widths
+from ramp.ui.table import card_strip, card_table, text_widths
 from ramp.similar import profile, similar
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -383,19 +383,33 @@ def similar_cards(c: Card, i) -> None:
     if not c.scored:
         return
     target = profile(c, compute(c, i.cmc if i else None, weights), i.edhrec_rank if i else None)
-    matches = similar(target, profiles, k=6)
+    matches = similar(target, profiles, k=12)
     if not matches:
         return
-    st.markdown("**Similar cards**")
-    st.caption("Same rate and shape (cost per land, battlefield vs hand, tapped, land type), "
-               "at any size. Click one to open it.")
-    for p, _ in matches:
-        x = by_id[p.row_id]
-        score = "no net land" if p.weighted is None else f"{p.weighted:.2f}"
-        label = f"{x.name}" + (f" ({x.variant})" if x.variant else "") + f" · {score}"
-        if st.button(label, key=f"sim_{c.row_id}_{p.row_id}", type="tertiary",
-                     icon=":material/arrow_forward:"):
-            st.session_state.open_card = p.row_id
+
+    def remember() -> None:
+        # The expander's own state goes away when the popup closes; keep the choice.
+        st.session_state.similar_pref = st.session_state.get("similar_open", True)
+
+    with st.expander(f"Similar cards ({len(matches)})", icon=":material/view_carousel:",
+                     expanded=st.session_state.get("similar_pref", True),
+                     key="similar_open", on_change=remember):
+        st.caption("Same rate and shape (cost per land, battlefield vs hand, tapped, land "
+                   "type) at any size; ties go to the most played. Click a card to open it.")
+        items = []
+        for p, _ in matches:
+            x = by_id[p.row_id]
+            xi = info.get(x.scryfall_key)
+            items.append({
+                "id": p.row_id,
+                "name": x.name + (f" ({x.variant})" if x.variant else ""),
+                "image": xi.image_normal if xi else "",
+                "score": "no net land" if p.weighted is None else f"Weighted {p.weighted:.2f}",
+            })
+        picked = card_strip(key=f"strip_{c.row_id}", data={"items": items},
+                            on_open_change=lambda: None)
+        if picked.open and picked.open in by_id:
+            st.session_state.open_card = picked.open
             st.rerun()
 
 
@@ -423,7 +437,6 @@ def card_details(c: Card, i) -> None:
         for line in explain(c, i.cmc if i else None, weights):
             st.markdown(f"- {line}")
         st.page_link(GUIDE, label="How scoring works", icon=":material/calculate:")
-        similar_cards(c, i)
         if c.assumption:
             st.markdown(f"**Assumption:** {c.assumption}")
         if c.notes:
@@ -444,6 +457,8 @@ def card_details(c: Card, i) -> None:
             if bits:
                 st.caption(" · ".join(bits))
             st.link_button("Open on Scryfall", i.scryfall_uri)
+    # Full width, below the card's image and text.
+    similar_cards(c, i)
 
 
 def card_editor(c: Card, i) -> None:

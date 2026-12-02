@@ -60,8 +60,10 @@ match Scryfall's color comparisons.
 
 ## Similar cards
 
-A card's details popup lists up to six **similar cards**: ones that do the
-same thing at the same rate, whatever the size. Rampant Growth, Migration
+A card's details popup ends with a collapsible strip of up to twelve
+**similar cards** (scroll with the arrows, click one to open it; collapsing
+it is remembered): cards that do the same thing at the same rate, whatever
+the size. Ties go to the most-played cards (EDHREC rank). Rampant Growth, Migration
 Path and Verdant Confluence all match (2 mana per tapped land), because the
 comparison uses cost per land, battlefield vs hand, tapped, land type and
 repeatable, not the totals (`ramp/similar.py`).
