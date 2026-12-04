@@ -26,6 +26,8 @@ Score maths (for your understanding, you don't compute it):
 Fetch Cost = (cost_override or CMC) + extra_cost - mana back.
 Net to BF = lands_to_battlefield - lands_sacrificed - lands_temporary.
 Weighted lands = Net to BF x 1.5 (+0.25 if Any) + to hand x 1.0 (+0.25 if Any) + temporary (untapped) x 0.1.
+Realistic score = Weighted score / chance, from the practicality rating. Leave `practicality` blank:
+it is suggested from the rules text, and only a person sets it by hand.
 
 ## Conventions (follow these)
 

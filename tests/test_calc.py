@@ -200,5 +200,5 @@ def test_free_cost_leaves_fetch_cost_and_ratios_alone():
 def test_explain_shows_free_cost():
     lines = explain(card(lands_to_hand=1), 0, W)
     assert "Cost used for the score (free cards) = 0.25 / (1 - Fetch Cost) = 0.25" in lines
-    assert lines[-1] == "Weighted score = 0.25 / 1 = 0.250"
+    assert "Weighted score = 0.25 / 1 = 0.250" in lines
     assert not any("free cards" in x for x in explain(card(lands_to_hand=1), 2, W))

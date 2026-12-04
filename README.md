@@ -1,7 +1,8 @@
 # Land Ramp & Draw
 
 Ranks Magic: The Gathering land ramp and land draw cards for Commander by
-how much mana each land costs you. Lower scores are better.
+how much mana each land costs you, and how likely the effect is to happen.
+Lower scores are better.
 
 ## Run
 
@@ -19,10 +20,11 @@ python -m venv .venv
 | `data/cards.csv` | Your judgment calls per card (edit this) |
 | `data/excluded.csv` | Deleted cards and why, so searches don't suggest them again |
 | `data/candidates.csv` | Scryfall search results not yet in `cards.csv` |
-| `config.toml` | Land weights used by the score |
+| `config.toml` | Land weights and rating chances used by the scores |
 | `data/scryfall_cache.json` | Card facts from Scryfall (generated, not committed) |
 | `ramp/model.py` | Card rows: load, validate, save, update, delete |
 | `ramp/calc.py` | The math |
+| `ramp/rating.py` | Suggests a practicality rating from a card's text |
 | `ramp/scryfall.py` | Scryfall lookups and the local cache |
 | `ramp/filters.py` | Color identity matching (Scryfall-style), cost order, land-type tokens |
 | `ramp/draft.py` | Drafts a row from a card's rules text |
@@ -74,6 +76,7 @@ match Scryfall's color comparisons.
 | notes | Your opinion |
 | status | `reviewed`, or `draft` for rows filled in automatically from rules text |
 | category | For drafts: the kind of land effect, guessed from the rules text |
+| practicality | Your rating, 1 (just works) to 10 (almost never). Blank = use the suggestion |
 
 ## Filters and links
 
@@ -87,12 +90,15 @@ The **Review** page steps through draft rows one at a time, most-played first
 (or by score or name). Check the card against its numbers, then **Mark
 reviewed & next**. **Skip** leaves it a draft; **Save** keeps your edits
 without approving. **Show: Needs review** lists the rows flagged in their notes.
+**Show: Ratings to check** lists cards that a suggested rating above 1 is moving
+down; **Confirm rating & next** saves the rating as yours.
 
 ## Card details
 
 Click a card to open its details: the card image (**Flip** for double-faced
-cards), rules text, its **Weighted score** (hover the info icon: lower is
-better), your assumption and notes, price and EDHREC rank.
+cards), rules text, its **Realistic score**, **Weighted score** and
+**Rating** (hover the info icons; on Rating, for the reasons), your assumption
+and notes, price and EDHREC rank.
 
 ## Similar cards
 
@@ -138,5 +144,7 @@ See **[docs/scoring.md](docs/scoring.md)** for the full criteria, formulas
 and worked examples. The app shows the same guide on its
 **How scoring works** page.
 
-In short: Weighted score = Fetch Cost / weighted lands, lower is better.
-Free cards count as 0.25 mana or less, so more lands still ranks better.
+In short: Weighted score = Fetch Cost / weighted lands, and Realistic score =
+Weighted score / the chance the effect happens (from the card's 1-10 rating).
+Lower is better. Free cards count as 0.25 mana or less, so more lands still
+ranks better.

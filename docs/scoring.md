@@ -12,12 +12,17 @@ in `data/cards.csv`.
 
 $$
 \text{Weighted score} = \frac{\text{Fetch Cost}}{\text{Weighted lands}}
+\qquad
+\text{Realistic score} = \frac{\text{Weighted score}}{\text{chance it happens}}
 $$
+
+The table sorts by **Realistic** unless you pick another column.
 
 - **Fetch Cost** (formerly "Net CMC"): the mana you've really spent by the
   time the first land arrives.
 - **Weighted lands**: how many lands you get, with lands on the battlefield
   worth more than lands in hand.
+- **Chance it happens**: from the card's practicality **rating**, 1 to 10.
 
 ## Fetch Cost
 
@@ -281,9 +286,74 @@ other ratios.
 | Caravan Vigil (morbid) | 0 | 1.5 | 0.17 |
 | Land Grant (alternate cost) | 0 | 1.0 | 0.25 |
 
+## Realistic score
+
+The Weighted score assumes the effect happens. Nissa, Who Shakes the World
+gets ten Forests for 5 mana, but only from her ultimate. So each card also has
+a **rating** from 1 (it just works) to 10 (almost never), and each rating is a
+chance:
+
+| Rating | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Chance | 100% | 95% | 85% | 70% | 55% | 45% | 35% | 25% | 15% | 5% |
+
+$$
+\text{Realistic score} = \frac{\text{Weighted score}}{\text{chance}}
+$$
+
+A rating of 1 leaves the score unchanged. The chances are in `config.toml`
+under `[practicality]`.
+
+| Card | Weighted | Rating | Realistic |
+|---|---|---|---|
+| Three Visits | 0.667 | 1 | 0.667 |
+| Land Tax | 0.333 | 2 (95%) | 0.351 |
+| Veteran Explorer | 0.333 | 3 (85%) | 0.392 |
+| Boundless Realms | 0.933 | 4 (70%) | 1.333 |
+| Gilt-Leaf Archdruid | 1.388 | 8 (25%) | 5.551 |
+| Nissa, Who Shakes the World | 0.333 | 10 (5%) | 6.667 |
+
+### Suggested ratings
+
+Unless you set a rating yourself, one is suggested from the rules text of the
+ability that gets the land, and from what the row's variant and assumption say
+is needed. It starts at 1 and adds:
+
+| Condition | Add |
+|---|---|
+| An opponent has more lands than you (with 3 opponents, someone nearly always does) | 0 |
+| Depends on an opponent doing something | +1 |
+| ...something specific (a color, searching), or attacking or damaging you | +2 |
+| Happens on a later turn (upkeep, end step) or a later saga chapter | +1 |
+| Lands are set aside and trickle in over later turns | +2 |
+| A creature has to attack, deal combat damage or take damage | +2 |
+| Something has to die (another creature) | +1 |
+| The card itself, or its creature, has to die or leave | +2 |
+| A creature has to die that same turn (morbid) | +3 |
+| Needs a board built up: a permanent or counters you must have, an amount that depends on your board, another card to set it off | +2 (+3 if it needs 7 or more) |
+| Needs a land in a graveyard (not one the same ability just milled) | +2 |
+| Needs a particular card: a named planeswalker, or the second half of a meld pair (which also gets +1 for the pair having to trigger) | +5 |
+| Tap several untapped permanents | +1 each, up to 7 |
+| Costs 7 or 8 mana / 9 or more | +1 / +2 |
+| Only from a planeswalker ability of -5 or more | rating 10 |
+
+- Each kind of condition counts once (the biggest). A board and a graveyard
+  are the same kind.
+- If a card has several ways to get a land, the easiest one counts
+  ("enters or attacks" needs no attack).
+- Cycled rows ignore the card's other text: cycling is simply something you do.
+- Luck that's already in the land count (a 0.4 top-card chance) isn't rated.
+
+Suggestions come from simple text rules, so some will be wrong. To set your
+own, pick a rating in the editor, or use **Review → Ratings to check**, which
+steps through every card a suggestion above 1 is moving down: **Confirm rating
+& next** saves it as yours. A rating you set is stored in the `practicality`
+column of `data/cards.csv`; blank means "use the suggestion", so improving a
+rule updates every card you haven't set.
+
 ## Other ratios
 
-These ignore the weights:
+These ignore the weights and the rating:
 
 | Column | Formula |
 |---|---|

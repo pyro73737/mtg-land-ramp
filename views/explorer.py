@@ -11,6 +11,7 @@ from ramp.calc import Weights, compute
 from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
                           identity_matches, land_token_groups, land_tokens, main_types)
 from ramp.model import Card
+from ramp.rating import suggest
 from ramp.scryfall import COLOR_ORDER
 from ramp.similar import profile, similar
 from ramp.ui.data import load_data, mtime, refresh_scryfall
@@ -52,9 +53,14 @@ COLUMNS = [
     ("land", "Land", "text", True, "Which lands it can fetch. 'Any' (not just basics) earns the "
                                    "any-land bonus"),
     ("repeatable", "Repeatable", "bool", True, "Can the effect happen more than once?"),
-    ("weighted", "Weighted", "num", True, "Main score: Fetch Cost / weighted lands. Battlefield lands "
-                                          "count more than hand lands, with a bonus for any-land. "
-                                          "Free cards count as 0.25 mana or less. Lower is better"),
+    ("realistic", "Realistic", "num", True, "Main score: Weighted / the chance the effect really "
+                                            "happens (see Rating). Lower is better"),
+    ("rating", "Rating", "count", True, "How practical the effect is: 1 = it just works, 10 = almost "
+                                        "never. Suggested from the rules text unless you set it"),
+    ("weighted", "Weighted", "num", True, "Fetch Cost / weighted lands, as if the effect always "
+                                          "happens. Battlefield lands count more than hand lands, "
+                                          "with a bonus for any-land. Free cards count as 0.25 mana "
+                                          "or less. Lower is better"),
     ("per_land", "Per Land", "num", True, "Fetch Cost / all lands fetched, unweighted. Lower is better"),
     ("per_bf", "Per BF Land", "num", True, "Fetch Cost / net lands on the battlefield "
                                            "(BF = battlefield). Lower is better"),
@@ -109,7 +115,7 @@ def clear_filters() -> None:
         st.query_params.pop(k, None)
     if "table_sort" in st.session_state:  # keep Table / Images as it is
         st.session_state.table_sort = {**st.session_state.table_sort,
-                                       "sort": "weighted", "dir": "asc"}
+                                       "sort": "realistic", "dir": "asc"}
     st.session_state.reset_count += 1
 
 
@@ -119,7 +125,7 @@ edit_mode = sb.toggle("Edit mode", key="edit_mode",
                       help="When on, clicking a card opens an editor that saves to "
                            "data/cards.csv. Leave it off while browsing.")
 sb.button("Clear filters", on_click=clear_filters, icon=":material/filter_alt_off:",
-          width="stretch", help="Reset all filters and sort by Weighted, low to high")
+          width="stretch", help="Reset all filters and sort by Realistic, low to high")
 sb.header("Search")
 query = sb.text_input("Name, rules text or notes", placeholder='e.g. forest, "basic land"',
                       key="q", bind=URL)
@@ -188,6 +194,7 @@ with sb.expander("Weights"):
         temporary=st.number_input("Temporary land", value=defaults.temporary, step=0.05,
                                   help="Untapped land that leaves by end of turn (one turn "
                                        "of mana), e.g. Will Riker"),
+        chance=defaults.chance,  # tune in config.toml
     )
 
 with sb.expander("Scryfall data"):
@@ -202,7 +209,7 @@ by_id = {c.row_id: c for c in cards}
 rows = []
 for c in cards:
     i = info.get(c.scryfall_key)
-    m = compute(c, i.cmc if i else None, weights)
+    m = compute(c, i.cmc if i else None, weights, suggest(c, i).rating)
     ident = i.identity if i else "?"
     text = " ".join([c.name, c.variant, i.type_line if i else "", i.oracle_text if i else "",
                      c.notes, c.assumption, c.land_filter]).lower()
@@ -256,6 +263,8 @@ for c in cards:
         "to_hand": c.lands_to_hand or None,
         "land": c.land_filter,
         "repeatable": c.repeatable,
+        "realistic": clean(m.realistic),
+        "rating": None if m.weighted is None else m.rating,
         "weighted": clean(m.weighted),
         "per_land": clean(m.per_fetched),
         "per_bf": clean(m.per_battlefield),
@@ -328,7 +337,7 @@ def column_widths(csv_mtime: float, cache_mtime: float) -> dict[str, int]:
     return text_widths(sample, col_defs)
 
 
-DEFAULT_SORT = {"sort": "weighted", "dir": "asc", "view": "table"}
+DEFAULT_SORT = {"sort": "realistic", "dir": "asc", "view": "table"}
 SORT_CHOICES = {"sort": [k for k, *_ in COLUMNS], "dir": ["asc", "desc"],
                 "view": ["table", "images"]}
 
@@ -443,16 +452,25 @@ def card_details(c: Card, i) -> None:
         if i:
             st.markdown(f"`{i.mana_cost}` · {i.type_line}" if i.mana_cost else i.type_line)
             st.text(i.oracle_text)
-        m = compute(c, i.cmc if i else None, weights)
+        suggestion = suggest(c, i)
+        m = compute(c, i.cmc if i else None, weights, suggestion.rating)
         if not c.scored:
-            score = "not scored"
+            score = realistic = "not scored"
         elif m.weighted is None:
-            score = "no net land"
+            score = realistic = "no net land"
         else:
-            score = f"{m.weighted:.2f}"
+            score, realistic = f"{m.weighted:.2f}", f"{m.realistic:.2f}"
+        st.markdown(f"**Realistic score:** {realistic}",
+                    help="Weighted score divided by the chance the effect really happens. "
+                         "Lower is better.")
         st.markdown(f"**Weighted score:** {score}",
                     help="Mana spent per land, weighted by where the land goes. "
                          "Lower is better.")
+        if m.weighted is not None:
+            chance = weights.chance[m.rating - 1]
+            why = ("Set by you. Suggested: " + f"{suggestion.rating} ({suggestion.why()})"
+                   if c.practicality is not None else "Suggested: " + suggestion.why())
+            st.markdown(f"**Rating:** {m.rating} of 10 ({chance:.0%} chance)", help=why)
         if c.assumption:
             st.markdown(f"**Assumption:** {c.assumption}")
         if c.notes:

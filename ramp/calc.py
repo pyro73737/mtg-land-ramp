@@ -7,6 +7,9 @@ sacrifice, so Harrow scores 1 land, not 2.
 
 The weighted score never divides less than FREE_COST: a free card would
 otherwise score 0 however many lands it got.
+
+The realistic score divides the weighted score by the chance the effect really
+happens, given by the card's practicality rating (see ramp/rating.py).
 """
 from __future__ import annotations
 
@@ -20,6 +23,9 @@ from .model import Card
 # with mana back: 0.25 / (1 - Fetch Cost), so -1 counts as half of free.
 FREE_COST = 0.25
 
+# Chance the land effect happens for ratings 1 to 10 (1 = it just works).
+CHANCE = (1.0, 0.95, 0.85, 0.70, 0.55, 0.45, 0.35, 0.25, 0.15, 0.05)
+
 
 @dataclass(frozen=True)
 class Weights:
@@ -28,12 +34,20 @@ class Weights:
     untapped_bonus: float = 0.0  # untapped already counts via Fetch Cost (mana back)
     any_land_bonus: float = 0.25
     temporary: float = 0.1  # untapped land that's gone by end of turn
+    chance: tuple[float, ...] = CHANCE  # by practicality rating, 1 to 10
 
     @classmethod
     def load(cls, path: str | Path) -> "Weights":
         with open(path, "rb") as f:
-            data = tomllib.load(f).get("weights", {})
-        return cls(**{k: float(v) for k, v in data.items()})
+            data = tomllib.load(f)
+        values = {k: float(v) for k, v in data.get("weights", {}).items()}
+        percent = data.get("practicality", {}).get("chance")
+        if percent is not None:
+            if len(percent) != len(CHANCE) or not all(0 < p <= 100 for p in percent):
+                raise ValueError(f"{path}: [practicality] chance needs {len(CHANCE)} "
+                                 "percentages above 0 and at most 100")
+            values["chance"] = tuple(p / 100 for p in percent)
+        return cls(**values)
 
 
 @dataclass(frozen=True)
@@ -44,6 +58,8 @@ class Metrics:
     per_fetched: float | None      # Fetch Cost / all lands fetched
     weighted_lands: float | None   # sum of lands x weight
     weighted: float | None         # score_cost(Fetch Cost) / weighted_lands
+    rating: int = 1                # practicality, 1 (just works) to 10
+    realistic: float | None = None  # weighted / chance(rating)
 
 
 def net_cmc(card: Card, cmc: float | None) -> float | None:
@@ -87,18 +103,24 @@ def _ratio(num: float | None, den: float) -> float | None:
     return num / den
 
 
-def compute(card: Card, cmc: float | None, w: Weights) -> Metrics:
+def compute(card: Card, cmc: float | None, w: Weights, suggested: int = 1) -> Metrics:
+    """All the numbers for one row. `suggested` is the practicality rating to
+    use when the card doesn't set its own."""
     net = net_cmc(card, cmc)
+    rating = card.practicality if card.practicality is not None else suggested
     if not card.scored:
-        return Metrics(net, None, None, None, None, None)
+        return Metrics(net, None, None, None, None, None, rating)
     wl = weighted_lands(card, w)
+    weighted = _ratio(score_cost(net), wl)
     return Metrics(
         net_cmc=net,
         per_battlefield=_ratio(net, card.net_lands_to_battlefield),
         per_hand=_ratio(net, card.lands_to_hand),
         per_fetched=_ratio(net, card.lands_fetched),
         weighted_lands=wl,
-        weighted=_ratio(score_cost(net), wl),
+        weighted=weighted,
+        rating=rating,
+        realistic=None if weighted is None else weighted / w.chance[rating - 1],
     )
 
 
@@ -106,7 +128,7 @@ def _fmt(x: float) -> str:
     return f"{x:g}"
 
 
-def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
+def explain(card: Card, cmc: float | None, w: Weights, suggested: int = 1) -> list[str]:
     """Human-readable breakdown of how the numbers were reached."""
     lines: list[str] = []
     net = net_cmc(card, cmc)
@@ -151,7 +173,7 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
         parts.append(f"{_fmt(card.lands_to_hand)} to hand x {_fmt(hand_weight(card, w))}")
     wl = weighted_lands(card, w)
     lines.append(f"Weighted lands = {' + '.join(parts) or '0'} = {_fmt(wl)}")
-    m = compute(card, cmc, w)
+    m = compute(card, cmc, w, suggested)
     if m.weighted is not None:
         cost = score_cost(net)
         if cost != net:
@@ -159,6 +181,11 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
                    else f"the minimum, {_fmt(FREE_COST)}")
             lines.append(f"Cost used for the score (free cards) = {how}")
         lines.append(f"Weighted score = {_fmt(cost)} / {_fmt(wl)} = {m.weighted:.3f}")
+        chance = w.chance[m.rating - 1]
+        source = "set by you" if card.practicality is not None else "suggested"
+        lines.append(f"Rating {m.rating} ({source}) = {_fmt(chance * 100)}% chance it happens")
+        lines.append(f"Realistic score = {m.weighted:.3f} / {_fmt(chance * 100)}% "
+                     f"= {m.realistic:.3f}")
     elif wl <= 0:
         lines.append("No score: no lands are kept and none make mana before leaving")
     return lines

@@ -7,7 +7,7 @@ from streamlit.testing.v1 import AppTest
 
 from ramp.calc import Weights
 from ramp.model import DRAFT, REVIEWED, Card, load_cards, save_cards
-from ramp.review import BEST_SCORE, BY_NAME, FLAGGED, position, queue
+from ramp.review import BEST_SCORE, BY_NAME, FLAGGED, RATINGS, position, queue
 from ramp.scryfall import Cache, CardInfo
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -131,3 +131,17 @@ def test_skip_leaves_the_card_a_draft(app_copy):
     next(b for b in at.button if b.label == "Skip").click().run()
     assert at.session_state.review_current == "Bravo|"
     assert all(c.is_draft for c in load_cards(app_copy / "data" / "cards.csv"))
+
+
+def test_confirm_rating_saves_the_suggestion_and_leaves_status(app_copy):
+    cache = Cache(app_copy / "data" / "scryfall_cache.json")
+    cache.cards["tst/2"] = info("Bravo", 20, text="At the beginning of your upkeep, search "
+                                "your library for a basic land card, put it into your hand.")
+    cache.save()
+    at = run(app_copy, page="views/review.py", show=RATINGS)
+    assert at.session_state.review_current == "Bravo|"
+    next(b for b in at.button if b.label == "Confirm rating & next").click().run()
+    assert not at.exception
+    saved = {c.name: (c.practicality, c.status) for c in load_cards(app_copy / "data" / "cards.csv")}
+    assert saved == {"Alpha": (None, DRAFT), "Bravo": (2, DRAFT)}
+    assert any("Nothing to review" in m.value for m in at.success)

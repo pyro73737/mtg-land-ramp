@@ -1,4 +1,4 @@
-"""Review page: step through draft rows one at a time and check their numbers."""
+"""Review page: step through draft rows (or suggested ratings) one at a time."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 import streamlit as st
 
 from ramp.calc import Weights
-from ramp.review import DRAFTS, MOST_PLAYED, ORDERS, SCOPES, position, queue
+from ramp.review import DRAFTS, MOST_PLAYED, ORDERS, RATINGS, SCOPES, position, queue
 from ramp.ui.data import load_data
 from ramp.ui.editor import card_editor, card_image
 
@@ -33,7 +33,9 @@ sb = st.sidebar
 sb.header("Review queue")
 scope = sb.radio("Show", SCOPES, key="show", bind=URL, on_change=restart,
                  help=f"**{DRAFTS}**: rows not reviewed yet. **Needs review**: rows whose "
-                      "notes or assumption say so, reviewed or not.")
+                      "notes or assumption say so, reviewed or not. "
+                      f"**{RATINGS}**: cards a suggested rating above 1 is moving down, "
+                      "until you confirm or change it.")
 order = sb.radio("Order", ORDERS, key="order", bind=URL, on_change=restart,
                  help=f"**{MOST_PLAYED}** uses EDHREC rank, so the cards you're most likely "
                       "to care about come first.")
@@ -89,4 +91,5 @@ if i:
 with right:
     card_editor(card, i, cards=cards, weights=weights, cards_csv=CARDS_CSV,
                 excluded_csv=EXCLUDED_CSV, actions=actions,
-                approve_label="Mark reviewed & next", on_approve=lambda: go(1))
+                approve_label="Mark reviewed & next", on_approve=lambda: go(1),
+                confirm_rating=scope == RATINGS)

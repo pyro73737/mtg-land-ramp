@@ -13,8 +13,10 @@ COLUMNS = [
     "name", "variant", "set", "collector_number", "cost_override",
     "extra_cost", "extra_cost_note", "mana_refund", "lands_to_battlefield",
     "lands_sacrificed", "lands_temporary", "enters_tapped", "lands_to_hand", "land_filter",
-    "repeatable", "scored", "assumption", "notes", "status", "category",
+    "repeatable", "scored", "assumption", "notes", "status", "category", "practicality",
 ]
+# Columns added later; a CSV without them still loads (as blank).
+OPTIONAL_COLUMNS = {"practicality"}
 REVIEWED = "reviewed"
 DRAFT = "draft"  # auto-drafted from rules text, not checked by a person yet
 
@@ -41,6 +43,7 @@ class Card:
     notes: str = ""
     status: str = REVIEWED
     category: str = ""
+    practicality: int | None = None     # 1 (just works) to 10; None = use the suggestion
 
     @property
     def is_draft(self) -> bool:
@@ -112,6 +115,16 @@ def _num(value: str, field: str, line: int, *, default: float | None = 0.0) -> f
         raise ValueError(f"cards.csv line {line}: {field} must be a number, got {value!r}") from None
 
 
+def _rating(value: str, line: int) -> int | None:
+    v = value.strip()
+    if not v:
+        return None
+    if v.isdigit() and 1 <= int(v) <= 10:
+        return int(v)
+    raise ValueError(f"cards.csv line {line}: practicality must be a whole number from 1 to 10 "
+                     f"or blank, got {value!r}")
+
+
 def _fmt_num(x: float | None) -> str:
     return "" if x is None else f"{x:g}"
 
@@ -134,6 +147,7 @@ def to_row(c: Card) -> dict[str, str]:
         "land_filter": c.land_filter, "repeatable": _fmt_bool(c.repeatable),
         "scored": _fmt_bool(c.scored), "assumption": c.assumption, "notes": c.notes,
         "status": c.status, "category": c.category,
+        "practicality": "" if c.practicality is None else str(c.practicality),
     }
 
 
@@ -175,6 +189,11 @@ def delete_card(path: str | Path, row_id: str) -> Card:
 
 def append_cards(path: str | Path, cards: list[Card]) -> None:
     """Add rows to the end of cards.csv, leaving existing rows untouched."""
+    with open(path, newline="", encoding="utf-8") as f:
+        header = next(csv.reader(f), [])
+    if header != COLUMNS:  # an older file: rewrite it so the new rows line up
+        save_cards(path, load_cards(path) + list(cards))
+        return
     with open(path, "a", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         w.writerows(to_row(c) for c in cards)
@@ -185,7 +204,7 @@ def load_cards(path: str | Path) -> list[Card]:
     seen: set[str] = set()
     with open(path, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
-        missing = set(COLUMNS) - set(reader.fieldnames or [])
+        missing = set(COLUMNS) - OPTIONAL_COLUMNS - set(reader.fieldnames or [])
         if missing:
             raise ValueError(f"cards.csv is missing columns: {sorted(missing)}")
         for line, row in enumerate(reader, start=2):
@@ -212,6 +231,7 @@ def load_cards(path: str | Path) -> list[Card]:
                 notes=row["notes"].strip(),
                 status=row["status"].strip().lower() or REVIEWED,
                 category=row["category"].strip(),
+                practicality=_rating(row.get("practicality") or "", line),
             )
             if card.status not in (REVIEWED, DRAFT):
                 raise ValueError(f"cards.csv line {line}: status must be "

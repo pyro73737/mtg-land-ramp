@@ -11,6 +11,7 @@ from ..calc import Weights, explain
 from ..excluded import add_excluded
 from ..filters import land_token_groups, land_tokens
 from ..model import DRAFT, REVIEWED, Card, delete_card, load_cards, update_card
+from ..rating import HIGHEST, LOWEST, suggest
 
 
 def _flip(face_key: str) -> None:
@@ -39,11 +40,13 @@ def _forget(row_id: str) -> None:
 def card_editor(c: Card, i, *, cards: list[Card], weights: Weights, cards_csv: Path,
                 excluded_csv: Path, actions=None,
                 approve_label: str = "Save & mark reviewed",
-                on_approve: Callable[[], None] | None = None) -> None:
+                on_approve: Callable[[], None] | None = None,
+                confirm_rating: bool = False) -> None:
     """Edit one row of cards.csv. Changes preview live and only save on a button.
 
     `actions` is an optional container (placed above the editor) for the Save
-    buttons; without it they sit under the preview.
+    buttons; without it they sit under the preview. With `confirm_rating` the
+    main button saves the rating shown (suggested or picked) as yours.
     """
     def key(field: str) -> str:
         return f"ed_{field}_{c.row_id}"
@@ -143,8 +146,18 @@ def card_editor(c: Card, i, *, cards: list[Card], weights: Weights, cards_csv: P
     assumption = st.text_input("Assumption", c.assumption, key=key("assumption"))
     notes = st.text_area("Notes", c.notes, key=key("notes"), height=68)
 
+    st.markdown("###### Rating")
+    picked_rating = st.selectbox(
+        "How practical is it?", [None, *range(LOWEST, HIGHEST + 1)],
+        index=0 if c.practicality is None else c.practicality - LOWEST + 1,
+        format_func=lambda r: "Use the suggestion" if r is None else str(r),
+        key=key("rating"),
+        help="1 = it just works, 10 = almost never. Each rating is a chance the effect "
+             "happens: " + ", ".join(f"{n} = {p:.0%}" for n, p in enumerate(weights.chance, 1)))
+    rating_note = st.empty()  # filled once the suggestion for these numbers is known
+
     new = replace(
-        c, cost_override=cost_override, extra_cost=extra_cost or 0.0,
+        c, practicality=picked_rating, cost_override=cost_override, extra_cost=extra_cost or 0.0,
         extra_cost_note=extra_cost_note.strip(), mana_refund=mana_refund,
         lands_to_battlefield=to_bf or 0.0, lands_sacrificed=sacrificed or 0.0,
         lands_temporary=temporary or 0.0,
@@ -153,8 +166,11 @@ def card_editor(c: Card, i, *, cards: list[Card], weights: Weights, cards_csv: P
         repeatable=repeatable, scored=scored, assumption=assumption.strip(),
         notes=notes.strip())
 
+    suggestion = suggest(new, i)
+    rating_note.caption(f"Suggested: **{suggestion.rating}** ({suggestion.why()})")
+
     st.markdown("###### Preview")
-    for line in explain(new, cmc, weights):
+    for line in explain(new, cmc, weights, suggestion.rating):
         st.markdown(f"- {line}")
     problem = None
     if not land_filter:
@@ -170,8 +186,12 @@ def card_editor(c: Card, i, *, cards: list[Card], weights: Weights, cards_csv: P
     above = actions is not None
     row = actions if above else st.container(horizontal=True)
     with row:
-        approve = False
-        if c.is_draft and above:  # reviewing: approving is the main action
+        approve = confirm = False
+        if confirm_rating:
+            confirm = st.button("Confirm rating & next", type="primary",
+                                disabled=bool(problem), key=key("confirm"),
+                                icon=":material/check:")
+        elif c.is_draft and above:  # reviewing: approving is the main action
             approve = st.button(approve_label, type="primary", disabled=bool(problem),
                                 key=key("approve"), icon=":material/check:")
         save = st.button("Save", type="secondary" if above else "primary",
@@ -187,11 +207,15 @@ def card_editor(c: Card, i, *, cards: list[Card], weights: Weights, cards_csv: P
             st.caption(f":red[{problem}]")
     if approve:
         new, save = replace(new, status=REVIEWED), True
+    if confirm:
+        rating = suggestion.rating if picked_rating is None else picked_rating
+        new, save = replace(new, practicality=rating), True
     if save and not problem:
         update_card(cards_csv, c.row_id, new)
         _forget(c.row_id)
-        st.session_state.saved_msg = f"Saved {title}" + (" as reviewed" if approve else "")
-        if approve and on_approve:
+        st.session_state.saved_msg = f"Saved {title}" + (
+            " as reviewed" if approve else f" with rating {new.practicality}" if confirm else "")
+        if (approve or confirm) and on_approve:
             on_approve()
         st.rerun()
 
