@@ -2,8 +2,10 @@
 
 This is a best-effort reader for the common wordings ("Search your library
 for up to two basic land cards, put them onto the battlefield tapped").
-Every row it makes is marked status=draft so a person can check it. When it
-can't read the effect confidently, the row is unscored and says why.
+Rows are marked status=draft so a person can check them. The exception is the
+two kinds with nothing to judge, because they never net a land: plain fetch
+lands and extra land drops. Those come out reviewed. When it can't read the
+effect confidently, the row is unscored and says why.
 """
 from __future__ import annotations
 
@@ -12,13 +14,42 @@ from dataclasses import replace
 
 from .candidates import (BOTH, EXTRA_DROPS, FETCH_LAND, LANDCYCLING, OTHER, RECURSION,
                          REMOVAL, TO_BATTLEFIELD, TO_HAND, categorize_text)
-from .model import DRAFT, Card
+from .model import DRAFT, REVIEWED, Card
 from .scryfall import CardInfo
 
 NUMBERS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
 LAND_TYPES = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
 SEARCH = re.compile(r"search(?:es)? (?:your|their|his or her) library for ([^.]*)", re.I)
 UNREAD = "Couldn't read the effect automatically; fill in by hand"
+FETCH_NO_NET = "Fetch land: gets a land and sacrifices itself, so no net land (fixing, not ramp)"
+DROP_NO_NET = "Extra land drop / puts a land from your hand: no net land from this card"
+DROP_CHECK = "Extra land drops, but the text may also get you a land; fill in by hand"
+
+# Wordings that get you a land of your own. An extra-land-drop card with any of
+# these needs a person to look at it.
+GAINS_LAND = [re.compile(p, re.I) for p in (
+    r"search(?:es)? (?:your|their) library for [^.]*\b(?:land|plains|island|swamp|mountain|forest"
+    r"|gate|desert|cave|town)",
+    r"\bexplores?\b",
+    r"\btakes? the initiative",
+    r"if (?:it'?s|that card is) a land(?: card)?, (?:you may )?put",
+    r"\bland cards? (?:from among them|revealed)",
+    r"\bland cards?\b[^.]*\binto your hand",
+    r"\b(?:return|put)s?\b[^.]*\bland cards?\b[^.]*\bgraveyards?\b",
+    r"\bland (?:creature )?tokens?\b",
+    r"\bgain control of [^.]*\blands?\b",
+)]
+
+
+def may_gain_land(text: str) -> bool:
+    return any(p.search(text) for p in GAINS_LAND)
+
+
+def _sacrifices_itself_on_a_trigger(info: CardInfo) -> bool:
+    """'When this land enters, sacrifice it' or 'When X is put into a graveyard'."""
+    me = rf"(?:this land|{re.escape(info.name.split(' //')[0])})"
+    return bool(re.search(rf"when {me} (?:enters(?: the battlefield)?, sacrifice it"
+                          r"|is put into a graveyard)", info.oracle_text, re.I))
 
 
 def mana_value(cost: str) -> float:
@@ -220,8 +251,12 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
     if lc:
         return replace(lc, set_code=info.set, collector_number=info.collector_number,
                        status=DRAFT, category=LANDCYCLING)
-    if category in (EXTRA_DROPS, RECURSION, REMOVAL, OTHER):
-        why = {EXTRA_DROPS: "Extra land drops", RECURSION: "Returns lands from the graveyard",
+    if category == EXTRA_DROPS:
+        if may_gain_land(info.oracle_text):
+            return replace(base, scored=False, assumption=DROP_CHECK)
+        return replace(base, status=REVIEWED, assumption=DROP_NO_NET)  # nothing to judge
+    if category in (RECURSION, REMOVAL, OTHER):
+        why = {RECURSION: "Returns lands from the graveyard",
                REMOVAL: "Gives the target's controller a land", OTHER: UNREAD}[category]
         return replace(base, scored=False, assumption=why)
 
@@ -293,6 +328,7 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
         k = NUMBERS[repeat.group(1).lower()]
         to_bf, to_hand = to_bf * k, to_hand * k
         early_assumptions.append(f"Chooses the land mode all {k} times")
+    land_sacrificed_itself = False
     if from_hand:
         pass  # no activation cost on top: it replaces the casting cost
     elif cost_part:
@@ -304,11 +340,10 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
                              + ")", cost_part, re.I)
         if re.search(r"sacrifice an? (?:untapped )?land", cost_part, re.I):
             sacrificed += 1
-        if is_land:
-            extra += 1
-            notes.append("1 land drop")
-            if self_sac:
-                sacrificed += 1
+        if is_land and self_sac:
+            # The land is lost, but playing it was just your normal land drop.
+            sacrificed += 1
+            land_sacrificed_itself = True
         repeatable = not self_sac
     elif low.startswith(("at the beginning", "whenever")):
         repeatable = True
@@ -347,11 +382,28 @@ def draft_card(info: CardInfo, category: str | None = None) -> Card:
     # A land that sacrifices or loses itself to fetch one land just replaces itself.
     if is_land and to_bf + to_hand <= 1 and re.search(
             r"sacrifice (it|this)|is put into a graveyard", info.oracle_text, re.I):
+        plain = ((land_sacrificed_itself or _sacrifices_itself_on_a_trigger(info))
+                 and to_bf == 1 and not to_hand and not temporary
+                 # Ghost Quarter and friends also hand someone else a land.
+                 and not re.search(r"controller|each player", low))
+        if plain:
+            return replace(
+                base, category=FETCH_LAND, status=REVIEWED, extra_cost=extra,
+                extra_cost_note=" + ".join(notes), mana_refund=None if tapped else 0.0,
+                lands_to_battlefield=1.0, lands_sacrificed=1.0, enters_tapped=tapped,
+                land_filter=land_filter(phrase), assumption=FETCH_NO_NET)
         return replace(base, category=FETCH_LAND, scored=False,
                        assumption="Replaces itself (no net land)")
-    if is_land and not cost_part:
+    # Only a land that goes back to your hand costs a second land drop (Thawing
+    # Glaciers); otherwise playing it was the land drop you'd make anyway.
+    name = re.escape(info.name.split(" //")[0])
+    if is_land and re.search(rf"return (this land|{name}) to (its owner's|your) hand",
+                             info.oracle_text, re.I):
         extra += 1
-        notes.append("1 land drop")
+        notes.append("1 land drop to replay it")
+    if land_sacrificed_itself and to_bf and tapped is False and refund is None:
+        # One untapped land only replaces the mana your land drop would have given.
+        refund = to_bf - temporary - sacrificed
     if re.search(r"opponent controls more lands|controls more lands than you", info.oracle_text,
                  re.I):
         assumptions.append("Only if an opponent controls more lands")

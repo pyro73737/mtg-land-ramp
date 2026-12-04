@@ -4,6 +4,9 @@ Fetch Cost = (cost_override or the card's CMC) + extra_cost - mana refund.
 The refund is mana you get back right away, by default one per land that
 enters untapped (Harrow: 3 - 2 = 1). Lands are counted net of any you
 sacrifice, so Harrow scores 1 land, not 2.
+
+The weighted score never divides less than FREE_COST: a free card would
+otherwise score 0 however many lands it got.
 """
 from __future__ import annotations
 
@@ -12,6 +15,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .model import Card
+
+# Lowest cost the weighted score uses. At 0 mana or less it shrinks further
+# with mana back: 0.25 / (1 - Fetch Cost), so -1 counts as half of free.
+FREE_COST = 0.25
 
 
 @dataclass(frozen=True)
@@ -36,7 +43,7 @@ class Metrics:
     per_hand: float | None         # Fetch Cost / lands to hand
     per_fetched: float | None      # Fetch Cost / all lands fetched
     weighted_lands: float | None   # sum of lands x weight
-    weighted: float | None         # Fetch Cost / weighted_lands
+    weighted: float | None         # score_cost(Fetch Cost) / weighted_lands
 
 
 def net_cmc(card: Card, cmc: float | None) -> float | None:
@@ -44,6 +51,15 @@ def net_cmc(card: Card, cmc: float | None) -> float | None:
     if base is None:
         return None
     return base + card.extra_cost - card.refund
+
+
+def score_cost(net: float | None) -> float | None:
+    """The cost the weighted score divides: Fetch Cost, except for free cards."""
+    if net is None:
+        return None
+    if net <= 0:
+        return FREE_COST / (1 - net)
+    return max(net, FREE_COST)
 
 
 def battlefield_weight(card: Card, w: Weights) -> float:
@@ -82,7 +98,7 @@ def compute(card: Card, cmc: float | None, w: Weights) -> Metrics:
         per_hand=_ratio(net, card.lands_to_hand),
         per_fetched=_ratio(net, card.lands_fetched),
         weighted_lands=wl,
-        weighted=_ratio(net, wl),
+        weighted=_ratio(score_cost(net), wl),
     )
 
 
@@ -137,7 +153,12 @@ def explain(card: Card, cmc: float | None, w: Weights) -> list[str]:
     lines.append(f"Weighted lands = {' + '.join(parts) or '0'} = {_fmt(wl)}")
     m = compute(card, cmc, w)
     if m.weighted is not None:
-        lines.append(f"Weighted score = {_fmt(net)} / {_fmt(wl)} = {m.weighted:.3f}")
+        cost = score_cost(net)
+        if cost != net:
+            how = (f"{_fmt(FREE_COST)} / (1 - Fetch Cost) = {_fmt(cost)}" if net <= 0
+                   else f"the minimum, {_fmt(FREE_COST)}")
+            lines.append(f"Cost used for the score (free cards) = {how}")
+        lines.append(f"Weighted score = {_fmt(cost)} / {_fmt(wl)} = {m.weighted:.3f}")
     elif wl <= 0:
         lines.append("No score: no lands are kept and none make mana before leaving")
     return lines

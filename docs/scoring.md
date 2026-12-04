@@ -51,9 +51,15 @@ Anything else you must pay before the first land arrives:
 | Activated ability | Weathered Wayfarer: {1}, {T} | +1 |
 | Equip | Explorer's Scope: Equip {1} | +1 |
 | Kicker | Grow from the Ashes: Kicker {2} | +2 |
-| Your land drop (lands that fetch) | Thawing Glaciers: {1} + replaying it | +2 |
+| A second land drop (a land that returns to your hand) | Thawing Glaciers: {1} + replaying it | +2 |
 | Losing your own creatures | Settle the Wreckage on your 3 attackers | +1 each |
 | Casting another spell | Karametra: assumed 2-mana creature | +2 |
+
+**Playing a land card costs nothing extra.** It uses the land drop you'd
+make anyway. A land that sacrifices itself already pays by counting as a lost
+land, so charging the drop too would hit it twice. Only a land that returns to
+your hand (Thawing Glaciers, Maze's End) charges one, because replaying it
+uses another drop.
 
 Only the **first** land counts. Cards that get cheaper per land with more
 activations (Explorer's Scope, Weathered Wayfarer) are still scored on their
@@ -71,6 +77,10 @@ Mana you get back **right away**, so it's available that turn:
   (Suspend) and Into the Wilds put their land in on a later turn than you
   paid, so the refund is 0. Terramorph's rebound copy is free, so only the
   first land refunds (1).
+- **Fetch lands give nothing back.** The untapped land Polluted Delta finds
+  only replaces the mana your land drop would have given you, so mana back is
+  0. A land that sacrifices itself for two untapped lands gets 1 back, for
+  the extra one.
 
 Leave `mana_refund` blank to use the default (one per untapped land); fill it
 in only for exceptions like the ones above.
@@ -85,7 +95,8 @@ in only for exceptions like the ones above.
 | Search for Tomorrow (Suspend) | 1 (land comes turns later) | 1 |
 | Harrow | 3 − 2 untapped lands | 1 |
 | Explorer's Scope | 1 + 1 equip | 2 |
-| Thawing Glaciers | 0 + 1 activation + 1 land drop | 2 |
+| Thawing Glaciers | 0 + 1 activation + 1 land drop to replay it | 2 |
+| Myriad Landscape | 0 + 2 activation (it sacrifices itself) | 2 |
 | Weathered Wayfarer | 1 + 1 activation | 2 |
 | Growth Spasm | 3 − 1 Spawn token | 2 |
 | Cultivate | 3 (battlefield land enters tapped) | 3 |
@@ -149,8 +160,7 @@ enter untapped are worth the small **temporary** weight (below); tapped ones
 are worth nothing, because they leave before making mana.
 
 Lands that sacrifice **themselves** (Myriad Landscape, Blighted Woodland)
-fetch 2 and sacrifice 1 (net 1), and their land drop is counted as an extra
-cost.
+fetch 2 and sacrifice 1 (net 1). Their only extra cost is the activation.
 
 ### Fractional lands
 
@@ -251,6 +261,26 @@ app's sidebar under **Weights**; that only changes your current session.
 | Explorer's Scope | 2 | 0.4 × 1.5 = 0.6 | 3.33 |
 | Will Riker, First in the Field | 4 | 2 temporary × 0.1 = 0.2 | 20.0 |
 
+### Free cards
+
+A card with a Fetch Cost of 0 would score 0 however many lands it got, so the
+Weighted score uses a small cost instead:
+
+$$
+\text{Cost used} = \frac{0.25}{1 - \text{Fetch Cost}} \qquad (\text{when Fetch Cost} \le 0)
+$$
+
+Free counts as 0.25 mana. A card that gives mana back beyond free counts as
+less (−1 counts as 0.125). Any cost between 0 and 0.25 counts as 0.25. Cards
+costing 0.25 or more are unaffected, and so are the Fetch Cost column and the
+other ratios.
+
+| Card | Fetch Cost | Weighted lands | Score |
+|---|---|---|---|
+| Flare of Cultivation (alternate cost) | 0 | 2.5 | 0.10 |
+| Caravan Vigil (morbid) | 0 | 1.5 | 0.17 |
+| Land Grant (alternate cost) | 0 | 1.0 | 0.25 |
+
 ## Other ratios
 
 These ignore the weights:
@@ -271,7 +301,7 @@ Blank values always sort to the bottom.
   One-shot spells and enter-the-battlefield effects are not repeatable.
 - **Scored**: `false` for cards still waiting on a decision (for example
   planeswalkers whose only land effect is their ultimate; see
-  `docs/review_queue.md`). They're hidden unless you tick **Show unscored**.
+  `docs/review_queue.md`). They're shown by default; untick **Show unscored cards** to hide them.
   Fetch lands and extra land drops are *scored* with no net land (above).
 - **Variant**: a second row for the same card used a different way, e.g.
   Search for Tomorrow (Suspend) and (Hard cast), or Fertilid (1 land) and
@@ -286,22 +316,26 @@ the rules text, using the same rules as above:
 - "Search your library for…" effects: land count, battlefield or hand,
   tapped or untapped, basic or any.
 - Activated abilities and equip: the mana in the cost is an extra cost; a
-  land card also counts 1 land drop.
+  land that returns to your hand also counts 1 land drop to replay it.
 - "Sacrifice a land" counts as a lost land (Net to BF).
 - Lands that arrive from a later trigger (dies, upkeep, attacks) give no
   mana back.
 - Dig effects use the chance of a land (see *Top of the library* above):
   0.4 for the top card, 0.67 if it scries first, N ÷ 3 (capped) for the top N,
   and 1 for "reveal until a land". Land = Random.
-- Cards whose count depends on X or the board, extra land drops, land
-  recursion, removal and fetch lands are left **unscored** with a note
-  saying why. Fill them in by hand using the rules above (fetch lands and
-  extra land drops become scored with no net land; recursion is scored
-  normally; removal that helps an opponent gets deleted).
+- **Fetch lands and extra land drops skip review.** They never net a land,
+  so there's nothing to judge: they're added as reviewed, with a blank
+  Weighted score. An extra-land-drop card whose text may also get you a land
+  (it explores, searches, or digs for one) stays a draft, as does a fetch
+  land that hands another player a land.
+- Cards whose count depends on X or the board, land recursion and removal
+  are left **unscored** with a note saying why. Fill them in by hand using
+  the rules above (recursion is scored normally; removal that helps an
+  opponent gets deleted).
 
 Checked against the hand-reviewed cards, drafts match the reviewed score
 about 87% of the time. The misses are judgment calls (expected values,
-modal spells, rebound). To approve a draft, turn on **Edit mode** in the
+modal spells, rebound). To approve drafts, use the **Review** page, or turn on **Edit mode** in the
 explorer's sidebar, click the card, fix the numbers (the score previews as
 you type) and press **Save & mark reviewed**. You can also edit
 `data/cards.csv` directly and set `status` to `reviewed`. The

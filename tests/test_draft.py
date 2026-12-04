@@ -1,7 +1,8 @@
 import pytest
 
+from ramp.calc import Weights, compute
 from ramp.draft import draft_card, land_filter, mana_value
-from ramp.model import DRAFT
+from ramp.model import DRAFT, REVIEWED
 from ramp.scryfall import CardInfo
 
 
@@ -51,19 +52,76 @@ def test_activated_ability_with_self_sacrifice():
     assert c.extra_cost == 2 and not c.repeatable
 
 
-def test_land_that_fetches_two_counts_land_drop():
+def test_self_sacrificing_land_pays_no_land_drop():
     c = draft_card(info("Myriad Landscape", "{2}, {T}, Sacrifice this land: Search your library "
                         "for up to two basic land cards that share a land type, put them onto the "
                         "battlefield tapped, then shuffle.", "Land", cmc=0))
-    assert (c.lands_to_battlefield, c.lands_sacrificed, c.extra_cost) == (2, 1, 3)
-    assert c.scored
+    assert (c.lands_to_battlefield, c.lands_sacrificed, c.extra_cost) == (2, 1, 2)
+    assert c.scored and "land drop" not in c.extra_cost_note
 
 
-def test_fetch_land_is_unscored():
-    c = draft_card(info("Evolving Wilds", "{T}, Sacrifice this land: Search your library for a "
-                        "basic land card, put it onto the battlefield tapped, then shuffle.",
+def test_self_sacrificing_land_gets_mana_back_only_for_the_extra_land():
+    c = draft_card(info("Open Vista", "{2}, {T}, Sacrifice this land: Search your library for up "
+                        "to two basic land cards, put them onto the battlefield, then shuffle.",
                         "Land", cmc=0))
-    assert not c.scored and "Replaces itself" in c.assumption
+    assert c.enters_tapped is False and c.refund == 1
+
+
+def test_land_returned_to_hand_pays_a_second_land_drop():
+    c = draft_card(info("Thawing Glaciers", "{1}, {T}: Search your library for a basic land card, "
+                        "put that card onto the battlefield tapped, then shuffle. Return Thawing "
+                        "Glaciers to its owner's hand at the beginning of the next cleanup step.",
+                        "Land", cmc=0))
+    assert c.extra_cost == 2 and "1 land drop to replay it" in c.extra_cost_note
+
+
+@pytest.mark.parametrize("name, text, extra, tapped", [
+    ("Evolving Wilds", "{T}, Sacrifice this land: Search your library for a basic land card, "
+     "put it onto the battlefield tapped, then shuffle.", 0, True),
+    ("Polluted Delta", "{T}, Pay 1 life, Sacrifice this land: Search your library for an Island "
+     "or Swamp card, put it onto the battlefield, then shuffle.", 0, False),
+    ("Urza's Cave", "{T}: Add {C}.\n{3}, {T}, Sacrifice this land: Search your library for a "
+     "land card, put it onto the battlefield tapped, then shuffle.", 3, True),
+    ("Overlook", "When this land enters, sacrifice it. When you do, search your library for a "
+     "basic Swamp, Mountain, or Forest card, put it onto the battlefield tapped, then "
+     "shuffle.", 0, True),
+    ("Flagstones of Trokair", "{T}: Add {W}.\nWhen Flagstones of Trokair is put into a "
+     "graveyard from the battlefield, you may search your library for a Plains card, put it "
+     "onto the battlefield tapped, then shuffle.", 0, True),
+])
+def test_plain_fetch_land_skips_review(name, text, extra, tapped):
+    c = draft_card(info(name, text, "Land", cmc=0))
+    assert c.status == REVIEWED and c.scored
+    assert (c.lands_to_battlefield, c.lands_sacrificed, c.enters_tapped) == (1, 1, tapped)
+    assert c.extra_cost == extra and c.refund == 0
+    assert compute(c, 0, Weights()).weighted is None
+
+
+def test_fetch_land_that_gives_someone_else_a_land_stays_a_draft():
+    c = draft_card(info("Ghost Quarter", "{T}, Sacrifice this land: Destroy target land. Its "
+                        "controller may search their library for a basic land card, put it onto "
+                        "the battlefield, then shuffle.", "Land", cmc=0))
+    assert c.status == DRAFT and not c.scored
+
+
+def test_extra_land_drop_skips_review():
+    c = draft_card(info("Exploration", "You may play an additional land on each of your turns.",
+                        "Enchantment", cmc=1))
+    assert c.status == REVIEWED and c.scored and c.lands_fetched == 0
+
+
+@pytest.mark.parametrize("also", [
+    "Whenever Captain Janeway or another creature you control enters, that creature explores.",
+    "Whenever you cast an instant or sorcery spell, reveal the top card of your library. If it's "
+    "a land card, put it onto the battlefield.",
+    "When this creature enters, search your library for a Forest card, reveal it, then shuffle.",
+    "At the beginning of your upkeep, return target land card from your graveyard to your hand.",
+    "When this creature enters, you take the initiative.",
+])
+def test_extra_land_drop_that_may_gain_a_land_stays_a_draft(also):
+    c = draft_card(info("Digger", "You may play an additional land on each of your turns.\n"
+                        + also, "Creature"))
+    assert c.status == DRAFT and not c.scored
 
 
 def test_listed_lands_each_count():
@@ -145,17 +203,6 @@ def test_enters_trigger_keeps_default_refund():
                         "Forest card, put that card onto the battlefield, then shuffle.",
                         "Creature"))
     assert c.mana_refund is None and c.refund == 1
-
-
-@pytest.mark.parametrize("text", [
-    "When this land enters, sacrifice it. When you do, search your library for a basic Swamp, "
-    "Mountain, or Forest card, put it onto the battlefield tapped, then shuffle.",
-    "{T}: Add {W}.\nWhen Flagstones is put into a graveyard from the battlefield, you may search "
-    "your library for a Plains card, put it onto the battlefield tapped, then shuffle.",
-])
-def test_self_replacing_lands_are_unscored(text):
-    c = draft_card(info("Overlook", text, "Land", cmc=0))
-    assert not c.scored and "Replaces itself" in c.assumption
 
 
 def test_spree_cost_counts():

@@ -26,7 +26,7 @@ class Card:
     set_code: str = ""
     collector_number: str = ""
     cost_override: float | None = None  # replaces CMC, e.g. Suspend cost
-    extra_cost: float = 0.0             # activations, equip, land drops...
+    extra_cost: float = 0.0             # activations, equip, replaying a land...
     extra_cost_note: str = ""
     mana_refund: float | None = None    # None = one per untapped land that enters
     lands_to_battlefield: float = 0.0   # lands that enter (before any sacrifice)

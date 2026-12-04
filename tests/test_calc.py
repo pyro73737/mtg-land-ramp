@@ -178,3 +178,27 @@ def test_csv_requires_tapped_flag_for_battlefield_lands(tmp_path):
     save_cards(p, [card(name="Bad", lands_to_battlefield=1)])  # enters_tapped left blank
     with pytest.raises(ValueError, match="enters_tapped"):
         load_cards(p)
+
+
+# Free cards: a Fetch Cost of 0 must not score 0 however many lands arrive.
+@pytest.mark.parametrize("c, cmc, expected", [
+    (card(lands_to_hand=1), 0, 0.25),
+    (card(lands_to_hand=2), 0, 0.125),            # more lands rank better
+    (card(lands_to_hand=1, mana_refund=1), 0, 0.125),  # Fetch Cost -1
+    (card(lands_to_hand=1, cost_override=0.1), 3, 0.25),  # never beats free
+    (card(lands_to_hand=1, cost_override=0.5), 3, 0.5),   # unaffected
+])
+def test_free_cards(c, cmc, expected):
+    assert compute(c, cmc, W).weighted == pytest.approx(expected)
+
+
+def test_free_cost_leaves_fetch_cost_and_ratios_alone():
+    m = compute(card(lands_to_hand=2), 0, W)
+    assert m.net_cmc == 0 and m.per_hand == 0 and m.per_fetched == 0
+
+
+def test_explain_shows_free_cost():
+    lines = explain(card(lands_to_hand=1), 0, W)
+    assert "Cost used for the score (free cards) = 0.25 / (1 - Fetch Cost) = 0.25" in lines
+    assert lines[-1] == "Weighted score = 0.25 / 1 = 0.250"
+    assert not any("free cards" in x for x in explain(card(lands_to_hand=1), 2, W))

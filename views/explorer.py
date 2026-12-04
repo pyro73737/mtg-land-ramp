@@ -3,19 +3,19 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from dataclasses import replace
 from pathlib import Path
 
 import streamlit as st
 
-from ramp.calc import Weights, compute, explain
+from ramp.calc import Weights, compute
 from ramp.filters import (AT_MOST, COLOR_MODES, EXACTLY, INCLUDING, cost_order,
                           identity_matches, land_token_groups, land_tokens, main_types)
-from ramp.excluded import add_excluded
-from ramp.model import DRAFT, REVIEWED, Card, delete_card, load_cards, update_card
-from ramp.scryfall import COLOR_ORDER, Cache, fetch
-from ramp.ui.table import card_strip, card_table, text_widths
+from ramp.model import Card
+from ramp.scryfall import COLOR_ORDER
 from ramp.similar import profile, similar
+from ramp.ui.data import load_data, mtime, refresh_scryfall
+from ramp.ui.editor import card_editor, card_image
+from ramp.ui.table import card_strip, card_table, text_widths
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDE = "views/scoring_guide.py"
@@ -39,7 +39,7 @@ COLUMNS = [
     ("cmc", "CMC", "count", True, "Mana value of the whole card. For split and adventure cards "
                                   "this covers both halves; Fetch Cost uses the half you cast"),
     ("net_cmc", "Fetch Cost", "count", True, "Mana spent to get the first land: the casting cost (or "
-                                          "alternate cost) plus activations, equip or land drops, "
+                                          "alternate cost) plus activations, equip or replaying a land, "
                                           "minus mana you get back right away (untapped lands)"),
     ("to_bf", "To BF", "count", True, "Lands that enter the battlefield (BF = battlefield)"),
     ("net_bf", "Net to BF", "count", True, "Lands you end up with on the battlefield after any "
@@ -53,8 +53,8 @@ COLUMNS = [
                                    "any-land bonus"),
     ("repeatable", "Repeatable", "bool", True, "Can the effect happen more than once?"),
     ("weighted", "Weighted", "num", True, "Main score: Fetch Cost / weighted lands. Battlefield lands "
-                                          "count more than hand lands, with bonuses for untapped "
-                                          "and any-land. Lower is better"),
+                                          "count more than hand lands, with a bonus for any-land. "
+                                          "Free cards count as 0.25 mana or less. Lower is better"),
     ("per_land", "Per Land", "num", True, "Fetch Cost / all lands fetched, unweighted. Lower is better"),
     ("per_bf", "Per BF Land", "num", True, "Fetch Cost / net lands on the battlefield "
                                            "(BF = battlefield). Lower is better"),
@@ -71,23 +71,6 @@ SORT_KEYS = {"identity": "identity_order", "cost": "cost_order"}
 
 
 
-@st.cache_data
-def load_data(csv_mtime: float, cache_mtime: float):
-    """Reloads whenever cards.csv or the Scryfall cache changes on disk."""
-    return load_cards(CARDS_CSV), Cache(CACHE_JSON).cards
-
-
-def refresh_scryfall(all_cards: bool) -> None:
-    with st.spinner("Fetching card data from Scryfall..."):
-        missing = fetch(load_cards(CARDS_CSV), Cache(CACHE_JSON), refresh=all_cards)
-    if missing:
-        st.warning("Scryfall couldn't find: " + ", ".join(missing))
-
-
-def mtime(p: Path) -> float:
-    return p.stat().st_mtime if p.exists() else 0.0
-
-
 def clean(x):
     """JSON-safe number (NaN/None -> None)."""
     return None if x is None or (isinstance(x, float) and math.isnan(x)) else x
@@ -97,25 +80,23 @@ def join_or(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " or " + items[-1]
 
 
-cards, info = load_data(mtime(CARDS_CSV), mtime(CACHE_JSON))
-if any(c.scryfall_key not in info for c in cards):
-    refresh_scryfall(all_cards=False)
-    cards, info = load_data(mtime(CARDS_CSV), mtime(CACHE_JSON))
+cards, info = load_data(CARDS_CSV, CACHE_JSON)
 
 # ---------------------------------------------------------------- sidebar
 max_cmc = int(max([i.cmc for i in info.values()] + [1]))
+# Each filter's key is also its URL parameter (bind="query-params"), so a filtered
+# view can be refreshed, bookmarked or shared. Defaults stay out of the URL.
+URL = "query-params"
 FILTER_DEFAULTS = {
-    "f_query": "", "f_colors": [], "f_color_mode": AT_MOST, "f_types": [],
-    "f_cmc": (0, max_cmc), "f_price": None, "f_destination": "Either",
-    "f_repeatable": False, "f_unscored": True, "f_status": "All",
+    "q": "", "colors": [], "match": AT_MOST, "type": [],
+    "cmc": (0, max_cmc), "price": None, "to": "Either",
+    "repeatable": False, "unscored": True, "status": "All",
 }
 # One checkbox per land type (Land fetched filter).
 LAND_GROUPS = land_token_groups(c.land_filter for c in cards)
 LAND_COUNTS = Counter(t for c in cards for t in land_tokens(c.land_filter))
-land_key = lambda token: "f_land_" + token.replace(" ", "_")  # noqa: E731
+land_key = lambda token: "land_" + token.replace(" ", "_")  # noqa: E731
 FILTER_DEFAULTS.update({land_key(t): False for g in LAND_GROUPS.values() for t in g})
-for _k, _v in FILTER_DEFAULTS.items():
-    st.session_state.setdefault(_k, _v)
 st.session_state.setdefault("reset_count", 0)
 
 
@@ -124,6 +105,11 @@ def clear_filters() -> None:
     # Assigning (rather than deleting) the keys makes the widgets redraw.
     for k, v in FILTER_DEFAULTS.items():
         st.session_state[k] = v
+    for k in ("sort", "dir"):
+        st.query_params.pop(k, None)
+    if "table_sort" in st.session_state:  # keep Table / Images as it is
+        st.session_state.table_sort = {**st.session_state.table_sort,
+                                       "sort": "weighted", "dir": "asc"}
     st.session_state.reset_count += 1
 
 
@@ -134,37 +120,35 @@ edit_mode = sb.toggle("Edit mode", key="edit_mode",
                            "data/cards.csv. Leave it off while browsing.")
 sb.button("Clear filters", on_click=clear_filters, icon=":material/filter_alt_off:",
           width="stretch", help="Reset all filters and sort by Weighted, low to high")
-if "saved_msg" in st.session_state:
-    st.toast(st.session_state.pop("saved_msg"), icon=":material/save:")
 sb.header("Search")
 query = sb.text_input("Name, rules text or notes", placeholder='e.g. forest, "basic land"',
-                      key="f_query")
+                      key="q", bind=URL)
 
 sb.subheader("Colors")
 picked = sb.pills("Color identity", list(COLOR_ORDER) + ["C"], selection_mode="multi",
-                  format_func=lambda c: c, label_visibility="collapsed", key="f_colors")
+                  format_func=lambda c: c, label_visibility="collapsed",
+                  key="colors", bind=URL)
 color_mode = sb.radio(
-    "Color comparison", COLOR_MODES, label_visibility="collapsed", key="f_color_mode",
+    "Color comparison", COLOR_MODES, label_visibility="collapsed", key="match", bind=URL,
     help="**Fits commander**: cards whose color identity fits a commander of these colors "
          "(colorless cards always fit). Pick only **C** for a colorless commander.\n\n"
          "**Exactly**: identity is exactly these colors.\n\n"
          "**Including**: identity has all of these colors, plus possibly others.")
 
 sb.subheader("Card")
-types = sb.multiselect("Card type is any of", CARD_TYPES, key="f_types")
-cmc_range = sb.slider("Mana value (CMC)", 0, max_cmc, key="f_cmc")
-max_price = sb.number_input("Max price (USD)", min_value=0.0, step=1.0,
-                            placeholder="No limit", key="f_price")
+types = sb.multiselect("Card type is any of", CARD_TYPES, key="type", bind=URL)
+cmc_range = sb.slider("Mana value (CMC)", 0, max_cmc, value=(0, max_cmc), key="cmc", bind=URL)
+max_price = sb.number_input("Max price (USD)", min_value=0.0, value=None, step=1.0,
+                            placeholder="No limit", key="price", bind=URL)
 
 sb.subheader("Lands")
 destination = sb.radio("Lands go to", ["Either", "Battlefield", "Hand"], horizontal=True,
-                       key="f_destination")
-land_filters = [t for g in LAND_GROUPS.values() for t in g if st.session_state.get(land_key(t))]
+                       key="to", bind=URL)
+land_filters = []
 # Fixed title so the section stays open while ticking boxes (a changing title
 # makes Streamlit treat it as a new, collapsed section).
 with sb.expander("Land fetched", icon=":material/landscape:"):
-    if land_filters:
-        st.caption("Selected: " + ", ".join(land_filters))
+    selected_note = st.empty()  # filled once the boxes below have been read
     st.caption("Shows cards that can fetch **any** of the ticked types. To find everything that "
                "can get a Gate, tick Gate, Any and Random. Numbers are how many cards fetch "
                "that type.")
@@ -174,12 +158,16 @@ with sb.expander("Land fetched", icon=":material/landscape:"):
         for n, token in enumerate(tokens):
             # The group heading already says "Basic", so "Basic Plains" shows as "Plains".
             shown = token.removeprefix("Basic ") if group == "Basic land types" else token
-            cols[n % 2].checkbox(f"{shown} ({LAND_COUNTS.get(token, 0)})", key=land_key(token))
-repeatable_only = sb.checkbox("Repeatable only", key="f_repeatable")
-show_unscored = sb.checkbox("Show unscored cards", key="f_unscored",
-                            help="Cards that don't fit the cost-per-land model, like Azusa, "
-                                 "and drafts the rules-text reader couldn't work out.")
-review = sb.radio("Review status", STATUS_OPTIONS, horizontal=True, key="f_status",
+            if cols[n % 2].checkbox(f"{shown} ({LAND_COUNTS.get(token, 0)})",
+                                    key=land_key(token), bind=URL):
+                land_filters.append(token)
+    if land_filters:
+        selected_note.caption("Selected: " + ", ".join(land_filters))
+repeatable_only = sb.checkbox("Repeatable only", key="repeatable", bind=URL)
+show_unscored = sb.checkbox("Show unscored cards", value=True, key="unscored", bind=URL,
+                            help="Cards with no numbers yet because they're still waiting on "
+                                 "a decision. Untick to hide them.")
+review = sb.radio("Review status", STATUS_OPTIONS, horizontal=True, key="status", bind=URL,
                   help="Drafts were filled in automatically from the rules text and haven't "
                        "been checked yet. To approve one, turn on Edit mode and open it.")
 
@@ -205,7 +193,7 @@ with sb.expander("Weights"):
 with sb.expander("Scryfall data"):
     st.caption(f"{len(info)} cards cached in data/scryfall_cache.json")
     if st.button("Re-fetch all from Scryfall"):
-        refresh_scryfall(all_cards=True)
+        refresh_scryfall(CARDS_CSV, CACHE_JSON, all_cards=True)
         st.rerun()
 
 # ---------------------------------------------------------------- filter
@@ -340,6 +328,39 @@ def column_widths(csv_mtime: float, cache_mtime: float) -> dict[str, int]:
     return text_widths(sample, col_defs)
 
 
+DEFAULT_SORT = {"sort": "weighted", "dir": "asc", "view": "table"}
+SORT_CHOICES = {"sort": [k for k, *_ in COLUMNS], "dir": ["asc", "desc"],
+                "view": ["table", "images"]}
+
+
+def put_sort_in_url(sort: dict[str, str]) -> None:
+    for k, default in DEFAULT_SORT.items():
+        if sort[k] == default:
+            st.query_params.pop(k, None)
+        else:
+            st.query_params[k] = sort[k]
+
+
+def current_sort() -> dict[str, str]:
+    """Sort order and view: from the URL, else as last used (switching pages
+    drops them from the URL). Unrecognised values are ignored."""
+    saved = st.session_state.get("table_sort", DEFAULT_SORT)
+    out = {}
+    for k, default in DEFAULT_SORT.items():
+        v = st.query_params.get(k, saved[k])
+        out[k] = v if v in SORT_CHOICES[k] else default
+    st.session_state.table_sort = out
+    put_sort_in_url(out)
+    return out
+
+
+def sort_changed() -> None:
+    """The table was re-sorted in the browser: record it in the URL."""
+    new = dict(st.session_state.cards.sorted)
+    st.session_state.table_sort = new
+    put_sort_in_url(new)
+
+
 widths = column_widths(mtime(CARDS_CSV), mtime(CACHE_JSON))
 for col in col_defs:
     col["width_ch"] = widths.get(col["key"])
@@ -350,10 +371,12 @@ result = card_table(
         "columns": [c for c in col_defs if c["key"] in (shown or ["name"])],
         "sortable": col_defs,
         "table_id": "explorer",
-        "default_sort": "weighted",  # low to high
+        "default_sort": DEFAULT_SORT["sort"],  # low to high
+        "sort": current_sort(),
         "reset": st.session_state.reset_count,
     },
     on_clicked_change=lambda: None,
+    on_sorted_change=sort_changed,
 )
 
 
@@ -365,7 +388,8 @@ def show_card(row_id: str) -> None:
     if st.session_state.get("edit_mode"):
         edit_tab, details_tab = st.tabs([":material/edit: Edit", "Details"])
         with edit_tab:
-            card_editor(c, i)
+            card_editor(c, i, cards=cards, weights=weights, cards_csv=CARDS_CSV,
+                        excluded_csv=EXCLUDED_CSV)
         with details_tab:
             card_details(c, i)
     else:
@@ -412,23 +436,12 @@ def similar_cards(c: Card, i) -> None:
 
 def card_details(c: Card, i) -> None:
     left, right = st.columns([2, 3])
-    if i and len(i.face_images) > 1:
-        # Double-faced card: show one face at a time with a Flip button.
-        face_key = f"face_{c.row_id}"
-        face = st.session_state.get(face_key, 0) % len(i.face_images)
-        left.image(i.face_images[face], width="stretch")
-        other = i.face_names[(face + 1) % len(i.face_names)] if i.face_names else "other side"
-        if left.button(f"Flip to {other}", icon=":material/flip:", width="stretch",
-                       key=f"flip_{c.row_id}"):
-            st.session_state[face_key] = face + 1
-            st.rerun(scope="fragment")
-    elif i and i.image_normal:
-        left.image(i.image_normal, width="stretch")
+    card_image(left, c, i)
     with right:
         title = i.name if i else c.name
         st.subheader(f"{title} ({c.variant})" if c.variant else title)
         if i:
-            st.markdown(f"`{i.mana_cost}` · {i.type_line}")
+            st.markdown(f"`{i.mana_cost}` · {i.type_line}" if i.mana_cost else i.type_line)
             st.text(i.oracle_text)
         m = compute(c, i.cmc if i else None, weights)
         if not c.scored:
@@ -446,8 +459,8 @@ def card_details(c: Card, i) -> None:
             st.markdown(f"**Notes:** {c.notes}")
         if c.is_draft:
             st.warning("**Draft:** filled in automatically from the rules text "
-                       f"({c.category or 'uncategorized'}). Turn on **Edit mode** in the "
-                       "sidebar to check the numbers and mark it reviewed.",
+                       f"({c.category or 'uncategorized'}). Check it on the **Review** page, "
+                       "or turn on **Edit mode** in the sidebar.",
                        icon=":material/edit_note:")
         if i:
             bits = []
@@ -462,177 +475,6 @@ def card_details(c: Card, i) -> None:
             st.link_button("Open on Scryfall", i.scryfall_uri)
     # Full width, below the card's image and text.
     similar_cards(c, i)
-
-
-def card_editor(c: Card, i) -> None:
-    """Edit one row of cards.csv. Changes preview live and only save on a button."""
-    def key(field: str) -> str:
-        return f"ed_{field}_{c.row_id}"
-
-    cmc = i.cmc if i else None
-    title = i.name if i else c.name
-    st.markdown(f"**{title}**" + (f" ({c.variant})" if c.variant else "")
-                + (f" · CMC {cmc:g}" if cmc is not None else ""))
-
-    st.markdown("###### Costs")
-    a, b, d = st.columns(3)
-    cost_override = a.number_input(
-        "Alternate cost", value=c.cost_override, min_value=0.0, step=1.0, format="%g",
-        placeholder="Use CMC", key=key("cost_override"),
-        help="Replaces CMC when the card is used another way: Suspend, one half of a split "
-             "card, an adventure, X spells, cycling. Leave blank to use CMC.")
-    extra_cost = b.number_input(
-        "Extra cost", value=c.extra_cost, step=0.5, format="%g", key=key("extra_cost"),
-        help="Activations, equip, kicker, land drops, creatures lost (1 each)")
-    mana_refund = d.number_input(
-        "Mana back", value=c.mana_refund, min_value=0.0, step=1.0, format="%g",
-        placeholder="Auto", key=key("mana_refund"),
-        help="Mana you get back right away. Blank = 1 per land that enters untapped. "
-             "Use 0 when the land arrives on a later turn.")
-    extra_cost_note = st.text_input("Extra cost note", c.extra_cost_note, key=key("note"),
-                                    placeholder="e.g. Activation {2}")
-
-    st.markdown("###### Lands")
-    # These stay in sync: Net to BF = To battlefield - Sacrificed - Temporary.
-    k_bf, k_sac, k_tmp, k_net = key("to_bf"), key("sac"), key("tmp"), key("net")
-    ss = st.session_state
-    ss.setdefault(k_bf, c.lands_to_battlefield)
-    ss.setdefault(k_sac, c.lands_sacrificed)
-    ss.setdefault(k_tmp, c.lands_temporary)
-    ss.setdefault(k_net, c.net_lands_to_battlefield)
-
-    def lands_changed() -> None:
-        bf = ss[k_bf] or 0.0
-        ss[k_tmp] = min(ss[k_tmp] or 0.0, bf)
-        ss[k_sac] = min(ss[k_sac] or 0.0, bf - ss[k_tmp])
-        ss[k_net] = bf - ss[k_sac] - ss[k_tmp]
-
-    def net_changed() -> None:
-        room = (ss[k_bf] or 0.0) - (ss[k_tmp] or 0.0)
-        ss[k_net] = min(ss[k_net] or 0.0, room)
-        ss[k_sac] = room - ss[k_net]
-
-    a, b, d = st.columns(3)
-    to_bf = a.number_input("To battlefield", min_value=0.0, step=1.0, format="%g", key=k_bf,
-                           on_change=lands_changed,
-                           help="Lands that enter (before any you sacrifice)")
-    sacrificed = b.number_input("Sacrificed", min_value=0.0, step=1.0, format="%g",
-                                key=k_sac, on_change=lands_changed,
-                                help="Lands you lose as part of the effect (Harrow: 1)")
-    temporary = d.number_input("Temporary", min_value=0.0, step=1.0, format="%g", key=k_tmp,
-                               on_change=lands_changed,
-                               help="Lands that enter but leave by end of turn (Will Riker: 2). "
-                                    "Worth the small 'temporary' weight if they enter untapped.")
-    a, b, d = st.columns(3)
-    a.number_input("Net to BF", min_value=0.0, step=1.0, format="%g", key=k_net,
-                   on_change=net_changed,
-                   help="Lands you keep: To battlefield - Sacrificed - Temporary. Editing "
-                        "this updates Sacrificed.")
-    to_hand = b.number_input("To hand", value=c.lands_to_hand, min_value=0.0, step=1.0,
-                             format="%g", key=key("to_hand"))
-    enters = st.segmented_control(
-        "Battlefield lands enter", ["Tapped", "Untapped"], key=key("enters"),
-        default=None if c.enters_tapped is None else ("Tapped" if c.enters_tapped
-                                                       else "Untapped"),
-        disabled=not to_bf)
-    # Same grouped checkboxes as the sidebar's Land fetched filter.
-    current = land_tokens(c.land_filter)
-    groups = land_token_groups([c.land_filter] + [x.land_filter for x in cards])
-    # Show what's ticked right now (not the saved value). The expander keeps a fixed
-    # title so it stays open while you tick boxes.
-    land_key = lambda t: key("land_" + t.replace(" ", "_"))  # noqa: E731
-    live = [t for g in groups.values() for t in g if st.session_state.get(land_key(t), t in current)]
-    st.markdown(f"Land fetched: **{', '.join(live) or 'none ticked'}**")
-    with st.expander("Change land types", icon=":material/landscape:"):
-        st.caption("Tick everything it can find. 'Any' (not just basics) earns the any-land bonus; "
-                   "'Random' is for top-of-library effects.")
-        picked_types = []
-        for group, tokens in groups.items():
-            st.markdown(f"**{group}**")
-            cols = st.columns(3)
-            for n, token in enumerate(tokens):
-                shown = token.removeprefix("Basic ") if group == "Basic land types" else token
-                if cols[n % 3].checkbox(shown, value=token in current,
-                                        key=key("land_" + token.replace(" ", "_"))):
-                    picked_types.append(token)
-    land_filter = ", ".join(picked_types)
-    a, b = st.columns(2)
-    repeatable = a.checkbox("Repeatable", c.repeatable, key=key("repeatable"))
-    scored = b.checkbox("Scored", c.scored, key=key("scored"),
-                        help="Turn off for effects that don't fit the cost-per-land model")
-
-    st.markdown("###### Notes")
-    assumption = st.text_input("Assumption", c.assumption, key=key("assumption"))
-    notes = st.text_area("Notes", c.notes, key=key("notes"), height=68)
-
-    new = replace(
-        c, cost_override=cost_override, extra_cost=extra_cost or 0.0,
-        extra_cost_note=extra_cost_note.strip(), mana_refund=mana_refund,
-        lands_to_battlefield=to_bf or 0.0, lands_sacrificed=sacrificed or 0.0,
-        lands_temporary=temporary or 0.0,
-        enters_tapped=(enters == "Tapped") if to_bf and enters else None,
-        lands_to_hand=to_hand or 0.0, land_filter=(land_filter or "Basic").strip(),
-        repeatable=repeatable, scored=scored, assumption=assumption.strip(),
-        notes=notes.strip())
-
-    st.markdown("###### Preview")
-    for line in explain(new, cmc, weights):
-        st.markdown(f"- {line}")
-    problem = None
-    if not land_filter:
-        problem = "Tick at least one type under Land fetched."
-    elif to_bf and not enters:
-        problem = "Choose whether battlefield lands enter tapped or untapped."
-    elif (sacrificed or 0) + (temporary or 0) > (to_bf or 0):
-        problem = "Sacrificed + Temporary can't be more than the lands that enter."
-    if problem:
-        st.error(problem)
-
-    changed = new != c
-    a, b, _ = st.columns([1, 1.4, 1])
-    save = a.button("Save", type="primary", disabled=bool(problem) or not changed,
-                    key=key("save"), icon=":material/save:")
-    approve = False
-    if c.is_draft:
-        approve = b.button("Save & mark reviewed", disabled=bool(problem), key=key("approve"),
-                           icon=":material/check:")
-    else:
-        mark_draft = b.button("Mark as draft", key=key("to_draft"),
-                              help="Flag this card for another look")
-        if mark_draft:
-            new, save = replace(new, status=DRAFT), True
-    if approve:
-        new, save = replace(new, status=REVIEWED), True
-    if save and not problem:
-        update_card(CARDS_CSV, c.row_id, new)
-        for k in [k for k in st.session_state if k.startswith("ed_") and
-                  k.endswith(c.row_id)]:
-            del st.session_state[k]
-        st.session_state.saved_msg = f"Saved {title}" + (" as reviewed" if approve else "")
-        st.rerun()
-
-    with st.expander("Delete this card", icon=":material/delete:"):
-        st.caption("Removes this row from data/cards.csv. Use it for cards that don't fit, "
-                   "e.g. ones that give your opponent a land instead of you.")
-        hide = st.checkbox("Don't suggest it again in Scryfall searches", value=True,
-                           key=key("hide"),
-                           help="Adds the card to data/excluded.csv. Restore it from the "
-                                "Missing cards page.")
-        reason = st.text_input("Reason (optional)", key=key("reason"),
-                               placeholder="e.g. Gives the opponent the land")
-        sure = st.checkbox(f"Yes, delete {title}" + (f" ({c.variant})" if c.variant else ""),
-                           key=key("sure"))
-        if st.button("Delete card", type="primary", disabled=not sure, key=key("delete"),
-                     icon=":material/delete_forever:"):
-            delete_card(CARDS_CSV, c.row_id)
-            others = [x for x in load_cards(CARDS_CSV) if x.name == c.name]
-            if hide and not others:  # keep suggesting it if another variant remains
-                add_excluded(EXCLUDED_CSV, c.name, reason.strip())
-            for k in [k for k in st.session_state if k.startswith("ed_") and
-                      k.endswith(c.row_id)]:
-                del st.session_state[k]
-            st.session_state.saved_msg = f"Deleted {title}"
-            st.rerun()
 
 
 if result.clicked and result.clicked in by_id:

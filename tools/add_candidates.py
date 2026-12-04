@@ -1,8 +1,9 @@
 """Draft a cards.csv row for every card in data/candidates.csv that isn't there yet.
 
 Usage:  .venv\\Scripts\\python tools\\add_candidates.py
-Rows are appended with status=draft so they can be reviewed in the app
-(Card explorer > Review status > Drafts). Existing rows are never changed.
+Rows are appended with status=draft so they can be checked on the app's Review
+page, except plain fetch lands and extra land drops, which never net a land and
+are added as reviewed. Existing rows are never changed.
 """
 import re
 import sys
@@ -15,7 +16,7 @@ sys.path.insert(0, str(ROOT))
 from ramp import candidates as cand  # noqa: E402
 from ramp.draft import draft_card  # noqa: E402
 from ramp.excluded import load_excluded  # noqa: E402
-from ramp.model import append_cards, load_cards  # noqa: E402
+from ramp.model import REVIEWED, append_cards, load_cards  # noqa: E402
 from ramp.scryfall import Cache, CardInfo, fetch  # noqa: E402
 
 CARDS = ROOT / "data" / "cards.csv"
@@ -38,8 +39,10 @@ for c in cand.load(ROOT / "data" / "candidates.csv"):
     drafts.append(draft_card(info, c.category))
 
 append_cards(CARDS, drafts)
-print(f"Appended {len(drafts)} draft rows "
-      f"({sum(d.scored for d in drafts)} scored, {sum(not d.scored for d in drafts)} unscored)")
+skipped = sum(d.status == REVIEWED for d in drafts)
+print(f"Appended {len(drafts)} rows: {len(drafts) - skipped} drafts to review "
+      f"({sum(not d.scored for d in drafts)} unscored), {skipped} added as reviewed "
+      "(fetch lands and extra land drops)")
 for cat, n in Counter(d.category for d in drafts).most_common():
     print(f"  {n:4}  {cat}")
 

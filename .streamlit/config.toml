@@ -1,2 +1,6 @@
 [browser]
 gatherUsageStats = false
+
+[global]
+# Clear filters assigns the URL-bound sliders their defaults, which is intended.
+disableWidgetStateDuplicationWarning = true

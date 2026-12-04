@@ -9,7 +9,7 @@ The project ranks cards by **mana spent per land gained** (lower is better).
 | field | meaning |
 |---|---|
 | cost_override | Replaces CMC when the land comes from something other than a normal cast: cycling/landcycling cost, Channel or "{X}, Discard this card:" abilities, mutate cost when only the mutate trigger fetches, alternate cost entries. `null` = use the card's CMC. |
-| extra_cost | Mana (or equivalent) paid on top before the first land arrives: activation cost, equip cost, kicker, "pay {N}" in a trigger. Losing your own creature/permanent as a cost counts as 1 each. A land card that has to be played counts +1 (land drop). |
+| extra_cost | Mana (or equivalent) paid on top before the first land arrives: activation cost, equip cost, kicker, "pay {N}" in a trigger. Losing your own creature/permanent as a cost counts as 1 each. Playing a land card adds nothing; only a land that returns to your hand (Thawing Glaciers, Maze's End) counts +1 to replay it. |
 | extra_cost_note | Short label for extra_cost, e.g. "Activation {2}", "Equip {1}", "Kicker {2}". Empty if extra_cost is 0. |
 | mana_refund | Mana you get back right away. `null` = default: 1 per land that enters **untapped** (counted by lands_to_battlefield). Set **0** when the land arrives later than you pay (upkeep / attack / combat / dies / end-step triggers, suspend, "at the beginning of..."). Set a number for other refunds (e.g. Eldrazi Spawn / Treasure created = 1). |
 | lands_to_battlefield | Lands that ENTER the battlefield for you (before any sacrifice). Can be fractional for chance effects. |
@@ -49,7 +49,7 @@ Weighted lands = Net to BF x 1.5 (+0.25 if Any) + to hand x 1.0 (+0.25 if Any) +
 - X spells / board-dependent counts: assume a typical minimum (e.g. "X = number of lands you control" -> assume 5; "creatures you control" -> 2; "greatest power" -> 3) and say so in assumption.
 - Conditional upgrades ("if kicked", "threshold", "if you control a ...", "instead"): this row = the BASIC (unconditional) version; put the upgraded version in second_entries.
 - Modal "choose three, you may choose the same mode more than once": count the land mode each time.
-- Lands (type line Land) that fetch by sacrificing themselves: lands_sacrificed 1 (itself) and +1 extra_cost for the land drop. Fetching just 1 land (Evolving Wilds) nets 0: scored **true**, lands_to_battlefield 1, lands_sacrificed 1, assumption "Fetch land: gets a land and sacrifices itself, so no net land".
+- Lands (type line Land) that fetch by sacrificing themselves: lands_sacrificed 1 (itself), no extra_cost for the land drop, and mana_refund = untapped lands fetched minus 1 (0 for a single fetch). Fetching just 1 land (Evolving Wilds) nets 0: scored **true**, lands_to_battlefield 1, lands_sacrificed 1, assumption "Fetch land: gets a land and sacrifices itself, so no net land".
 - Taking the initiative: the Undercity's first room puts a basic land into your hand -> lands_to_hand 1, land_filter `Basic`.
 - "Permanent" effects (copy, return, steal) that can be aimed at a land count as getting that land.
 

@@ -182,6 +182,15 @@ export default function (component) {
     state.sortKey = data.default_sort;
     state.dir = "asc";
   }
+  // When the page keeps the sort in its URL (data.sort), that is the truth.
+  if (data.sort) {
+    if (allCols.some((c) => c.key === data.sort.sort)) state.sortKey = data.sort.sort;
+    state.dir = data.sort.dir;
+    state.view = data.sort.view;
+  }
+  const report = () => {
+    if (data.sort) setTriggerValue("sorted", { sort: state.sortKey, dir: state.dir, view: state.view });
+  };
 
   let root = parentElement.querySelector(".lr-root");
   if (!root) {
@@ -229,15 +238,15 @@ export default function (component) {
       if (c.key === state.sortKey) o.selected = true;
       sel.appendChild(o);
     }
-    sel.addEventListener("change", () => { state.sortKey = sel.value; state.dir = "asc"; toTop(); render(); });
+    sel.addEventListener("change", () => { state.sortKey = sel.value; state.dir = "asc"; toTop(); render(); report(); });
     label.appendChild(sel);
     const dir = el("button", "btn", state.dir === "asc" ? "↑ Low to high" : "↓ High to low");
     dir.title = "Empty values always go last";
-    dir.addEventListener("click", () => { state.dir = state.dir === "asc" ? "desc" : "asc"; toTop(); render(); });
+    dir.addEventListener("click", () => { state.dir = state.dir === "asc" ? "desc" : "asc"; toTop(); render(); report(); });
     const views = el("div", "seg");
     for (const v of ["table", "images"]) {
       const b = el("button", "btn" + (state.view === v ? " on" : ""), v === "table" ? "Table" : "Images");
-      b.addEventListener("click", () => { state.view = v; render(); });
+      b.addEventListener("click", () => { state.view = v; render(); report(); });
       views.appendChild(b);
     }
     bar.append(label, dir, el("span", "grow"), views);
@@ -260,6 +269,7 @@ export default function (component) {
         else { state.sortKey = c.key; state.dir = "asc"; }
         toTop();
         render();
+        report();
       });
       hr.appendChild(th);
     }
